@@ -1,9 +1,17 @@
-import type { D1Database, KVNamespace } from '@cloudflare/workers-types';
+import type { D1Database, KVNamespace, R2Bucket } from '@cloudflare/workers-types';
+
+export type Role = 'admin' | 'manager' | 'tester' | 'viewer';
+export type UserStatus = 'active' | 'invited' | 'disabled';
+export type Visibility = 'public' | 'private';
+export type PermissionLevel = 'read' | 'write' | 'manage';
+export type ResourceType = 'test_suite' | 'test_plan' | 'test_case' | 'test_run' | 'test_result' | 'attachment';
+export type ResultStatus = 'passed' | 'failed' | 'blocked' | 'skipped' | 'untested';
 
 export type Bindings = {
   DB: D1Database;
   SESSIONS: KVNamespace;
   JWT_SECRET: string;
+  ATTACHMENTS: R2Bucket;
   AI?: any;
 };
 
@@ -11,12 +19,20 @@ export interface User {
   id: number;
   email: string;
   fullName: string | null;
+  orgId: number;
+  orgName: string;
+  role: Role;
+  status: UserStatus;
+  authMethod: 'session' | 'api_key';
+  scopes: string[];
 }
 
 export interface JWTPayload {
   sub: string;
   email: string;
   name: string | null;
+  orgId?: number;
+  role?: Role;
   exp: number;
   iat: number;
 }

@@ -1,383 +1,275 @@
-# TestCase Pro - Edge Edition
+# TestCase Pro
 
-A production-ready Test Case Management System built with Hono, Cloudflare Workers, and D1.
+TestCase Pro is a test-case management app for QA teams. It runs as one Cloudflare Worker: Hono renders the pages and the JSON API, D1 stores the data, R2 stores attachments, and KV holds sessions limits and upload tokens. Admins connect Gemini Spark through a Model Context Protocol server at `/mcp`.
 
-## Functional Features
+Technical detail lives in [architecture.md](architecture.md).
 
-TestCase Pro provides a robust, high-performance edge ecosystem for full QA lifecycles:
+## What you can do
 
-*   **Requirements Tracking**: Comprehensive user story management module where QA teams can track features, organize them by status (`Open`, `In Progress`, `Implemented`, `Closed`), and map them to their corresponding verification test cases.
-*   **AI-Powered Test Case Generation**: Harnesses Cloudflare Workers AI with `@cf/meta/llama-3-8b-instruct` to automatically generate deep QA test suites (complete with titles, intent description, preconditions, priority, and step-by-step actions/expected outcomes) directly from a user story.
-*   **Deduplication & Regeneration Algorithm**: Sophisticated database synchronizer that maps newly regenerated AI test cases against existing entries. It updates matches, inserts fresh validations, and safely prunes obsolete records sequentially.
-*   **Real-time SSE Progress Tracker**: Highly interactive glassy progress modal overlay that streams progress milestones via fetch streaming and Server-Sent Events (SSE) (Reading User Stories -> Figuring out scenarios -> Creating/Writing Test Cases).
-*   **Dashboard Telemetry**: High-level overview displaying Total Test Cases, Total Requirements, Test Suites, and Test Runs. Renders beautiful interactive Doughnut and Line charts displaying test outcomes and execution trends over 30 days.
-*   **Test Plan Repository**: Organize test cases into tree folder directories, supporting manual case drafting, tag assignments, inline CSV exports, and CSV imports in bulk.
-*   **Test Execution & Audits**: Create suites, assign execution tasks to QA team members, perform step-by-step test runs, and record results (`Passed`, `Failed`, `Blocked`, `Hold`).
-*   **Guest Mode Access**: Secure JWT cookies handling session roles, protecting CRUD mutations while enabling view-only permissions for guest stakeholders.
+- **Requirements.** Track user stories as `Open`, `In Progress`, `Implemented`, or `Closed`, and link them to test cases. Requirement ids such as `REQ-001` are unique inside an organization.
+- **AI test cases.** From a requirement, generate titles, preconditions, priority, steps, and expected results with Workers AI (`@cf/meta/llama-3-8b-instruct`). Matching titles update existing cases. New titles are inserted. A progress stream reports reading, scenarios, and creation.
+- **Test plans.** Browse cases in a folder tree, draft cases, tag them, and import or export CSV.
+- **Test runs.** Build a suite from selected cases and record each step as Passed, Failed, Blocked, or Not Run. Formal run records also accept `passed`, `failed`, `blocked`, `skipped`, and `untested`, with notes, duration, and defects.
+- **Dashboard.** See counts for cases, requirements, suites, and runs, plus outcome charts.
+- **Organizations.** Signup creates a company and its first admin in one step. Admins add managers, testers, and viewers.
+- **Private work.** Suites, plans, cases, and runs are public to the organization or private to the owner, admins, managers, and people you grant access.
+- **API keys and Gemini Spark.** Admins create `tcm_live_` keys. Gemini Spark calls `/mcp` with that key.
 
----
+Guests can open the site. Lists stay empty until someone signs in, because every query is limited to an organization.
 
-## User Guide
+## Roles
 
-Follow these steps to track requirements and generate test cases with AI:
+| Role | What they can do |
+| --- | --- |
+| Admin | Manage users, API keys, and every resource in the organization |
+| Manager | Create, edit, and delete resources. Cannot manage users or keys |
+| Tester | Create and update. Cannot delete. Private items need ownership or a grant |
+| Viewer | Read only |
 
-### 1. Creating a Requirement
-1.  Navigate to the live site and log in with your QA credentials (e.g. `admin@testcasepro.com` / `admin123`).
-2.  Click the **Requirements** tab in the sidebar navigation.
-3.  Click **New Story** to open the creation modal.
-4.  Enter the **Title** (e.g. `As a customer, I can reset my password securely`) and the **Acceptance Criteria** in the description.
-5.  Select the initial status as `Open` and click **Create**. The requirement will be saved and formatted sequentially as `REQ-001`.
+Public means every member of your organization. It does not publish the item on the internet. Private means admins, managers, the owner, and members you select with read, write, or manage access.
 
-### 2. Generating Test Cases with Workers AI
-1.  On the newly created requirement row, click the blue **Generate** button.
-2.  In the AI configuration dialog, optionally select a target **Test Suite/Folder** from your project tree.
-3.  Click **Generate Scenarios** to start the Workers AI pipeline.
-4.  A glassy modal loader overlay will appear showing the real-time progress stream:
-    *   `[x] Reading User Stories`
-    *   `[x] Figuring out test scenarios`
-    *   `[/] Creating Test Cases (4/6)`
-5.  Once the stream signals completion, the loader will automatically close and refresh the view, instantly showing the 6 linked test cases in your repository!
+## Day to day
 
-### 3. Reviewing and Running Test Cases
-1.  Navigate to **Test Plan** to view the full descriptions, preconditions, and step-by-step actions/expected results created by the AI.
-2.  Create a **Test Run**, execute each step, mark them `Passed` or `Failed`, and view the outcomes update dynamically on your **Dashboard**!
+### Create the organization
 
----
+1. Open **Sign up**.
+2. Enter the organization name, your name, email, and a password of at least 8 characters.
+3. You land on the dashboard as that organization's admin.
 
-## Tech Stack
+There is no email service. When an admin adds someone, they set a temporary password and share it through a channel you already trust.
 
-### Runtime: Cloudflare Workers (Edge)
-**Why we chose it:**
-- **Global Edge Deployment**: Code runs in 300+ data centers worldwide, ensuring ultra-low latency (<50ms) for users regardless of location
-- **Zero Cold Starts**: Unlike traditional serverless (AWS Lambda), Workers have near-instant startup times (~0ms cold start)
-- **Cost Effective**: Pay only for compute time with generous free tier (100,000 requests/day free)
-- **Built-in Security**: Automatic DDoS protection, SSL/TLS, and isolated V8 execution environment
-- **Simplified DevOps**: No server management, auto-scaling, or infrastructure maintenance required
-- **Edge Caching**: Built-in Cache API for caching responses at the edge, reducing Worker invocations
+### Add people and keys
 
-### Framework: Hono
-**Why we chose it:**
-- **Ultralight & Fast**: Only 14KB in size, designed specifically for edge runtimes with exceptional performance
-- **Edge-First Design**: Built from the ground up for Cloudflare Workers, Deno, and Bun
-- **Familiar API**: Express-like routing syntax makes migration and onboarding seamless
-- **Built-in JSX Support**: Server-side rendering with JSX without needing React, reducing bundle size
-- **TypeScript Native**: First-class TypeScript support with excellent type inference
-- **Middleware Ecosystem**: Rich set of built-in middleware for auth, CORS, compression, and more
+1. Open **Admin**. Only admins see this page.
+2. On **Users**, add a person, choose a role, and revoke access when they should stop signing in. The organization keeps at least one active admin, and you cannot revoke yourself.
+3. On **API Keys**, generate a key, choose `read`, `write`, and `admin` scopes, and copy the secret. It is shown once. The server stores a SHA-256 hash and a short prefix. Revoke a key to stop it immediately.
+4. On **MCP & Integrations**, copy the server URL and the JSON snippet into Gemini Spark. Send `Authorization: Bearer tcm_live_…` on every request, including initialize.
 
-### Database: Cloudflare D1 (SQLite)
-**Why we chose it:**
-- **Edge-Native SQL**: SQLite database that runs at the edge, co-located with Workers for minimal latency
-- **Zero Configuration**: No connection strings, connection pooling, or database server management
-- **Familiar SQL**: Full SQLite compatibility means standard SQL queries and easy migration
-- **Cost Efficient**: Generous free tier with pay-as-you-go pricing for production workloads
-- **Automatic Backups**: Built-in point-in-time recovery and disaster protection
-- **Global Replication**: Data automatically replicated for high availability
+### Write and run tests
 
-### ORM: Drizzle ORM
-**Why we chose it:**
-- **Type-Safe Queries**: Full TypeScript inference from schema to query results prevents runtime errors
-- **SQL-Like Syntax**: Queries read like SQL, making debugging and optimization intuitive
-- **Lightweight**: No heavy runtime dependencies, perfect for edge environments with size constraints
-- **D1 Integration**: First-class Cloudflare D1 support with optimized drivers
-- **Schema Migrations**: Built-in migration system with SQL file generation for version control
-- **Zero Overhead**: Generates optimal SQL without N+1 query problems
+1. Open **Requirements**, choose **New Story**, and save a title, acceptance criteria, and status.
+2. Choose **Generate**, optionally pick a folder, and start generation. The progress overlay reports each milestone, then the linked cases appear in **Test Plan**.
+3. Open **Test Plan** to review steps, tags, and visibility. Choose **Private** and select members when the case should stay off the shared list.
+4. Open **Test Run**, create a suite from the cases you want to execute, and mark each step. The dashboard charts update from those results.
 
-### Styling: Tailwind CSS
-**Why we chose it:**
-- **Utility-First**: Rapid UI development without context-switching to separate CSS files
-- **Production Optimized**: PurgeCSS removes unused styles, resulting in tiny CSS bundles (~10KB)
-- **Consistent Design System**: Built-in spacing, color, and typography scales ensure visual consistency
-- **Responsive by Default**: Mobile-first breakpoints (`sm:`, `md:`, `lg:`) built into every utility
-- **No CSS Conflicts**: Scoped utilities eliminate specificity wars and cascade issues
-- **IDE Support**: Excellent IntelliSense with autocomplete for all utilities
-
-### Interactivity: HTMX + Alpine.js
-**Why we chose it:**
-- **No Build Step Required**: Both libraries work via CDN with zero compilation needed
-- **HTML-Centric**: Enhances HTML with attributes rather than replacing it with JavaScript frameworks
-- **Minimal JavaScript**: Achieve SPA-like experiences with 90% less client-side JavaScript
-- **HTMX for AJAX**: Declarative HTTP requests (`hx-get`, `hx-post`) for dynamic content loading
-- **Alpine.js for State**: Lightweight reactivity (`x-data`, `x-show`, `x-on`) for UI interactions
-- **Progressive Enhancement**: Works without JavaScript, enhanced experience when available
-- **Tiny Footprint**: Combined ~25KB vs React (~45KB) + React-DOM (~120KB)
-
-### Charts: Chart.js
-**Why we chose it:**
-- **Canvas-Based Rendering**: Smooth animations and high performance with HTML5 Canvas
-- **Responsive by Default**: Charts automatically resize to container dimensions
-- **8 Chart Types**: Bar, line, pie, doughnut, radar, polar, bubble, and scatter charts included
-- **Highly Customizable**: Extensive configuration options for colors, fonts, tooltips, and legends
-- **Active Community**: Well-maintained with extensive documentation and plugins ecosystem
-- **Accessibility**: Built-in ARIA support for screen readers and keyboard navigation
-
-## Prerequisites
-
-- Node.js 18+
-- Wrangler CLI (`npm install -g wrangler`)
-- Cloudflare account
+Workers AI runs in production. `npm run dev` uses `wrangler dev --local`, which keeps D1, KV, and R2 on your machine and does not call Workers AI.
 
 ## Setup
 
-### 1. Install dependencies
+You need Node.js 18 or newer and a Cloudflare account. Wrangler is installed with the project dependencies. Use that copy (`npx wrangler` or the npm scripts) rather than a global install.
 
 ```bash
 npm install
-```
-
-### 2. Create D1 Database
-
-```bash
-# Create the database
-wrangler d1 create testcase-pro-db
-
-# Update wrangler.toml with the database_id from the output
-```
-
-### 3. Run migrations
-
-```bash
-# Local development
-wrangler d1 execute testcase-pro-db --local --file=./drizzle/0000_init.sql
-
-# Production
-wrangler d1 execute testcase-pro-db --file=./drizzle/0000_init.sql
-```
-
-### 4. Build CSS
-
-```bash
 npm run css:build
 ```
 
-### 5. Run development server
+Create the resources once, then put the ids Wrangler prints into `wrangler.toml`:
+
+```bash
+npx wrangler d1 create testcase-pro-db
+npx wrangler kv namespace create SESSIONS
+npx wrangler r2 bucket create testcase-pro-attachments
+```
+
+The Worker bindings are `DB`, `SESSIONS`, and `ATTACHMENTS`. The attachments bucket name in this project is `testcase-pro-attachments`.
+
+Apply every file in `drizzle/`, in order:
+
+```bash
+npm run db:migrate          # local D1
+npm run db:migrate:prod     # remote D1
+```
+
+`npm run db:migrate:prod` runs `wrangler d1 migrations apply testcase-pro-db --remote`. Wrangler records applied files in `d1_migrations` and rolls back a file that fails. Remote D1 cannot add a column with `DEFAULT CURRENT_TIMESTAMP` or a `REFERENCES` clause that also has a non-null default. `drizzle/0002_enterprise.sql` follows those limits and backfills existing rows into organization `1` (`default`) as active admins, with visibility `public`.
+
+Local secrets live in `.dev.vars` (this file stays out of git):
+
+```
+JWT_SECRET="replace-with-a-long-random-string"
+```
+
+For the deployed Worker:
+
+```bash
+npx wrangler secret put JWT_SECRET
+```
+
+Start the app:
 
 ```bash
 npm run dev
 ```
 
-The app will be available at `http://localhost:8787`
+Open `http://127.0.0.1:8787`. Session cookies are `Secure` only on HTTPS, so local HTTP can store the login. Production always sets `Secure`.
 
-## Deployment
-
-### Deploy to Cloudflare Workers
+Deploy after the remote database migration and the R2 bucket exist:
 
 ```bash
-# Build CSS first
 npm run css:build
-
-# Deploy
 npm run deploy
 ```
 
-## Environment Variables
+`scripts/seed.sql` is sample folders and tags. Its user row uses a placeholder password hash, so create your admin with signup instead of that seed login.
 
-Set these in your Cloudflare dashboard or wrangler.toml:
+## Pages
 
-- `JWT_SECRET`: Secret key for JWT tokens (change in production!)
+| Path | Purpose |
+| --- | --- |
+| `/auth/signup`, `/auth/signin` | Create a company or sign in |
+| `/dashboard` | Counts and charts |
+| `/requirements` | User stories and AI generation |
+| `/test-plan` | Folders, plans, and cases |
+| `/test-run` | Suites and step execution |
+| `/reports` | Filterable case report |
+| `/admin` | Users, API keys, and Gemini Spark |
 
-## Project Structure
+## API
+
+All `/api` responses use `Cache-Control: private, no-store`. Send the session cookie or `Authorization: Bearer` with a JWT or a `tcm_live_` key.
+
+### Authentication
+
+- `POST /api/auth/signup` — organization name, name, email, password. Optional `slug`.
+- `POST /api/auth/signin`
+- `POST /api/auth/signout`
+- `GET /api/auth/session`
+
+Signup is limited to 5 attempts per IP per hour. Sign-in is limited to 10 attempts per IP and email per 15 minutes.
+
+### Organization
+
+- `GET /api/org/members` — active members, for private-access pickers
+- `GET /api/admin/users` — admin only
+- `POST /api/admin/users` — add a user with a role and temporary password
+- `PUT /api/admin/users/:id` — change name, role, or status
+- `DELETE /api/admin/users/:id` — disable the user
+- `GET /api/admin/api-keys`
+- `POST /api/admin/api-keys` — returns the raw secret once. Limited to 20 creates per user per hour
+- `DELETE /api/admin/api-keys/:id` — revoke
+
+### Catalog
+
+- `GET|POST /api/folders`, `PUT|DELETE /api/folders/:id`
+- `GET|POST /api/tags`
+- `GET|POST /api/test-cases`, `GET|PUT|DELETE /api/test-cases/:id`
+- `GET /api/test-cases/export`, `POST /api/test-cases/import`, `DELETE /api/test-cases/bulk-delete`
+- `GET|POST /api/test-suites`, `GET|PUT|DELETE /api/test-suites/:id`
+- `GET|PUT /api/test-runs/:id` — a single execution entry inside a suite
+- `GET|POST /api/plans`, `GET|PUT|DELETE /api/plans/:id`
+- `GET|POST /api/execution-runs`, `GET|PUT|DELETE /api/execution-runs/:id`
+- `POST /api/execution-runs/results` — record `passed`, `failed`, `blocked`, `skipped`, or `untested`
+- `GET /api/requirements`, `POST /api/requirements`, `PUT|DELETE /api/requirements/:id`
+- `POST /api/requirements/:id/generate-test-cases` — Server-Sent Events
+- `GET /api/dashboard/stats`
+- `POST /api/attachments` — JSON metadata plus base64 bytes
+- `PUT /api/attachments/upload/:token` — bytes for a signed upload link. The token is 48 hex characters and expires in 10 minutes
+
+Create and update bodies accept `visibility` (`public` or `private`) and `memberAccess` (`userId` plus `read`, `write`, or `manage`). Attachments allow PNG, JPEG, GIF, WebP, PDF, plain text, CSV, JSON, and ZIP, up to 10 MB. The declared type must match the file bytes.
+
+### MCP
+
+- `POST /mcp` — JSON-RPC 2.0. `Accept: text/event-stream` returns the same result as an SSE `message` event.
+- `GET /mcp` — SSE stream with the endpoint URL and keepalives.
+- `DELETE /mcp` — `204`.
+
+`ping` is the only method that works without a key. Tools: `suites_*`, `plans_*`, `cases_*`, `runs_*`, `results_record`, `attachments_upload`. Resources: `tcm://suites/{id}`, `tcm://plans/{id}`, `tcm://runs/{id}/summary`.
+
+## Project layout
 
 ```
-edge/
-├── src/
-│   ├── index.ts              # Main Hono app
-│   ├── types.ts              # TypeScript types
-│   ├── db/
-│   │   ├── schema.ts         # Drizzle schema
-│   │   └── index.ts          # D1 connection
-│   ├── lib/
-│   │   ├── auth.ts           # JWT & password utilities
-│   │   └── utils.ts          # Helper functions
-│   ├── middleware/
-│   │   └── auth.ts           # Auth middleware
-│   ├── routes/
-│   │   ├── api/              # API routes
-│   │   │   ├── auth.ts
-│   │   │   ├── folders.ts
-│   │   │   ├── test-cases.ts
-│   │   │   ├── tags.ts
-│   │   │   ├── test-suites.ts
-│   │   │   ├── test-runs.ts
-│   │   │   └── dashboard.ts
-│   │   └── pages/            # Page routes (SSR)
-│   │       ├── index.ts
-│   │       ├── dashboard.tsx
-│   │       ├── test-plan.tsx
-│   │       ├── test-run.tsx
-│   │       ├── reports.tsx
-│   │       └── auth.tsx
-│   ├── components/           # Hono JSX components
-│   │   ├── Layout.tsx
-│   │   ├── Card.tsx
-│   │   ├── Button.tsx
-│   │   └── ...
-│   ├── styles/
-│   │   └── input.css         # Tailwind input
-│   └── static/
-│       └── styles.css        # Built CSS (generated)
-├── drizzle/
-│   └── 0000_init.sql         # Database migrations
-├── wrangler.toml             # Cloudflare config
-├── tailwind.config.ts
-├── tsconfig.json
-└── package.json
+src/
+  index.ts                 # Hono app and route mounting
+  types.ts
+  db/schema.ts             # Drizzle schema
+  lib/auth.ts              # Passwords, JWT, API key hashing
+  lib/access.ts            # Organization and visibility filters
+  lib/rate-limit.ts
+  middleware/auth.ts       # Cookie, JWT, and API key auth
+  services/catalog.ts      # Shared create/update/delete used by REST and MCP
+  mcp/handler.ts
+  routes/api/              # JSON routes, including admin, plans, runs, attachments
+  routes/pages/            # Server-rendered pages
+  components/              # Hono JSX
+  static/styles.css        # Built Tailwind output
+drizzle/                   # Ordered D1 migrations, including 0002_enterprise.sql
+wrangler.toml
+architecture.md
 ```
 
-## Edge Caching Strategy
+## How the Worker is put together
 
-This application implements aggressive edge caching to minimize Cloudflare Workers requests and reduce costs.
-
-### Cache Tiers
-
-| Resource Type | TTL | Strategy |
-|--------------|-----|----------|
-| Static Assets (CSS) | 1 year | Immutable, fingerprinted |
-| CDN Libraries (JS) | 1 year | Immutable, versioned |
-| Dashboard Stats API | 5 min | Stale-while-revalidate |
-| List APIs (folders, test cases) | 2 min | Stale-while-revalidate |
-| Individual Item APIs | 1 min | Stale-while-revalidate |
-
-### How It Works
-
-1. **Static Assets**: CSS and other static files are served with `Cache-Control: public, max-age=31536000, immutable` headers. The browser and edge cache them indefinitely.
-
-2. **API Responses**: GET requests to API endpoints include `Cache-Control` headers with appropriate TTLs. The Cloudflare edge caches these responses and serves them without invoking the Worker.
-
-3. **Stale-While-Revalidate**: API responses use `stale-while-revalidate` to serve cached content immediately while refreshing in the background.
-
-4. **ETag Support**: ETags are generated for responses, enabling conditional requests (304 Not Modified) that save bandwidth.
-
-5. **Cache Invalidation**: POST/PUT/DELETE requests bypass the cache, and related cache entries are purged on mutations.
-
-### Expected Benefits
-
-- **70-90% reduction in Worker requests** for typical usage patterns
-- **Faster response times** (0ms from edge cache vs 50-200ms from Worker)
-- **Lower costs** (fewer Worker invocations = lower billing)
-- **Better reliability** (cached responses available even during Worker issues)
-
-### Local Development
-
-Note: The Cloudflare Cache API works differently in local development (wrangler dev). To fully test caching behavior, deploy to Cloudflare Workers staging environment.
-
-## Architecture Information
-
-TestCase Pro leverages a modern, single-worker edge server architecture to achieve near-zero latency and high scalability:
-
-### 1. Single-Worker Pipeline
-Both the frontend server-side rendered pages (built with Hono JSX) and the REST JSON APIs are compiled and deployed within a single Cloudflare Worker. This eliminates the need for separate hosting platforms, eliminates CORS complexity, and keeps bundles extremely light.
-
-### 2. Database Schema Relationships
-Our SQLite database is powered by Cloudflare D1 and mapped with Drizzle ORM.
-*   **Many-to-Many Linking**: A junction table `test_case_requirements` maps test cases to requirements. It sets a composite unique index on `[testCaseId, requirementId]` to prevent duplicates, with `onDelete: 'cascade'` to auto-prune links on deletes.
-*   **One-to-Many Steps**: `test_case_steps` maps individual action/outcome steps to a single `testCaseId`.
-*   **One-to-Many Folders**: `folders` references a self-referential `parentId` to enable nested directory configurations.
+Pages and JSON routes ship in the same Worker. Static CSS is cached for one year. API responses are private and are not stored in the shared edge cache, so one organization's data cannot be served to another. ETags still allow a `304` when the body is unchanged.
 
 ```mermaid
 erDiagram
-    users ||--o{ test_cases : author
+    organizations ||--o{ users : employs
+    organizations ||--o{ test_cases : owns
+    users ||--o{ test_cases : authors
     folders ||--o{ test_cases : organizes
     test_cases ||--o{ test_case_steps : contains
     requirements ||--o{ test_case_requirements : maps
     test_cases ||--o{ test_case_requirements : links
-    
+
+    organizations {
+        int id PK
+        string name
+        string slug UK
+    }
+    users {
+        int id PK
+        int org_id FK
+        string email UK
+        string role
+        string status
+    }
     requirements {
         int id PK
-        string reqId UK
+        int org_id FK
+        string reqId
         string title
-        string description
         string status
-        string createdAt
-    }
-    test_case_requirements {
-        int testCaseId FK
-        int requirementId FK
     }
     test_cases {
         int id PK
+        int org_id FK
         string title
-        string description
-        string preConditions
-        string priority
-        string status
+        string visibility
         int folderId FK
     }
 ```
 
-### 3. Real-Time Data Flow (SSE Streaming)
-The AI test case generation workflow utilizes HTTP streaming Server-Sent Events (SSE) to update the client in real-time during long-running Worker operations:
-
 ```mermaid
 sequenceDiagram
     participant Browser
-    participant HonoWorker as Cloudflare Worker (Hono)
-    participant D1 as D1 SQLite DB
-    participant AI as Workers AI (Llama 3)
-    
-    Browser->>HonoWorker: POST /api/requirements/:id/generate-test-cases (with folderId)
-    ActiveKeepAlive-->>Browser: 200 OK (text/event-stream)
-    HonoWorker-->>Browser: Event: {"status": "reading"}
-    HonoWorker->>D1: Query requirement & linked test cases
-    HonoWorker-->>Browser: Event: {"status": "scenarios"}
-    HonoWorker->>AI: Call @cf/meta/llama-3-8b-instruct
-    AI-->>HonoWorker: Return structured JSON array of test cases
-    HonoWorker-->>Browser: Event: {"status": "creating", "current": 1, "total": 6}
-    HonoWorker->>D1: Overwrite steps and map linked Drizzle records sequentially
-    HonoWorker-->>Browser: Event: {"status": "complete"}
-    Browser->>Browser: Close modal loader & refresh page
+    participant Worker as Cloudflare Worker
+    participant D1
+    participant AI as Workers AI
+
+    Browser->>Worker: POST /api/requirements/:id/generate-test-cases
+    Worker-->>Browser: text/event-stream
+    Worker-->>Browser: status reading
+    Worker->>D1: Load the requirement and linked cases
+    Worker-->>Browser: status scenarios
+    Worker->>AI: llama-3-8b-instruct
+    AI-->>Worker: JSON test cases
+    Worker-->>Browser: status creating
+    Worker->>D1: Insert or update cases in this organization
+    Worker-->>Browser: status complete
 ```
 
----
+## Stack
 
-## API Endpoints
+- **Cloudflare Workers** runs the app at the edge with the D1, KV, R2, and Workers AI bindings in `wrangler.toml`.
+- **Hono** provides the router, JSX server rendering, and middleware.
+- **D1 and Drizzle** store relational data. Migrations are SQL files in `drizzle/`, applied by Wrangler.
+- **Tailwind CSS** is built to `src/static/styles.css` before deploy.
+- **HTMX and Alpine.js** handle partial updates and form state in the browser.
+- **Chart.js** draws the dashboard.
 
-### Authentication
-- `POST /api/auth/signup` - Create account
-- `POST /api/auth/signin` - Sign in
-- `POST /api/auth/signout` - Sign out
-- `GET /api/auth/session` - Get current session
+## Later
 
-### Folders
-- `GET /api/folders` - List all folders
-- `POST /api/folders` - Create folder
-- `PUT /api/folders/:id` - Update folder
-- `DELETE /api/folders/:id` - Delete folder
-
-### Test Cases
-- `GET /api/test-cases` - List test cases
-- `GET /api/test-cases/:id` - Get test case
-- `POST /api/test-cases` - Create test case
-- `PUT /api/test-cases/:id` - Update test case
-- `DELETE /api/test-cases/:id` - Delete test case
-- `GET /api/test-cases/export` - Export as CSV
-- `POST /api/test-cases/import` - Import from CSV
-- `DELETE /api/test-cases/bulk-delete` - Bulk delete
-
-### Test Suites
-- `GET /api/test-suites` - List test suites
-- `GET /api/test-suites/:id` - Get test suite with entries
-- `POST /api/test-suites` - Create test suite
-- `DELETE /api/test-suites/:id` - Delete test suite
-
-### Test Runs
-- `GET /api/test-runs/:id` - Get test run entry
-- `PUT /api/test-runs/:id` - Update test run entry
-
-### Dashboard
-- `GET /api/dashboard/stats` - Get dashboard statistics
-
-## Pending Features and Roadmap
-
-The following architectural scaling features are planned for future releases:
-
-1.  **Custom AI Prompt Tuning**: Interface to upload custom prompt templates or compliance files to tailor the generated actions/outcomes.
-2.  **External Syncing (Jira / GitHub)**: Webhook support to automatically pull user stories from Jira or GitHub Issues directly into the Requirements database.
-3.  **Executable Playwright Exporter**: Export the AI-generated steps directly into executable Puppeteer, Playwright, or Cypress Javascript templates.
-4.  **Telemetry Dashboard**: Track Workers AI token expenditures and average generation response times in reports.
-
----
+Custom generation prompts, Jira or GitHub import, and Playwright export are not in this version.
 
 ## License
 
 MIT
-

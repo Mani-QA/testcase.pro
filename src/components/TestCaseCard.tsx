@@ -13,6 +13,7 @@ interface TestCaseCardProps {
     priority: string | null;
     status: string | null;
     isAutomated: boolean;
+    visibility?: string | null;
     createdAt: string | null;
     steps?: any[];
     tags?: any[];
@@ -61,6 +62,12 @@ export const TestCaseCard: FC<TestCaseCardProps> = ({
             <span class="text-xs sm:text-sm font-mono text-primary-600">
               {generateTestCaseId(testCase.id)}
             </span>
+            {testCase.visibility === 'private' && (
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-neutral-100 text-neutral-700" title="Private">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                Private
+              </span>
+            )}
           </div>
           
           {/* Action Buttons (Only when NOT in select mode) */}
@@ -96,7 +103,7 @@ export const TestCaseCard: FC<TestCaseCardProps> = ({
                 <button
                   type="button"
                   class="p-2 text-neutral-500 hover:text-danger-600 hover:bg-danger-50 rounded-lg transition-colors"
-                  onClick={`if(confirm('Are you sure you want to delete this test case?')) { htmx.ajax('DELETE', '/api/test-cases/${testCase.id}', {target: '#test-cases-list', swap: 'innerHTML'}); }`}
+                  onclick={`if(confirm('Are you sure you want to delete this test case?')) { htmx.ajax('DELETE', '/api/test-cases/${testCase.id}', {target: '#test-cases-list', swap: 'innerHTML'}); }`}
                 >
                   <span dangerouslySetInnerHTML={{ __html: icons.delete }} />
                 </button>

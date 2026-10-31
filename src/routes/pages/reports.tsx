@@ -9,6 +9,7 @@ import { testCases, testSuites, testRunEntries, folders, users } from '../../db/
 import { sql, gte, desc, eq, and } from 'drizzle-orm';
 import { format, subDays } from 'date-fns';
 import { generateTestCaseId, formatDate } from '../../lib/utils';
+import { entryScope, readableWhere } from '../../lib/access';
 
 const icons = {
   download: `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>`,
@@ -26,37 +27,43 @@ export async function reportsPage(c: Context<{ Bindings: Bindings }>) {
   const automatedFilter = c.req.query('automated') || '';
   
   // Get overall stats
+  const caseScope = readableWhere(testCases.id, testCases.orgId, testCases.visibility, testCases.authorId, user, 'test_case');
+  const suiteScope = readableWhere(testSuites.id, testSuites.orgId, testSuites.visibility, testSuites.createdBy, user, 'test_suite');
+  const runsScope = entryScope(user);
+
   const [testCaseCount] = await db
     .select({ count: sql<number>`count(*)` })
-    .from(testCases);
+    .from(testCases)
+    .where(caseScope);
   
   const [testSuiteCount] = await db
     .select({ count: sql<number>`count(*)` })
-    .from(testSuites);
+    .from(testSuites)
+    .where(suiteScope);
   
   const [testRunCount] = await db
     .select({ count: sql<number>`count(*)` })
-    .from(testRunEntries);
+    .from(testRunEntries)
+    .where(runsScope);
   
-  // Get status distribution
   const statusDistribution = await db
     .select({
       status: testRunEntries.status,
       count: sql<number>`count(*)`,
     })
     .from(testRunEntries)
+    .where(runsScope)
     .groupBy(testRunEntries.status);
   
-  // Get priority distribution
   const priorityDistribution = await db
     .select({
       priority: testCases.priority,
       count: sql<number>`count(*)`,
     })
     .from(testCases)
+    .where(caseScope)
     .groupBy(testCases.priority);
   
-  // Get execution trend (last 30 days)
   const thirtyDaysAgo = format(subDays(new Date(), 30), 'yyyy-MM-dd');
   const executionTrend = await db
     .select({
@@ -64,7 +71,7 @@ export async function reportsPage(c: Context<{ Bindings: Bindings }>) {
       count: sql<number>`count(*)`,
     })
     .from(testRunEntries)
-    .where(gte(testRunEntries.executedAt, thirtyDaysAgo))
+    .where(and(runsScope, gte(testRunEntries.executedAt, thirtyDaysAgo)))
     .groupBy(sql`date(${testRunEntries.executedAt})`)
     .orderBy(sql`date(${testRunEntries.executedAt})`);
   
@@ -74,6 +81,7 @@ export async function reportsPage(c: Context<{ Bindings: Bindings }>) {
       suite: testSuites,
     })
     .from(testSuites)
+    .where(suiteScope)
     .orderBy(desc(testSuites.createdAt))
     .limit(5);
   
@@ -111,6 +119,7 @@ export async function reportsPage(c: Context<{ Bindings: Bindings }>) {
     .from(testCases)
     .leftJoin(folders, eq(testCases.folderId, folders.id))
     .leftJoin(users, eq(testCases.authorId, users.id))
+    .where(caseScope)
     .orderBy(desc(testCases.createdAt));
   
   // Apply filters
@@ -294,7 +303,7 @@ export async function reportsPage(c: Context<{ Bindings: Bindings }>) {
           >
             {/* Filters and Column Toggle */}
             <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 sm:gap-4 mb-4 pb-4 border-b border-neutral-200">
-              <form method="GET" action="/reports" class="flex flex-wrap items-center gap-2 sm:gap-3 flex-1">
+              <form method="get" action="/reports" class="flex flex-wrap items-center gap-2 sm:gap-3 flex-1">
                 {/* Priority Filter */}
                 <select 
                   name="priority" 
@@ -409,7 +418,7 @@ export async function reportsPage(c: Context<{ Bindings: Bindings }>) {
                           <span class="text-xs font-mono text-primary-600">{generateTestCaseId(testCase.id)}</span>
                           <h4 class="text-sm font-medium text-neutral-900 truncate mt-0.5">{testCase.title}</h4>
                         </div>
-                        <Badge variant={testCase.priority === 'Critical' ? 'danger' : testCase.priority === 'High' ? 'danger' : testCase.priority === 'Medium' ? 'warning' : 'neutral'}>
+                        <Badge variant={String(testCase.priority) === 'Critical' ? 'danger' : testCase.priority === 'High' ? 'danger' : testCase.priority === 'Medium' ? 'warning' : 'neutral'}>
                           {testCase.priority || 'Medium'}
                         </Badge>
                       </div>
@@ -454,7 +463,7 @@ export async function reportsPage(c: Context<{ Bindings: Bindings }>) {
                             </a>
                           </td>
                           <td x-show="columns.priority" class="py-3 px-2">
-                            <Badge variant={testCase.priority === 'Critical' ? 'danger' : testCase.priority === 'High' ? 'danger' : testCase.priority === 'Medium' ? 'warning' : 'neutral'}>
+                            <Badge variant={String(testCase.priority) === 'Critical' ? 'danger' : testCase.priority === 'High' ? 'danger' : testCase.priority === 'Medium' ? 'warning' : 'neutral'}>
                               {testCase.priority || 'Medium'}
                             </Badge>
                           </td>

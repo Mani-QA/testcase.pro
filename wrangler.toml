@@ -22,4 +22,8 @@ bucket = "./src/static"
 [ai]
 binding = "AI"
 
+[[r2_buckets]]
+binding = "ATTACHMENTS"
+bucket_name = "testcase-pro-attachments"
+
 

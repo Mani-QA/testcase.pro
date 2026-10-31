@@ -2,10 +2,11 @@ import { Hono } from 'hono';
 import type { Bindings } from '../../types';
 import { createDb } from '../../db';
 import { testCases, testSuites, testRunEntries } from '../../db/schema';
-import { sql, gte } from 'drizzle-orm';
+import { sql, gte, and } from 'drizzle-orm';
 import { authMiddleware } from '../../middleware/auth';
 import { format, subDays } from 'date-fns';
 import { setCacheHeaders, CacheTTL } from '../../middleware/cache';
+import { entryScope, readableWhere } from '../../lib/access';
 
 const dashboardRoutes = new Hono<{ Bindings: Bindings }>();
 
@@ -16,31 +17,43 @@ dashboardRoutes.use('*', authMiddleware);
 // Cache for 5 minutes - dashboard data doesn't need real-time updates
 dashboardRoutes.get('/stats', async (c) => {
   const db = createDb(c.env.DB);
+  const user = c.get('user');
+  if (!user) {
+    return c.json({
+      statusDistribution: [],
+      executionTrend: [],
+      summary: { totalTestCases: 0, totalTestSuites: 0, totalTestRuns: 0 },
+    });
+  }
   
   try {
-    // Get totals
+    const caseScope = readableWhere(testCases.id, testCases.orgId, testCases.visibility, testCases.authorId, user, 'test_case');
+    const suiteScope = readableWhere(testSuites.id, testSuites.orgId, testSuites.visibility, testSuites.createdBy, user, 'test_suite');
+    const runsScope = entryScope(user);
     const [testCaseCount] = await db
       .select({ count: sql<number>`count(*)` })
-      .from(testCases);
+      .from(testCases)
+      .where(caseScope);
     
     const [testSuiteCount] = await db
       .select({ count: sql<number>`count(*)` })
-      .from(testSuites);
+      .from(testSuites)
+      .where(suiteScope);
     
     const [testRunCount] = await db
       .select({ count: sql<number>`count(*)` })
-      .from(testRunEntries);
+      .from(testRunEntries)
+      .where(runsScope);
     
-    // Get status distribution
     const statusDistribution = await db
       .select({
         status: testRunEntries.status,
         count: sql<number>`count(*)`,
       })
       .from(testRunEntries)
+      .where(runsScope)
       .groupBy(testRunEntries.status);
     
-    // Get execution trend (last 30 days)
     const thirtyDaysAgo = format(subDays(new Date(), 30), 'yyyy-MM-dd');
     
     const executionTrend = await db
@@ -49,7 +62,7 @@ dashboardRoutes.get('/stats', async (c) => {
         count: sql<number>`count(*)`,
       })
       .from(testRunEntries)
-      .where(gte(testRunEntries.executedAt, thirtyDaysAgo))
+      .where(and(runsScope, gte(testRunEntries.executedAt, thirtyDaysAgo)))
       .groupBy(sql`date(${testRunEntries.executedAt})`)
       .orderBy(sql`date(${testRunEntries.executedAt})`);
     

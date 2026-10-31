@@ -10,6 +10,7 @@ import { testRunListPage, testRunExecutePage, testRunCreatePage } from './test-r
 import { reportsPage } from './reports';
 import { signInPage, signUpPage } from './auth';
 import { requirementsPage, requirementsNewPage, requirementsDetailPage } from './requirements';
+import { adminPage } from './admin';
 
 const pageRoutes = new Hono<{ Bindings: Bindings }>();
 
@@ -41,6 +42,7 @@ pageRoutes.get('/test-run/:id', testRunExecutePage);
 
 // Reports
 pageRoutes.get('/reports', reportsPage);
+pageRoutes.get('/admin', adminPage);
 
 // Auth pages
 pageRoutes.get('/auth/signin', signInPage);

@@ -13,6 +13,12 @@ import { testSuitesRoutes } from './routes/api/test-suites';
 import { testRunsRoutes } from './routes/api/test-runs';
 import { dashboardRoutes } from './routes/api/dashboard';
 import { requirementsRoutes } from './routes/api/requirements';
+import { adminRoutes, orgRoutes } from './routes/api/admin';
+import { planRoutes } from './routes/api/plans';
+import { executionRunRoutes } from './routes/api/execution-runs';
+import { attachmentRoutes } from './routes/api/attachments';
+import { authMiddleware } from './middleware/auth';
+import { mcpPost, mcpSse } from './mcp/handler';
 
 // Import page routes
 import { pageRoutes } from './routes/pages';
@@ -28,6 +34,11 @@ const app = new Hono<{ Bindings: Bindings }>();
 // Middleware
 app.use('*', logger());
 app.use('/api/*', cors());
+app.use('/api/*', async (c, next) => {
+  await next();
+  c.header('Cache-Control', 'private, no-store');
+  c.header('Vary', 'Cookie, Authorization');
+});
 
 // ETag middleware for conditional requests (304 responses)
 // This reduces bandwidth by not sending content if it hasn't changed
@@ -91,6 +102,16 @@ app.route('/api/test-suites', testSuitesRoutes);
 app.route('/api/test-runs', testRunsRoutes);
 app.route('/api/dashboard', dashboardRoutes);
 app.route('/api/requirements', requirementsRoutes);
+app.route('/api/admin', adminRoutes);
+app.route('/api/org', orgRoutes);
+app.route('/api/plans', planRoutes);
+app.route('/api/execution-runs', executionRunRoutes);
+app.route('/api/attachments', attachmentRoutes);
+
+app.use('/mcp', authMiddleware);
+app.get('/mcp', mcpSse);
+app.post('/mcp', mcpPost);
+app.delete('/mcp', (c) => c.body(null, 204));
 
 // Page Routes (SSR)
 app.route('/', pageRoutes);

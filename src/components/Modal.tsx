@@ -42,7 +42,10 @@ export const Modal: FC<ModalProps> = ({
         x-transition:leave="transition ease-in duration-150"
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
-        onClick={() => { /* @ts-ignore */ document.dispatchEvent(new CustomEvent('close-modal', { detail: id })); }}
+        onClick={() => {
+          const doc = (globalThis as { document?: { dispatchEvent: (event: Event) => boolean } }).document;
+          doc?.dispatchEvent(new CustomEvent('close-modal', { detail: id }));
+        }}
       />
       
       {/* Modal Content */}
@@ -63,7 +66,10 @@ export const Modal: FC<ModalProps> = ({
             <button
               type="button"
               class="p-2 text-neutral-400 hover:text-neutral-600 hover:bg-neutral-100 rounded-lg transition-colors"
-              onClick={() => { /* @ts-ignore */ document.dispatchEvent(new CustomEvent('close-modal', { detail: id })); }}
+              onClick={() => {
+                const doc = (globalThis as { document?: { dispatchEvent: (event: Event) => boolean } }).document;
+                doc?.dispatchEvent(new CustomEvent('close-modal', { detail: id }));
+              }}
             >
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />

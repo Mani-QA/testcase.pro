@@ -4,11 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --local",
     "deploy": "wrangler deploy",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "wrangler d1 migrations apply testcase-pro-db --local",
-    "db:migrate:prod": "wrangler d1 migrations apply testcase-pro-db",
+    "db:migrate:prod": "wrangler d1 migrations apply testcase-pro-db --remote",
     "db:seed": "wrangler d1 execute testcase-pro-db --local --file=./scripts/seed.sql",
     "css:build": "tailwindcss -i ./src/styles/input.css -o ./src/static/styles.css --minify && node scripts/generate-css-module.js",
     "css:watch": "tailwindcss -i ./src/styles/input.css -o ./src/static/styles.css --watch",

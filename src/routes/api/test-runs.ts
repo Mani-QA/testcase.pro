@@ -4,9 +4,10 @@ import { z } from 'zod';
 import type { Bindings } from '../../types';
 import { createDb } from '../../db';
 import { testRunEntries, testCases, testCaseSteps, testRunStepResults } from '../../db/schema';
-import { eq } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
 import { authMiddleware, requireAuth } from '../../middleware/auth';
 import { setCacheHeaders, CacheTTL } from '../../middleware/cache';
+import { entryScope } from '../../lib/access';
 
 const testRunsRoutes = new Hono<{ Bindings: Bindings }>();
 
@@ -30,6 +31,8 @@ const updateTestRunSchema = z.object({
 testRunsRoutes.get('/:id', async (c) => {
   const id = parseInt(c.req.param('id'));
   const db = createDb(c.env.DB);
+  const user = c.get('user');
+  if (!user) return c.json({ error: 'Authentication required' }, 401);
   
   try {
     const [entry] = await db
@@ -39,7 +42,7 @@ testRunsRoutes.get('/:id', async (c) => {
       })
       .from(testRunEntries)
       .leftJoin(testCases, eq(testRunEntries.testCaseId, testCases.id))
-      .where(eq(testRunEntries.id, id))
+      .where(and(eq(testRunEntries.id, id), entryScope(user)))
       .limit(1);
     
     if (!entry) {
@@ -81,10 +84,10 @@ testRunsRoutes.get('/:id', async (c) => {
 testRunsRoutes.put('/:id', requireAuth, zValidator('json', updateTestRunSchema), async (c) => {
   const id = parseInt(c.req.param('id'));
   const { status, actualResult, stepResults } = c.req.valid('json');
+  const user = c.get('user')!;
   const db = createDb(c.env.DB);
   
   try {
-    // Update test run entry
     const [updatedEntry] = await db
       .update(testRunEntries)
       .set({
@@ -92,7 +95,7 @@ testRunsRoutes.put('/:id', requireAuth, zValidator('json', updateTestRunSchema),
         actualResult: actualResult || null,
         executedAt: new Date().toISOString(),
       })
-      .where(eq(testRunEntries.id, id))
+      .where(and(eq(testRunEntries.id, id), entryScope(user)))
       .returning();
     
     if (!updatedEntry) {

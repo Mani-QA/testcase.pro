@@ -46,11 +46,11 @@ export async function signInPage(c: Context<{ Bindings: Bindings }>) {
             
             {error && (
               <div class="mb-4 p-3 bg-danger-50 border border-danger-200 text-danger-700 rounded-lg text-sm">
-                Invalid email or password. Please try again.
+                {error === 'rate' ? 'Too many attempts. Please wait and try again.' : error === 'disabled' ? 'This account has been disabled.' : 'Invalid email or password. Please try again.'}
               </div>
             )}
             
-            <form action="/api/auth/signin" method="POST" class="space-y-4">
+            <form action="/api/auth/signin" method="post" class="space-y-4">
               <div>
                 <label class="block text-sm font-medium text-neutral-700 mb-2">
                   Email
@@ -162,11 +162,24 @@ export async function signUpPage(c: Context<{ Bindings: Bindings }>) {
             
             {error && (
               <div class="mb-4 p-3 bg-danger-50 border border-danger-200 text-danger-700 rounded-lg text-sm">
-                {error === 'exists' ? 'Email already registered.' : 'Failed to create account.'}
+                {error === 'exists' ? 'Email already registered.' : error === 'rate' ? 'Too many signup attempts. Please wait.' : error === 'invalid' ? 'Check the organization name and use a password of at least 8 characters.' : 'Failed to create account.'}
               </div>
             )}
             
-            <form action="/api/auth/signup" method="POST" class="space-y-4">
+            <form action="/api/auth/signup" method="post" class="space-y-4">
+              <div>
+                <label class="block text-sm font-medium text-neutral-700 mb-2">
+                  Organization
+                </label>
+                <input
+                  type="text"
+                  name="organizationName"
+                  required
+                  minlength={2}
+                  class="w-full px-4 py-3 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                  placeholder="Acme QA"
+                />
+              </div>
               <div>
                 <label class="block text-sm font-medium text-neutral-700 mb-2">
                   Full Name
@@ -200,11 +213,11 @@ export async function signUpPage(c: Context<{ Bindings: Bindings }>) {
                   type="password"
                   name="password"
                   required
-                  minlength={6}
+                  minlength={8}
                   class="w-full px-4 py-3 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                   placeholder="••••••••"
                 />
-                <p class="text-xs text-neutral-500 mt-1">Minimum 6 characters</p>
+                <p class="text-xs text-neutral-500 mt-1">Minimum 8 characters. You become the organization admin.</p>
               </div>
               
               <button

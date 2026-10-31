@@ -7,9 +7,10 @@ import { Badge } from '../../components/Badge';
 import { StatusBadge } from '../../components/StatusBadge';
 import { TestSuiteCard } from '../../components/TestSuiteCard';
 import { createDb } from '../../db';
-import { testSuites, testRunEntries, testCases, testCaseSteps, testRunStepResults, users } from '../../db/schema';
-import { eq, sql } from 'drizzle-orm';
+import { testSuites, testRunEntries, testCases, testCaseSteps, testRunStepResults, users, testRuns } from '../../db/schema';
+import { and, desc, eq, sql } from 'drizzle-orm';
 import { generateTestCaseId, formatDate } from '../../lib/utils';
+import { entryScope, readableWhere } from '../../lib/access';
 
 const icons = {
   plus: `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>`,
@@ -20,6 +21,9 @@ export async function testRunListPage(c: Context<{ Bindings: Bindings }>) {
   const user = c.get('user');
   const db = createDb(c.env.DB);
   const statusFilter = c.req.query('status') || '';
+  const formalRuns = await db.select().from(testRuns).where(
+    readableWhere(testRuns.id, testRuns.orgId, testRuns.visibility, testRuns.createdBy, user, 'test_run'),
+  ).orderBy(desc(testRuns.createdAt));
   
   // Get all test suites with stats
   const suites = await db
@@ -29,6 +33,7 @@ export async function testRunListPage(c: Context<{ Bindings: Bindings }>) {
     })
     .from(testSuites)
     .leftJoin(users, eq(testSuites.createdBy, users.id))
+    .where(readableWhere(testSuites.id, testSuites.orgId, testSuites.visibility, testSuites.createdBy, user, 'test_suite'))
     .orderBy(sql`${testSuites.createdAt} DESC`);
   
   let suitesWithStats = await Promise.all(
@@ -39,7 +44,7 @@ export async function testRunListPage(c: Context<{ Bindings: Bindings }>) {
           count: sql<number>`count(*)`,
         })
         .from(testRunEntries)
-        .where(eq(testRunEntries.testSuiteId, suite.id))
+        .where(and(eq(testRunEntries.testSuiteId, suite.id), entryScope(user)))
         .groupBy(testRunEntries.status);
       
       const total = stats.reduce((sum, s) => sum + Number(s.count), 0);
@@ -67,6 +72,7 @@ export async function testRunListPage(c: Context<{ Bindings: Bindings }>) {
   }
   
   const canEdit = !!user;
+  const runState = "{ open: false, title: '', visibility: 'public', saving: false, members: [], access: {}, async loadMembers() { const response = await fetch('/api/org/members'); if (response.ok) this.members = await response.json(); }, isGranted(id) { return !!this.access[String(id)]; }, toggleMember(id) { const key = String(id); const next = Object.assign({}, this.access); if (next[key]) delete next[key]; else next[key] = 'read'; this.access = next; }, setLevel(id, level) { this.access = Object.assign({}, this.access, { [String(id)]: level }); }, memberGrants() { const access = this.access; if (this.visibility !== 'private') return []; return Object.keys(access).map(function (id) { return { userId: Number(id), permissionLevel: access[id] }; }); }, async saveRun() { this.saving = true; const response = await fetch('/api/execution-runs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: this.title, visibility: this.visibility, testCaseIds: [], memberAccess: this.memberGrants() }) }); this.saving = false; if (response.ok) { window.showToast('Run created'); window.location.reload(); } else { const error = await response.json(); window.showToast(error.error || 'Could not create run', 'error'); } } }";
   
   return c.html(
     <Layout user={user} currentPath="/test-run" title="Test Run">
@@ -107,6 +113,53 @@ export async function testRunListPage(c: Context<{ Bindings: Bindings }>) {
               </span>
             </div>
           )}
+
+          <div class="mb-6 bg-white border border-neutral-200 rounded-xl p-4" x-data={runState} x-init="loadMembers()">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <h2 class="text-sm font-semibold text-neutral-900">Tracked runs</h2>
+                <p class="text-xs text-neutral-500">{formalRuns.length} run record(s) for reporting and Gemini Spark</p>
+              </div>
+              {canEdit && <button type="button" class="text-sm font-medium text-primary-700" x-on:click="open = !open">New run</button>}
+            </div>
+            {formalRuns.length > 0 && (
+              <ul class="mt-3 space-y-1">
+                {formalRuns.map((run) => (
+                  <li key={run.id} class="text-sm text-neutral-700 flex items-center gap-2">
+                    {run.visibility === 'private' && <span title="Private">🔒</span>}
+                    <span>{run.title}</span>
+                    <span class="text-xs text-neutral-400">{run.status}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {canEdit && (
+              <div>
+              <form class="mt-3 flex flex-col sm:flex-row gap-2" x-show="open" x-cloak {...{"x-on:submit.prevent": "saveRun()"}}>
+                <input class="flex-1 border border-neutral-300 rounded-lg px-3 py-2 text-sm" placeholder="Run title" x-model="title" required />
+                <select class="border border-neutral-300 rounded-lg px-3 py-2 text-sm" x-model="visibility" aria-label="Run visibility">
+                  <option value="public">Public</option>
+                  <option value="private">Private</option>
+                </select>
+                <button type="submit" class="px-3 py-2 bg-primary-600 text-white rounded-lg text-sm" x-bind:disabled="saving">Save</button>
+              </form>
+              <div class="mt-3 space-y-2" x-show="open && visibility === 'private'" x-cloak>
+                <p class="text-xs text-neutral-500">People who can access this private run. Admins and managers always can.</p>
+                <template x-for="member in members" x-bind:key="member.id">
+                  <div class="flex flex-wrap items-center gap-2 text-sm">
+                    <input type="checkbox" x-bind:checked="isGranted(member.id)" x-on:change="toggleMember(member.id)" />
+                    <span x-text="(member.fullName || member.email) + ' (' + member.role + ')'"></span>
+                    <select class="border border-neutral-300 rounded-lg px-2 py-1" x-show="isGranted(member.id)" x-on:change="setLevel(member.id, $event.target.value)" aria-label="Permission level">
+                      <option value="read">Read</option>
+                      <option value="write">Write</option>
+                      <option value="manage">Manage</option>
+                    </select>
+                  </div>
+                </template>
+              </div>
+              </div>
+            )}
+          </div>
           
           {/* Test Suites List */}
           <div id="test-suites-list">
@@ -166,7 +219,10 @@ export async function testRunExecutePage(c: Context<{ Bindings: Bindings }>) {
     })
     .from(testSuites)
     .leftJoin(users, eq(testSuites.createdBy, users.id))
-    .where(eq(testSuites.id, suiteId))
+    .where(and(
+      eq(testSuites.id, suiteId),
+      readableWhere(testSuites.id, testSuites.orgId, testSuites.visibility, testSuites.createdBy, user, 'test_suite'),
+    ))
     .limit(1);
   
   if (!suite) {
@@ -192,7 +248,7 @@ export async function testRunExecutePage(c: Context<{ Bindings: Bindings }>) {
     })
     .from(testRunEntries)
     .leftJoin(testCases, eq(testRunEntries.testCaseId, testCases.id))
-    .where(eq(testRunEntries.testSuiteId, suiteId));
+    .where(and(eq(testRunEntries.testSuiteId, suiteId), entryScope(user)));
   
   // Get steps and step results for each entry
   const entriesWithSteps = await Promise.all(
@@ -230,7 +286,7 @@ export async function testRunExecutePage(c: Context<{ Bindings: Bindings }>) {
       count: sql<number>`count(*)`,
     })
     .from(testRunEntries)
-    .where(eq(testRunEntries.testSuiteId, suiteId))
+    .where(and(eq(testRunEntries.testSuiteId, suiteId), entryScope(user)))
     .groupBy(testRunEntries.status);
   
   const total = stats.reduce((sum, s) => sum + Number(s.count), 0);
@@ -694,7 +750,8 @@ export async function testRunCreatePage(c: Context<{ Bindings: Bindings }>) {
   // Get all test cases
   const allTestCases = await db
     .select({ testCase: testCases })
-    .from(testCases);
+    .from(testCases)
+    .where(readableWhere(testCases.id, testCases.orgId, testCases.visibility, testCases.authorId, user, 'test_case'));
   
   return c.html(
     <Layout user={user} currentPath="/test-run" title="Create Test Suite">
@@ -710,6 +767,27 @@ export async function testRunCreatePage(c: Context<{ Bindings: Bindings }>) {
               selectedIds: [], 
               title: '', 
               description: '',
+              visibility: 'public',
+              members: [],
+              access: {},
+              async init() {
+                const response = await fetch('/api/org/members');
+                if (response.ok) this.members = await response.json();
+              },
+              isGranted(id) { return !!this.access[String(id)]; },
+              toggleMember(id) {
+                const key = String(id);
+                const next = Object.assign({}, this.access);
+                if (next[key]) delete next[key];
+                else next[key] = 'read';
+                this.access = next;
+              },
+              setLevel(id, level) { this.access = Object.assign({}, this.access, { [String(id)]: level }); },
+              memberGrants() {
+                const access = this.access;
+                if (this.visibility !== 'private') return [];
+                return Object.keys(access).map(function (id) { return { userId: Number(id), permissionLevel: access[id] }; });
+              },
               submitting: false,
               async submit() {
                 if (this.submitting) return;
@@ -721,6 +799,8 @@ export async function testRunCreatePage(c: Context<{ Bindings: Bindings }>) {
                     body: JSON.stringify({
                       title: this.title,
                       description: this.description || null,
+                      visibility: this.visibility,
+                      memberAccess: this.memberGrants(),
                       testCaseIds: this.selectedIds
                     })
                   });
@@ -765,6 +845,26 @@ export async function testRunCreatePage(c: Context<{ Bindings: Bindings }>) {
                 class="w-full px-4 py-2 border border-neutral-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
                 placeholder="Optional description"
               ></textarea>
+            </div>
+
+            <fieldset class="space-y-2">
+              <legend class="block text-sm font-medium text-neutral-700 mb-2">Visibility</legend>
+              <label class="flex items-center gap-2 text-sm"><input type="radio" name="visibility" value="public" x-model="visibility" /> Public to everyone in your organization</label>
+              <label class="flex items-center gap-2 text-sm"><input type="radio" name="visibility" value="private" x-model="visibility" /> Private <span class="inline-flex items-center gap-1 text-neutral-500"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg> only you, admins, and people you select</span></label>
+            </fieldset>
+            <div class="space-y-2" x-show="visibility === 'private'" x-cloak>
+              <p class="text-sm font-medium text-neutral-700">Who else can access this private suite</p>
+              <template x-for="member in members" x-bind:key="member.id">
+                <div class="flex flex-wrap items-center gap-3 text-sm">
+                  <input type="checkbox" x-bind:checked="isGranted(member.id)" x-on:change="toggleMember(member.id)" />
+                  <span x-text="(member.fullName || member.email) + ' (' + member.role + ')'"></span>
+                  <select class="border border-neutral-300 rounded-lg px-2 py-1" x-show="isGranted(member.id)" x-on:change="setLevel(member.id, $event.target.value)" aria-label="Permission level">
+                    <option value="read">Read</option>
+                    <option value="write">Write</option>
+                    <option value="manage">Manage</option>
+                  </select>
+                </div>
+              </template>
             </div>
             
             <div>

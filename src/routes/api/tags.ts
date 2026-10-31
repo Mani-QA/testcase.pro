@@ -2,7 +2,9 @@ import { Hono } from 'hono';
 import type { Bindings } from '../../types';
 import { createDb } from '../../db';
 import { tags } from '../../db/schema';
+import { eq } from 'drizzle-orm';
 import { authMiddleware } from '../../middleware/auth';
+import { orgEq } from '../../lib/access';
 
 const tagsRoutes = new Hono<{ Bindings: Bindings }>();
 
@@ -12,9 +14,11 @@ tagsRoutes.use('*', authMiddleware);
 // GET /api/tags - Get all tags
 tagsRoutes.get('/', async (c) => {
   const db = createDb(c.env.DB);
+  const user = c.get('user');
   
   try {
-    const allTags = await db.select().from(tags);
+    const allTags = user ? await db.select().from(tags).where(orgEq(tags.orgId, user)) : [];
+    return c.json(allTags);
     return c.json(allTags);
   } catch (error) {
     console.error('Get tags error:', error);

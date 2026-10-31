@@ -9,9 +9,10 @@ import { TestCaseForm } from '../../components/TestCaseForm';
 import { Badge } from '../../components/Badge';
 import { StatusBadge } from '../../components/StatusBadge';
 import { createDb } from '../../db';
-import { folders, testCases, testCaseSteps, testCaseTags, tags, users } from '../../db/schema';
-import { eq } from 'drizzle-orm';
+import { folders, testCases, testCaseSteps, testCaseTags, tags, users, testPlans } from '../../db/schema';
+import { and, desc, eq } from 'drizzle-orm';
 import { generateTestCaseId, formatDate, PRIORITY_COLORS } from '../../lib/utils';
+import { orgEq, readableWhere } from '../../lib/access';
 
 const icons = {
   plus: `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>`,
@@ -26,8 +27,10 @@ export async function testPlanPage(c: Context<{ Bindings: Bindings }>) {
   const folderId = c.req.query('folderId');
   const selectedFolderId = folderId ? parseInt(folderId) : null;
   
-  // Get all folders
-  const allFolders = await db.select().from(folders);
+  const allFolders = await db.select().from(folders).where(orgEq(folders.orgId, user));
+  const plans = await db.select().from(testPlans).where(
+    readableWhere(testPlans.id, testPlans.orgId, testPlans.visibility, testPlans.createdBy, user, 'test_plan'),
+  ).orderBy(desc(testPlans.createdAt));
   
   // Get test cases (optionally filtered by folder)
   let query = db
@@ -36,7 +39,8 @@ export async function testPlanPage(c: Context<{ Bindings: Bindings }>) {
       author: users,
     })
     .from(testCases)
-    .leftJoin(users, eq(testCases.authorId, users.id));
+    .leftJoin(users, eq(testCases.authorId, users.id))
+    .where(readableWhere(testCases.id, testCases.orgId, testCases.visibility, testCases.authorId, user, 'test_case'));
   
   // If folder is selected, get all descendant folder IDs and filter
   let testCaseResults;
@@ -78,6 +82,7 @@ export async function testPlanPage(c: Context<{ Bindings: Bindings }>) {
       
       return {
         ...testCase,
+        isAutomated: !!testCase.isAutomated,
         steps,
         tags: caseTags.map(ct => ct.tag).filter(Boolean),
         author: author ? { id: author.id, fullName: author.fullName, email: author.email } : null,
@@ -86,6 +91,7 @@ export async function testPlanPage(c: Context<{ Bindings: Bindings }>) {
   );
   
   const canEdit = !!user;
+  const planState = "{ open: false, title: '', visibility: 'public', saving: false, members: [], access: {}, async loadMembers() { const response = await fetch('/api/org/members'); if (response.ok) this.members = await response.json(); }, isGranted(id) { return !!this.access[String(id)]; }, toggleMember(id) { const key = String(id); const next = Object.assign({}, this.access); if (next[key]) delete next[key]; else next[key] = 'read'; this.access = next; }, setLevel(id, level) { this.access = Object.assign({}, this.access, { [String(id)]: level }); }, memberGrants() { const access = this.access; if (this.visibility !== 'private') return []; return Object.keys(access).map(function (id) { return { userId: Number(id), permissionLevel: access[id] }; }); }, async savePlan() { this.saving = true; const response = await fetch('/api/plans', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: this.title, visibility: this.visibility, memberAccess: this.memberGrants() }) }); this.saving = false; if (response.ok) { window.showToast('Plan created'); window.location.reload(); } else { const error = await response.json(); window.showToast(error.error || 'Could not create plan', 'error'); } } }";
   
   return c.html(
     <Layout user={user} currentPath="/test-plan" title="Test Plan">
@@ -172,6 +178,53 @@ export async function testPlanPage(c: Context<{ Bindings: Bindings }>) {
         {/* Main Content - Test Cases */}
         <div class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
           <div class="max-w-7xl mx-auto">
+            <div class="mb-6 bg-white border border-neutral-200 rounded-xl p-4" x-data={planState} x-init="loadMembers()">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <h2 class="text-sm font-semibold text-neutral-900">Plans</h2>
+                  <p class="text-xs text-neutral-500">{plans.length} plan(s) in this organization</p>
+                </div>
+                {canEdit && (
+                  <button type="button" class="text-sm text-primary-700 font-medium" x-on:click="open = !open">New plan</button>
+                )}
+              </div>
+              {plans.length > 0 && (
+                <ul class="mt-3 flex flex-wrap gap-2">
+                  {plans.map((plan) => (
+                    <li key={plan.id} class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-neutral-100 text-xs text-neutral-700">
+                      {plan.visibility === 'private' && <span title="Private">🔒</span>}
+                      {plan.title}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {canEdit && (
+                <div>
+                <form class="mt-3 flex flex-col sm:flex-row gap-2" x-show="open" x-cloak {...{"x-on:submit.prevent": "savePlan()"}}>
+                  <input class="border border-neutral-300 rounded-lg px-3 py-2 text-sm" placeholder="Plan title" x-model="title" required />
+                  <select class="border border-neutral-300 rounded-lg px-3 py-2 text-sm" x-model="visibility" aria-label="Plan visibility">
+                    <option value="public">Public</option>
+                    <option value="private">Private</option>
+                  </select>
+                  <button type="submit" class="px-3 py-2 bg-primary-600 text-white rounded-lg text-sm" x-bind:disabled="saving">Save</button>
+                </form>
+                <div class="mt-3 space-y-2" x-show="open && visibility === 'private'" x-cloak>
+                  <p class="text-xs text-neutral-500">People who can access this private plan. Admins and managers always can.</p>
+                  <template x-for="member in members" x-bind:key="member.id">
+                    <div class="flex flex-wrap items-center gap-2 text-sm">
+                      <input type="checkbox" x-bind:checked="isGranted(member.id)" x-on:change="toggleMember(member.id)" />
+                      <span x-text="(member.fullName || member.email) + ' (' + member.role + ')'"></span>
+                      <select class="border border-neutral-300 rounded-lg px-2 py-1" x-show="isGranted(member.id)" x-on:change="setLevel(member.id, $event.target.value)" aria-label="Permission level">
+                        <option value="read">Read</option>
+                        <option value="write">Write</option>
+                        <option value="manage">Manage</option>
+                      </select>
+                    </div>
+                  </template>
+                </div>
+                </div>
+              )}
+            </div>
             {/* Header */}
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4 sm:mb-6">
               <div>
@@ -398,7 +451,7 @@ export async function testCaseViewPage(c: Context<{ Bindings: Bindings }>) {
     .from(testCases)
     .leftJoin(users, eq(testCases.authorId, users.id))
     .leftJoin(folders, eq(testCases.folderId, folders.id))
-    .where(eq(testCases.id, id))
+    .where(and(eq(testCases.id, id), readableWhere(testCases.id, testCases.orgId, testCases.visibility, testCases.authorId, user, 'test_case')))
     .limit(1);
   
   if (!result) {
@@ -561,15 +614,15 @@ export async function testCaseEditPage(c: Context<{ Bindings: Bindings }>) {
   const [result] = await db
     .select({ testCase: testCases })
     .from(testCases)
-    .where(eq(testCases.id, id))
+    .where(and(eq(testCases.id, id), eq(testCases.orgId, user.orgId)))
     .limit(1);
   
   if (!result) {
     return c.redirect('/test-plan');
   }
   
-  const allFolders = await db.select().from(folders);
-  const allTags = await db.select().from(tags);
+  const allFolders = await db.select().from(folders).where(orgEq(folders.orgId, user));
+  const allTags = await db.select().from(tags).where(orgEq(tags.orgId, user));
   
   const steps = await db
     .select()
@@ -585,6 +638,7 @@ export async function testCaseEditPage(c: Context<{ Bindings: Bindings }>) {
   
   const testCase = {
     ...result.testCase,
+    isAutomated: !!result.testCase.isAutomated,
     steps: steps.map(s => ({ action: s.action, expectedResult: s.expectedResult })),
     tags: caseTags.map(ct => ct.tag).filter(Boolean) as { name: string }[],
   };
@@ -620,8 +674,8 @@ export async function testCaseNewPage(c: Context<{ Bindings: Bindings }>) {
   const db = createDb(c.env.DB);
   const folderId = c.req.query('folderId');
   
-  const allFolders = await db.select().from(folders);
-  const allTags = await db.select().from(tags);
+  const allFolders = await db.select().from(folders).where(orgEq(folders.orgId, user));
+  const allTags = await db.select().from(tags).where(orgEq(tags.orgId, user));
   
   const initialData = folderId ? { folderId: parseInt(folderId) } : undefined;
   
@@ -654,7 +708,7 @@ export async function importCsvPage(c: Context<{ Bindings: Bindings }>) {
   }
   
   const db = createDb(c.env.DB);
-  const allFolders = await db.select().from(folders);
+  const allFolders = await db.select().from(folders).where(orgEq(folders.orgId, user));
   
   const icons = {
     upload: `<svg class="w-12 h-12 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>`,
@@ -672,7 +726,7 @@ export async function importCsvPage(c: Context<{ Bindings: Bindings }>) {
         <Card>
           <form 
             action="/api/test-cases/import" 
-            method="POST" 
+            method="post" 
             enctype="multipart/form-data"
             class="space-y-6"
           >

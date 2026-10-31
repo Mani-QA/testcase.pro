@@ -5,8 +5,9 @@ import { Card } from '../../components/Card';
 import { Button } from '../../components/Button';
 import { createDb } from '../../db';
 import { testCases, testSuites, testRunEntries, requirements } from '../../db/schema';
-import { sql, gte } from 'drizzle-orm';
+import { sql, gte, and } from 'drizzle-orm';
 import { format, subDays } from 'date-fns';
+import { entryScope, orgEq, readableWhere } from '../../lib/access';
 
 const icons = {
   folder: `<svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>`,
@@ -22,32 +23,39 @@ export async function dashboardPage(c: Context<{ Bindings: Bindings }>) {
   const db = createDb(c.env.DB);
   
   // Get statistics
+  const caseScope = readableWhere(testCases.id, testCases.orgId, testCases.visibility, testCases.authorId, user, 'test_case');
+  const suiteScope = readableWhere(testSuites.id, testSuites.orgId, testSuites.visibility, testSuites.createdBy, user, 'test_suite');
+  const runsScope = entryScope(user);
+
   const [testCaseCount] = await db
     .select({ count: sql<number>`count(*)` })
-    .from(testCases);
+    .from(testCases)
+    .where(caseScope);
   
   const [testSuiteCount] = await db
     .select({ count: sql<number>`count(*)` })
-    .from(testSuites);
+    .from(testSuites)
+    .where(suiteScope);
   
   const [testRunCount] = await db
     .select({ count: sql<number>`count(*)` })
-    .from(testRunEntries);
+    .from(testRunEntries)
+    .where(runsScope);
 
   const [requirementCount] = await db
     .select({ count: sql<number>`count(*)` })
-    .from(requirements);
+    .from(requirements)
+    .where(orgEq(requirements.orgId, user));
   
-  // Get status distribution
   const statusDistribution = await db
     .select({
       status: testRunEntries.status,
       count: sql<number>`count(*)`,
     })
     .from(testRunEntries)
+    .where(runsScope)
     .groupBy(testRunEntries.status);
   
-  // Get execution trend
   const thirtyDaysAgo = format(subDays(new Date(), 30), 'yyyy-MM-dd');
   const executionTrend = await db
     .select({
@@ -55,7 +63,7 @@ export async function dashboardPage(c: Context<{ Bindings: Bindings }>) {
       count: sql<number>`count(*)`,
     })
     .from(testRunEntries)
-    .where(gte(testRunEntries.executedAt, thirtyDaysAgo))
+    .where(and(runsScope, gte(testRunEntries.executedAt, thirtyDaysAgo)))
     .groupBy(sql`date(${testRunEntries.executedAt})`)
     .orderBy(sql`date(${testRunEntries.executedAt})`);
   

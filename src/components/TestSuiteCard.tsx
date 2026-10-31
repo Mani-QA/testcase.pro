@@ -8,6 +8,7 @@ interface TestSuiteCardProps {
     title: string;
     description: string | null;
     status: string | null;
+    visibility?: string | null;
     createdAt: string | null;
     creator?: { fullName: string | null; email: string } | null;
     stats: {
@@ -36,6 +37,12 @@ export const TestSuiteCard: FC<TestSuiteCardProps> = ({ suite, canEdit }) => {
         <div class="flex items-start sm:items-center justify-between gap-2 mb-2">
           <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 min-w-0">
             <h3 class="text-sm sm:text-base font-semibold text-neutral-900 group-hover:text-primary-600 transition-colors truncate">{suite.title}</h3>
+            {suite.visibility === 'private' && (
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-neutral-100 text-neutral-700" title="Private">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                Private
+              </span>
+            )}
             <StatusBadge status={suite.status || 'In Progress'} />
           </div>
           {canEdit && (
@@ -43,7 +50,7 @@ export const TestSuiteCard: FC<TestSuiteCardProps> = ({ suite, canEdit }) => {
               type="button"
               class="p-1.5 text-neutral-400 sm:text-neutral-300 hover:text-danger-600 hover:bg-danger-50 rounded transition-colors sm:opacity-0 sm:group-hover:opacity-100 flex-shrink-0"
               title="Delete"
-              onClick={`event.preventDefault(); event.stopPropagation(); if(confirm('Delete this test suite?')) { htmx.ajax('DELETE', '/api/test-suites/${suite.id}', {target: '#test-suites-list', swap: 'innerHTML'}); }`}
+              onclick={`event.preventDefault(); event.stopPropagation(); if(confirm('Delete this test suite?')) { htmx.ajax('DELETE', '/api/test-suites/${suite.id}', {target: '#test-suites-list', swap: 'innerHTML'}); }`}
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>

@@ -5,7 +5,8 @@ import { Card } from '../../components/Card';
 import { Button } from '../../components/Button';
 import { createDb } from '../../db';
 import { requirements, folders, testCaseRequirements, testCases, testCaseSteps } from '../../db/schema';
-import { eq, sql } from 'drizzle-orm';
+import { eq, sql, and } from 'drizzle-orm';
+import { orgEq } from '../../lib/access';
 
 const icons = {
   plus: `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>`,
@@ -36,11 +37,12 @@ export async function requirementsPage(c: Context<{ Bindings: Bindings }>) {
     })
     .from(requirements)
     .leftJoin(testCaseRequirements, eq(requirements.id, testCaseRequirements.requirementId))
+    .where(orgEq(requirements.orgId, user))
     .groupBy(requirements.id)
     .orderBy(requirements.reqId);
     
   // Fetch folders for mapping generated cases
-  const allFolders = await db.select().from(folders);
+  const allFolders = await db.select().from(folders).where(orgEq(folders.orgId, user));
   const canEdit = !!user;
   
   return c.html(
@@ -782,7 +784,7 @@ export async function requirementsDetailPage(c: Context<{ Bindings: Bindings }>)
   const [requirement] = await db
     .select()
     .from(requirements)
-    .where(eq(requirements.id, id))
+    .where(and(eq(requirements.id, id), orgEq(requirements.orgId, user)))
     .limit(1);
     
   if (!requirement) {
@@ -831,7 +833,7 @@ export async function requirementsDetailPage(c: Context<{ Bindings: Bindings }>)
     })
   );
   
-  const allFolders = await db.select().from(folders);
+  const allFolders = await db.select().from(folders).where(orgEq(folders.orgId, user));
   const canEdit = !!user;
   const hasCases = linkedCasesWithSteps.length > 0;
   

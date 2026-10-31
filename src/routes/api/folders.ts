@@ -4,9 +4,10 @@ import { z } from 'zod';
 import type { Bindings } from '../../types';
 import { createDb } from '../../db';
 import { folders } from '../../db/schema';
-import { eq } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
 import { authMiddleware, requireAuthForMutations } from '../../middleware/auth';
 import { setCacheHeaders, CacheTTL } from '../../middleware/cache';
+import { orgEq } from '../../lib/access';
 
 const foldersRoutes = new Hono<{ Bindings: Bindings }>();
 
@@ -31,9 +32,12 @@ const updateFolderSchema = z.object({
 // Cache for 2 minutes - folder structure changes infrequently
 foldersRoutes.get('/', async (c) => {
   const db = createDb(c.env.DB);
+  const user = c.get('user');
   
   try {
-    const allFolders = await db.select().from(folders);
+    const allFolders = user
+      ? await db.select().from(folders).where(orgEq(folders.orgId, user))
+      : [];
     
     // Set cache headers for edge caching
     setCacheHeaders(c, CacheTTL.LIST_API, { 
@@ -52,12 +56,14 @@ foldersRoutes.get('/', async (c) => {
 foldersRoutes.get('/:id', async (c) => {
   const id = parseInt(c.req.param('id'));
   const db = createDb(c.env.DB);
+  const user = c.get('user');
+  if (!user) return c.json({ error: 'Authentication required' }, 401);
   
   try {
     const [folder] = await db
       .select()
       .from(folders)
-      .where(eq(folders.id, id))
+      .where(and(eq(folders.id, id), eq(folders.orgId, user.orgId)))
       .limit(1);
     
     if (!folder) {
@@ -79,6 +85,8 @@ foldersRoutes.get('/:id', async (c) => {
 // POST /api/folders - Create folder
 foldersRoutes.post('/', zValidator('json', createFolderSchema), async (c) => {
   const { name, parentId, projectName } = c.req.valid('json');
+  const user = c.get('user');
+  if (!user) return c.json({ error: 'Authentication required' }, 401);
   const db = createDb(c.env.DB);
   
   try {
@@ -88,6 +96,7 @@ foldersRoutes.post('/', zValidator('json', createFolderSchema), async (c) => {
         name,
         parentId: parentId || null,
         projectName: projectName || 'Default',
+        orgId: user.orgId,
       })
       .returning();
     
@@ -102,6 +111,8 @@ foldersRoutes.post('/', zValidator('json', createFolderSchema), async (c) => {
 foldersRoutes.put('/:id', zValidator('json', updateFolderSchema), async (c) => {
   const id = parseInt(c.req.param('id'));
   const { name, parentId } = c.req.valid('json');
+  const user = c.get('user');
+  if (!user) return c.json({ error: 'Authentication required' }, 401);
   const db = createDb(c.env.DB);
   
   try {
@@ -111,7 +122,7 @@ foldersRoutes.put('/:id', zValidator('json', updateFolderSchema), async (c) => {
         name,
         parentId: parentId !== undefined ? parentId : undefined,
       })
-      .where(eq(folders.id, id))
+      .where(and(eq(folders.id, id), eq(folders.orgId, user.orgId)))
       .returning();
     
     if (!updatedFolder) {
@@ -128,12 +139,14 @@ foldersRoutes.put('/:id', zValidator('json', updateFolderSchema), async (c) => {
 // DELETE /api/folders/:id - Delete folder
 foldersRoutes.delete('/:id', async (c) => {
   const id = parseInt(c.req.param('id'));
+  const user = c.get('user');
+  if (!user) return c.json({ error: 'Authentication required' }, 401);
   const db = createDb(c.env.DB);
   
   try {
     const [deletedFolder] = await db
       .delete(folders)
-      .where(eq(folders.id, id))
+      .where(and(eq(folders.id, id), eq(folders.orgId, user.orgId)))
       .returning();
     
     if (!deletedFolder) {

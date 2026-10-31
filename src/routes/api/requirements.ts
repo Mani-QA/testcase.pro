@@ -7,6 +7,7 @@ import { requirements, testCaseRequirements, testCases, testCaseSteps, tags, tes
 import { eq, sql, and } from 'drizzle-orm';
 import { authMiddleware, requireAuth } from '../../middleware/auth';
 import { streamText } from 'hono/streaming';
+import { orgEq } from '../../lib/access';
 
 const requirementsRoutes = new Hono<{ Bindings: Bindings }>();
 
@@ -22,6 +23,8 @@ const createRequirementSchema = z.object({
 // GET /api/requirements - Fetch all user stories/requirements
 requirementsRoutes.get('/', async (c) => {
   const db = createDb(c.env.DB);
+  const user = c.get('user');
+  if (!user) return c.json([]);
   
   try {
     const results = await db
@@ -36,6 +39,7 @@ requirementsRoutes.get('/', async (c) => {
       })
       .from(requirements)
       .leftJoin(testCaseRequirements, eq(requirements.id, testCaseRequirements.requirementId))
+      .where(orgEq(requirements.orgId, user))
       .groupBy(requirements.id)
       .orderBy(requirements.reqId);
     
@@ -49,11 +53,11 @@ requirementsRoutes.get('/', async (c) => {
 // POST /api/requirements - Create a new user story/requirement
 requirementsRoutes.post('/', requireAuth, zValidator('json', createRequirementSchema), async (c) => {
   const data = c.req.valid('json');
+  const user = c.get('user')!;
   const db = createDb(c.env.DB);
   
   try {
-    // Generate reqId sequentially (e.g. REQ-001, REQ-002...)
-    const requirementsList = await db.select().from(requirements);
+    const requirementsList = await db.select().from(requirements).where(eq(requirements.orgId, user.orgId));
     let nextNumber = 1;
     if (requirementsList.length > 0) {
       const numbers = requirementsList.map(r => {
@@ -69,6 +73,7 @@ requirementsRoutes.post('/', requireAuth, zValidator('json', createRequirementSc
       .insert(requirements)
       .values({
         reqId,
+        orgId: user.orgId,
         title: data.title,
         description: data.description || null,
         status: data.status || 'Open',
@@ -86,6 +91,7 @@ requirementsRoutes.post('/', requireAuth, zValidator('json', createRequirementSc
 requirementsRoutes.put('/:id', requireAuth, zValidator('json', createRequirementSchema), async (c) => {
   const id = parseInt(c.req.param('id'));
   const data = c.req.valid('json');
+  const user = c.get('user')!;
   const db = createDb(c.env.DB);
   
   try {
@@ -96,7 +102,7 @@ requirementsRoutes.put('/:id', requireAuth, zValidator('json', createRequirement
         description: data.description || null,
         status: data.status || 'Open',
       })
-      .where(eq(requirements.id, id))
+      .where(and(eq(requirements.id, id), eq(requirements.orgId, user.orgId)))
       .returning();
       
     if (!updated) {
@@ -113,12 +119,13 @@ requirementsRoutes.put('/:id', requireAuth, zValidator('json', createRequirement
 // DELETE /api/requirements/:id - Delete a requirement
 requirementsRoutes.delete('/:id', requireAuth, async (c) => {
   const id = parseInt(c.req.param('id'));
+  const user = c.get('user')!;
   const db = createDb(c.env.DB);
   
   try {
     const [deleted] = await db
       .delete(requirements)
-      .where(eq(requirements.id, id))
+      .where(and(eq(requirements.id, id), eq(requirements.orgId, user.orgId)))
       .returning();
       
     if (!deleted) {
@@ -152,9 +159,9 @@ requirementsRoutes.post('/:id/generate-test-cases', requireAuth, async (c) => {
       const db = createDb(c.env.DB);
       
       // Ensure "AI Generated" tag exists in DB
-      let [aiTag] = await db.select().from(tags).where(eq(tags.name, 'AI Generated')).limit(1);
+      let [aiTag] = await db.select().from(tags).where(and(eq(tags.name, 'AI Generated'), eq(tags.orgId, user.orgId))).limit(1);
       if (!aiTag) {
-        [aiTag] = await db.insert(tags).values({ name: 'AI Generated' }).returning();
+        [aiTag] = await db.insert(tags).values({ name: 'AI Generated', orgId: user.orgId }).returning();
       }
       const tagId = aiTag.id;
       
@@ -162,7 +169,7 @@ requirementsRoutes.post('/:id/generate-test-cases', requireAuth, async (c) => {
       const [requirement] = await db
         .select()
         .from(requirements)
-        .where(eq(requirements.id, id))
+        .where(and(eq(requirements.id, id), eq(requirements.orgId, user.orgId)))
         .limit(1);
         
       if (!requirement) {
@@ -374,6 +381,8 @@ Ensure the returned JSON array matches this TypeScript structure:
                 isAutomated: false,
                 folderId: folderId,
                 authorId: user.id,
+                orgId: user.orgId,
+                visibility: 'public',
               })
               .returning();
               

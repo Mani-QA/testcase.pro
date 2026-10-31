@@ -12,6 +12,7 @@ interface TestCaseFormProps {
     status?: string | null;
     isAutomated?: boolean;
     folderId?: number | null;
+    visibility?: string | null;
     steps?: { action: string; expectedResult: string | null }[];
     tags?: { name: string }[];
   } | null;
@@ -31,12 +32,38 @@ export const TestCaseForm: FC<TestCaseFormProps> = ({
     : '/api/test-cases';
   const method = isEdit ? 'PUT' : 'POST';
   
-  return (
-    <form
-      x-data={`{
+  const formState = `{
         steps: ${JSON.stringify(testCase?.steps || [{ action: '', expectedResult: '' }])},
-        tags: ${JSON.stringify(testCase?.tags?.map(t => t.name) || [])},
+        tags: ${JSON.stringify(testCase?.tags?.map((t) => t.name) || [])},
         newTag: '',
+        visibility: '${testCase?.visibility || 'public'}',
+        members: [],
+        access: {},
+        async init() {
+          const response = await fetch('/api/org/members');
+          if (response.ok) this.members = await response.json();
+        },
+        isGranted(id) {
+          return !!this.access[String(id)];
+        },
+        toggleMember(id) {
+          const key = String(id);
+          const next = Object.assign({}, this.access);
+          if (next[key]) delete next[key];
+          else next[key] = 'read';
+          this.access = next;
+        },
+        setLevel(id, level) {
+          const key = String(id);
+          this.access = Object.assign({}, this.access, { [key]: level });
+        },
+        memberGrants() {
+          const access = this.access;
+          if (this.visibility !== 'private') return [];
+          return Object.keys(access).map(function (id) {
+            return { userId: Number(id), permissionLevel: access[id] };
+          });
+        },
         addStep() {
           this.steps.push({ action: '', expectedResult: '' });
         },
@@ -52,11 +79,43 @@ export const TestCaseForm: FC<TestCaseFormProps> = ({
           }
         },
         removeTag(tag) {
-          this.tags = this.tags.filter(t => t !== tag);
+          this.tags = this.tags.filter(function (item) { return item !== tag; });
+        },
+        async submitForm() {
+          const form = this.$el;
+          const response = await fetch(form.action, {
+            method: '${method}',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              title: form.title.value,
+              description: form.description.value || null,
+              preConditions: form.preConditions.value || null,
+              priority: form.priority.value,
+              status: form.status.value,
+              isAutomated: !!form.isAutomated.checked,
+              folderId: form.folderId.value ? Number(form.folderId.value) : null,
+              visibility: this.visibility,
+              memberAccess: this.memberGrants(),
+              steps: this.steps.filter(function (step) { return step.action && step.action.trim(); }),
+              tags: this.tags
+            })
+          });
+          if (response.ok) {
+            if (window.showToast) window.showToast('${isEdit ? 'Test case updated' : 'Test case created'}');
+            window.location.href = '/test-plan';
+          } else {
+            const error = await response.json().catch(function () { return {}; });
+            if (window.showToast) window.showToast(error.error || 'Could not save the test case', 'error');
+          }
         }
-      }`}
+      }`;
+
+  return (
+    <form
+      x-data={formState}
       action={action}
-      method="POST"
+      method="post"
+      {...{"x-on:submit.prevent": "submitForm()"}}
       class="space-y-6"
     >
       {isEdit && <input type="hidden" name="_method" value="PUT" />}
@@ -152,6 +211,34 @@ export const TestCaseForm: FC<TestCaseFormProps> = ({
             ))}
           </select>
         </div>
+      </div>
+
+      <fieldset class="space-y-2">
+        <legend class="block text-sm font-medium text-neutral-700">Visibility</legend>
+        <label class="flex items-center gap-2 text-sm text-neutral-700">
+          <input type="radio" name="visibility" value="public" x-model="visibility" />
+          Public inside the organization
+        </label>
+        <label class="flex items-center gap-2 text-sm text-neutral-700">
+          <input type="radio" name="visibility" value="private" x-model="visibility" />
+          Private
+        </label>
+      </fieldset>
+
+      <div class="space-y-2" x-show="visibility === 'private'" x-cloak>
+        <p class="text-sm font-medium text-neutral-700">Who else can access this private case</p>
+        <p class="text-xs text-neutral-500" x-show="members.length === 0">No other active members yet. Invite people from Admin.</p>
+        <template x-for="member in members" x-bind:key="member.id">
+          <div class="flex flex-wrap items-center gap-3 text-sm">
+            <input type="checkbox" x-bind:checked="isGranted(member.id)" x-on:change="toggleMember(member.id)" />
+            <span class="flex-1 min-w-0" x-text="(member.fullName || member.email) + ' (' + member.role + ')'"></span>
+            <select class="border border-neutral-300 rounded-lg px-2 py-1" x-show="isGranted(member.id)" x-on:change="setLevel(member.id, $event.target.value)" aria-label="Permission level">
+              <option value="read">Read</option>
+              <option value="write">Write</option>
+              <option value="manage">Manage</option>
+            </select>
+          </div>
+        </template>
       </div>
       
       {/* Automated checkbox */}

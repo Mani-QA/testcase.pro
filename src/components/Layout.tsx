@@ -22,6 +22,7 @@ const icons: Record<string, string> = {
   folder: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>`,
   play: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
   chart: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>`,
+  shield: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>`,
   check: `<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
   user: `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>`,
   logout: `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>`,
@@ -31,6 +32,9 @@ const icons: Record<string, string> = {
 };
 
 export const Layout: FC<LayoutProps> = ({ children, user, currentPath, title }) => {
+  const items = user?.role === 'admin'
+    ? [...navItems, { href: '/admin', icon: 'shield', label: 'Admin' }]
+    : navItems;
   return (
     <html lang="en">
       <head>
@@ -128,7 +132,7 @@ export const Layout: FC<LayoutProps> = ({ children, user, currentPath, title }) 
 
             {/* Navigation */}
             <nav class="flex-1 p-4 space-y-1 overflow-y-auto scrollbar-thin">
-              {navItems.map((item) => {
+              {items.map((item) => {
                 const isActive = currentPath === item.href || currentPath.startsWith(item.href + '/');
                 return (
                   <a
@@ -160,7 +164,7 @@ export const Layout: FC<LayoutProps> = ({ children, user, currentPath, title }) 
                       <p class="text-sm font-medium text-neutral-900 truncate">
                         {user.fullName || user.email}
                       </p>
-                      <p class="text-xs text-neutral-500">QA Member</p>
+                      <p class="text-xs text-neutral-500 truncate">{user.orgName} · {user.role}</p>
                     </div>
                   </div>
                   <form action="/api/auth/signout" method="post">

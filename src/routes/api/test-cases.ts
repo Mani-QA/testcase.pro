@@ -9,6 +9,8 @@ import { authMiddleware, requireAuthForMutations, requireAuth } from '../../midd
 import Papa from 'papaparse';
 import { generateTestCaseId } from '../../lib/utils';
 import { setCacheHeaders, CacheTTL } from '../../middleware/cache';
+import { readableWhere, replaceGrants } from '../../lib/access';
+import { visibilitySchema, grantSchema } from '../../services/catalog';
 
 const testCasesRoutes = new Hono<{ Bindings: Bindings }>();
 
@@ -24,6 +26,8 @@ const createTestCaseSchema = z.object({
   status: z.string().optional(),
   isAutomated: z.boolean().optional(),
   folderId: z.number().nullable().optional(),
+  visibility: visibilitySchema.optional(),
+  memberAccess: z.array(grantSchema).max(100).optional(),
   steps: z.array(z.object({
     action: z.string(),
     expectedResult: z.string().nullable().optional(),
@@ -39,20 +43,20 @@ const bulkDeleteSchema = z.object({
 // GET /api/test-cases - Get all test cases
 testCasesRoutes.get('/', async (c) => {
   const db = createDb(c.env.DB);
+  const user = c.get('user');
+  if (!user) return c.json([]);
   const folderId = c.req.query('folderId');
   
   try {
+    const scope = readableWhere(testCases.id, testCases.orgId, testCases.visibility, testCases.authorId, user, 'test_case');
     let query = db
       .select({
         testCase: testCases,
         author: users,
       })
       .from(testCases)
-      .leftJoin(users, eq(testCases.authorId, users.id));
-    
-    if (folderId) {
-      query = query.where(eq(testCases.folderId, parseInt(folderId))) as any;
-    }
+      .leftJoin(users, eq(testCases.authorId, users.id))
+      .where(folderId ? and(scope, eq(testCases.folderId, parseInt(folderId))) : scope);
     
     const results = await query;
     
@@ -95,6 +99,8 @@ testCasesRoutes.get('/', async (c) => {
 // GET /api/test-cases/export - Export test cases as CSV
 testCasesRoutes.get('/export', async (c) => {
   const db = createDb(c.env.DB);
+  const user = c.get('user');
+  if (!user) return c.json({ error: 'Authentication required' }, 401);
   const folderId = c.req.query('folderId');
   const priorityFilter = c.req.query('priority');
   const statusFilter = c.req.query('status');
@@ -107,7 +113,8 @@ testCasesRoutes.get('/export', async (c) => {
         folder: folders,
       })
       .from(testCases)
-      .leftJoin(folders, eq(testCases.folderId, folders.id));
+      .leftJoin(folders, eq(testCases.folderId, folders.id))
+      .where(readableWhere(testCases.id, testCases.orgId, testCases.visibility, testCases.authorId, user, 'test_case'));
     
     // Apply filters
     if (folderId) {
@@ -195,6 +202,8 @@ testCasesRoutes.get('/export', async (c) => {
 testCasesRoutes.get('/:id', async (c) => {
   const id = parseInt(c.req.param('id'));
   const db = createDb(c.env.DB);
+  const user = c.get('user');
+  if (!user) return c.json({ error: 'Authentication required' }, 401);
   
   try {
     const [result] = await db
@@ -204,7 +213,10 @@ testCasesRoutes.get('/:id', async (c) => {
       })
       .from(testCases)
       .leftJoin(users, eq(testCases.authorId, users.id))
-      .where(eq(testCases.id, id))
+      .where(and(
+        eq(testCases.id, id),
+        readableWhere(testCases.id, testCases.orgId, testCases.visibility, testCases.authorId, user, 'test_case'),
+      ))
       .limit(1);
     
     if (!result) {
@@ -263,6 +275,8 @@ testCasesRoutes.post('/', requireAuth, zValidator('json', createTestCaseSchema),
         isAutomated: data.isAutomated || false,
         folderId: data.folderId || null,
         authorId: user.id,
+        orgId: user.orgId,
+        visibility: data.visibility ?? 'public',
       })
       .returning();
     
@@ -281,10 +295,10 @@ testCasesRoutes.post('/', requireAuth, zValidator('json', createTestCaseSchema),
     // Handle tags
     if (data.tags && data.tags.length > 0) {
       for (const tagName of data.tags) {
-        let [tag] = await db.select().from(tags).where(eq(tags.name, tagName)).limit(1);
+        let [tag] = await db.select().from(tags).where(and(eq(tags.name, tagName), eq(tags.orgId, user.orgId))).limit(1);
         
         if (!tag) {
-          [tag] = await db.insert(tags).values({ name: tagName }).returning();
+          [tag] = await db.insert(tags).values({ name: tagName, orgId: user.orgId }).returning();
         }
         
         await db.insert(testCaseTags).values({
@@ -292,6 +306,10 @@ testCasesRoutes.post('/', requireAuth, zValidator('json', createTestCaseSchema),
           tagId: tag.id,
         });
       }
+    }
+    
+    if (data.memberAccess || data.visibility === 'private') {
+      await replaceGrants(db, user.orgId, 'test_case', newTestCase.id, data.visibility === 'private' ? (data.memberAccess ?? []) : []);
     }
     
     return c.json(newTestCase, 201);
@@ -407,14 +425,14 @@ testCasesRoutes.post('/import', requireAuth, async (c) => {
               const [existingFolder] = await db
                 .select()
                 .from(folders)
-                .where(and(eq(folders.name, folderName), isNull(folders.parentId)))
+                .where(and(eq(folders.name, folderName), isNull(folders.parentId), eq(folders.orgId, user.orgId)))
                 .limit(1);
               folder = existingFolder;
             } else {
               const [existingFolder] = await db
                 .select()
                 .from(folders)
-                .where(and(eq(folders.name, folderName), eq(folders.parentId, currentParentId)))
+                .where(and(eq(folders.name, folderName), eq(folders.parentId, currentParentId), eq(folders.orgId, user.orgId)))
                 .limit(1);
               folder = existingFolder;
             }
@@ -426,6 +444,7 @@ testCasesRoutes.post('/import', requireAuth, async (c) => {
                   name: folderName,
                   parentId: currentParentId,
                   projectName: 'Default',
+                  orgId: user.orgId,
                 })
                 .returning();
             }
@@ -456,6 +475,8 @@ testCasesRoutes.post('/import', requireAuth, async (c) => {
             isAutomated: isAutomatedValue,
             folderId: targetFolderId || null,
             authorId: user.id,
+            orgId: user.orgId,
+            visibility: 'public',
           })
           .returning();
         
@@ -481,10 +502,10 @@ testCasesRoutes.post('/import', requireAuth, async (c) => {
           const tagNames = firstRow.tags.split(',').map((t: string) => t.trim()).filter(Boolean);
           
           for (const tagName of tagNames) {
-            let [tag] = await db.select().from(tags).where(eq(tags.name, tagName)).limit(1);
+            let [tag] = await db.select().from(tags).where(and(eq(tags.name, tagName), eq(tags.orgId, user.orgId))).limit(1);
             
             if (!tag) {
-              [tag] = await db.insert(tags).values({ name: tagName }).returning();
+              [tag] = await db.insert(tags).values({ name: tagName, orgId: user.orgId }).returning();
             }
             
             await db.insert(testCaseTags).values({
@@ -527,6 +548,7 @@ testCasesRoutes.post('/import', requireAuth, async (c) => {
 testCasesRoutes.put('/:id', requireAuth, zValidator('json', createTestCaseSchema), async (c) => {
   const id = parseInt(c.req.param('id'));
   const data = c.req.valid('json');
+  const user = c.get('user')!;
   const db = createDb(c.env.DB);
   
   try {
@@ -541,8 +563,9 @@ testCasesRoutes.put('/:id', requireAuth, zValidator('json', createTestCaseSchema
         status: data.status || 'Draft',
         isAutomated: data.isAutomated || false,
         folderId: data.folderId || null,
+        visibility: data.visibility ?? undefined,
       })
-      .where(eq(testCases.id, id))
+      .where(and(eq(testCases.id, id), eq(testCases.orgId, user.orgId)))
       .returning();
     
     if (!updatedTestCase) {
@@ -568,10 +591,10 @@ testCasesRoutes.put('/:id', requireAuth, zValidator('json', createTestCaseSchema
     
     if (data.tags && data.tags.length > 0) {
       for (const tagName of data.tags) {
-        let [tag] = await db.select().from(tags).where(eq(tags.name, tagName)).limit(1);
+        let [tag] = await db.select().from(tags).where(and(eq(tags.name, tagName), eq(tags.orgId, user.orgId))).limit(1);
         
         if (!tag) {
-          [tag] = await db.insert(tags).values({ name: tagName }).returning();
+          [tag] = await db.insert(tags).values({ name: tagName, orgId: user.orgId }).returning();
         }
         
         await db.insert(testCaseTags).values({
@@ -579,6 +602,10 @@ testCasesRoutes.put('/:id', requireAuth, zValidator('json', createTestCaseSchema
           tagId: tag.id,
         });
       }
+    }
+    
+    if (data.memberAccess) {
+      await replaceGrants(db, user.orgId, 'test_case', id, data.visibility === 'private' ? data.memberAccess : []);
     }
     
     return c.json(updatedTestCase);
@@ -591,12 +618,13 @@ testCasesRoutes.put('/:id', requireAuth, zValidator('json', createTestCaseSchema
 // DELETE /api/test-cases/:id - Delete test case
 testCasesRoutes.delete('/:id', requireAuth, async (c) => {
   const id = parseInt(c.req.param('id'));
+  const user = c.get('user')!;
   const db = createDb(c.env.DB);
   
   try {
     const [deletedTestCase] = await db
       .delete(testCases)
-      .where(eq(testCases.id, id))
+      .where(and(eq(testCases.id, id), eq(testCases.orgId, user.orgId)))
       .returning();
     
     if (!deletedTestCase) {
@@ -613,6 +641,7 @@ testCasesRoutes.delete('/:id', requireAuth, async (c) => {
 // DELETE /api/test-cases/bulk-delete - Bulk delete test cases
 testCasesRoutes.delete('/bulk-delete', requireAuth, zValidator('json', bulkDeleteSchema), async (c) => {
   const { testCaseIds } = c.req.valid('json');
+  const user = c.get('user')!;
   const db = createDb(c.env.DB);
   
   if (!testCaseIds || testCaseIds.length === 0) {
@@ -620,7 +649,7 @@ testCasesRoutes.delete('/bulk-delete', requireAuth, zValidator('json', bulkDelet
   }
   
   try {
-    await db.delete(testCases).where(inArray(testCases.id, testCaseIds));
+    await db.delete(testCases).where(and(inArray(testCases.id, testCaseIds), eq(testCases.orgId, user.orgId)));
     
     return c.json({ 
       success: true, 

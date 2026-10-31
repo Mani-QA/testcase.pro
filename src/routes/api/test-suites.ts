@@ -4,9 +4,11 @@ import { z } from 'zod';
 import type { Bindings } from '../../types';
 import { createDb } from '../../db';
 import { testSuites, testRunEntries, testCases, testCaseSteps, testRunStepResults, users } from '../../db/schema';
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { authMiddleware, requireAuth } from '../../middleware/auth';
 import { setCacheHeaders, CacheTTL } from '../../middleware/cache';
+import { readableWhere } from '../../lib/access';
+import { ServiceError, suiteInputSchema, createSuite, deleteSuite, updateSuite } from '../../services/catalog';
 
 const testSuitesRoutes = new Hono<{ Bindings: Bindings }>();
 
@@ -14,15 +16,13 @@ const testSuitesRoutes = new Hono<{ Bindings: Bindings }>();
 testSuitesRoutes.use('*', authMiddleware);
 
 // Create test suite schema
-const createTestSuiteSchema = z.object({
-  title: z.string().min(1, 'Title is required'),
-  description: z.string().nullable().optional(),
-  testCaseIds: z.array(z.number()).min(1, 'At least one test case is required'),
-});
+const createTestSuiteSchema = suiteInputSchema;
 
 // GET /api/test-suites - Get all test suites
 testSuitesRoutes.get('/', async (c) => {
   const db = createDb(c.env.DB);
+  const user = c.get('user');
+  if (!user) return c.json([]);
   
   try {
     const suites = await db
@@ -32,6 +32,7 @@ testSuitesRoutes.get('/', async (c) => {
       })
       .from(testSuites)
       .leftJoin(users, eq(testSuites.createdBy, users.id))
+      .where(readableWhere(testSuites.id, testSuites.orgId, testSuites.visibility, testSuites.createdBy, user, 'test_suite'))
       .orderBy(sql`${testSuites.createdAt} DESC`);
     
     // Get stats for each suite
@@ -82,6 +83,8 @@ testSuitesRoutes.get('/', async (c) => {
 testSuitesRoutes.get('/:id', async (c) => {
   const id = parseInt(c.req.param('id'));
   const db = createDb(c.env.DB);
+  const user = c.get('user');
+  if (!user) return c.json({ error: 'Authentication required' }, 401);
   
   try {
     const [suite] = await db
@@ -91,7 +94,10 @@ testSuitesRoutes.get('/:id', async (c) => {
       })
       .from(testSuites)
       .leftJoin(users, eq(testSuites.createdBy, users.id))
-      .where(eq(testSuites.id, id))
+      .where(and(
+        eq(testSuites.id, id),
+        readableWhere(testSuites.id, testSuites.orgId, testSuites.visibility, testSuites.createdBy, user, 'test_suite'),
+      ))
       .limit(1);
     
     if (!suite) {
@@ -108,7 +114,7 @@ testSuitesRoutes.get('/:id', async (c) => {
       .from(testRunEntries)
       .leftJoin(testCases, eq(testRunEntries.testCaseId, testCases.id))
       .leftJoin(users, eq(testRunEntries.assignedTo, users.id))
-      .where(eq(testRunEntries.testSuiteId, id));
+      .where(and(eq(testRunEntries.testSuiteId, id), eq(testRunEntries.orgId, user.orgId)));
     
     // Get stats
     const stats = await db
@@ -117,7 +123,7 @@ testSuitesRoutes.get('/:id', async (c) => {
         count: sql<number>`count(*)`,
       })
       .from(testRunEntries)
-      .where(eq(testRunEntries.testSuiteId, id))
+      .where(and(eq(testRunEntries.testSuiteId, id), eq(testRunEntries.orgId, user.orgId)))
       .groupBy(testRunEntries.status);
     
     const total = stats.reduce((sum, s) => sum + Number(s.count), 0);
@@ -158,57 +164,15 @@ testSuitesRoutes.get('/:id', async (c) => {
 
 // POST /api/test-suites - Create test suite
 testSuitesRoutes.post('/', requireAuth, zValidator('json', createTestSuiteSchema), async (c) => {
-  const { title, description, testCaseIds } = c.req.valid('json');
+  const input = c.req.valid('json');
   const user = c.get('user')!;
   const db = createDb(c.env.DB);
   
   try {
-    // Create test suite
-    const [newSuite] = await db
-      .insert(testSuites)
-      .values({
-        title,
-        description: description || null,
-        status: 'In Progress',
-        createdBy: user.id,
-      })
-      .returning();
-    
-    // Create test run entries with step snapshots
-    for (const testCaseId of testCaseIds) {
-      // Create entry
-      const [entry] = await db
-        .insert(testRunEntries)
-        .values({
-          testSuiteId: newSuite.id,
-          testCaseId,
-          status: 'Not Run',
-          assignedTo: user.id,
-        })
-        .returning();
-      
-      // Get test case steps and create step results
-      const steps = await db
-        .select()
-        .from(testCaseSteps)
-        .where(eq(testCaseSteps.testCaseId, testCaseId))
-        .orderBy(testCaseSteps.stepNumber);
-      
-      if (steps.length > 0) {
-        await db.insert(testRunStepResults).values(
-          steps.map(step => ({
-            testRunEntryId: entry.id,
-            stepNumber: step.stepNumber,
-            action: step.action,
-            expectedResult: step.expectedResult,
-            status: 'Not Run',
-          }))
-        );
-      }
-    }
-    
+    const newSuite = await createSuite(db, user, input);
     return c.json(newSuite, 201);
   } catch (error) {
+    if (error instanceof ServiceError) return c.json({ error: error.message }, error.status as 400);
     console.error('Create test suite error:', error);
     return c.json({ error: 'Failed to create test suite' }, 500);
   }
@@ -217,24 +181,17 @@ testSuitesRoutes.post('/', requireAuth, zValidator('json', createTestSuiteSchema
 // PUT /api/test-suites/:id - Update test suite status
 testSuitesRoutes.put('/:id', requireAuth, async (c) => {
   const id = parseInt(c.req.param('id'));
+  const user = c.get('user')!;
   const db = createDb(c.env.DB);
   
   try {
     const body = await c.req.json();
-    const { status } = body;
-    
-    const [updatedSuite] = await db
-      .update(testSuites)
-      .set({ status })
-      .where(eq(testSuites.id, id))
-      .returning();
-    
-    if (!updatedSuite) {
-      return c.json({ error: 'Test suite not found' }, 404);
-    }
-    
+    const parsed = suiteInputSchema.partial().safeParse(body);
+    if (!parsed.success) return c.json({ error: 'Invalid test suite' }, 400);
+    const updatedSuite = await updateSuite(db, user, id, parsed.data);
     return c.json(updatedSuite);
   } catch (error) {
+    if (error instanceof ServiceError) return c.json({ error: error.message }, error.status as 400);
     console.error('Update test suite error:', error);
     return c.json({ error: 'Failed to update test suite' }, 500);
   }
@@ -243,20 +200,13 @@ testSuitesRoutes.put('/:id', requireAuth, async (c) => {
 // DELETE /api/test-suites/:id - Delete test suite
 testSuitesRoutes.delete('/:id', requireAuth, async (c) => {
   const id = parseInt(c.req.param('id'));
+  const user = c.get('user')!;
   const db = createDb(c.env.DB);
   
   try {
-    const [deletedSuite] = await db
-      .delete(testSuites)
-      .where(eq(testSuites.id, id))
-      .returning();
-    
-    if (!deletedSuite) {
-      return c.json({ error: 'Test suite not found' }, 404);
-    }
-    
-    return c.json({ success: true });
+    return c.json(await deleteSuite(db, user, id));
   } catch (error) {
+    if (error instanceof ServiceError) return c.json({ error: error.message }, error.status as 400);
     console.error('Delete test suite error:', error);
     return c.json({ error: 'Failed to delete test suite' }, 500);
   }
