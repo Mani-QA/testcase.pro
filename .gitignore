@@ -26,3 +26,7 @@ Thumbs.db
 # Logs
 *.log
 
+# GitNexus local code graph index
+.gitnexus/
+
+
