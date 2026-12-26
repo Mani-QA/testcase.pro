@@ -1,5 +1,6 @@
 import type { Context } from 'hono';
 import type { Bindings } from '../../types';
+import { signFormTimestamp } from '../../lib/spam-guard';
 import { Button } from '../../components/Button';
 
 const icons = {
@@ -130,6 +131,8 @@ export async function signUpPage(c: Context<{ Bindings: Bindings }>) {
   }
   
   const error = c.req.query('error');
+  const formToken = await signFormTimestamp(c.env.JWT_SECRET);
+  const turnstileSiteKey = c.env.TURNSTILE_SITE_KEY || '';
   
   return c.html(
     <html lang="en">
@@ -139,6 +142,9 @@ export async function signUpPage(c: Context<{ Bindings: Bindings }>) {
         <title>Sign Up | TestCase Pro</title>
         <link rel="stylesheet" href="/static/styles.css" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+        {turnstileSiteKey && (
+          <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+        )}
       </head>
       <body class="bg-gradient-to-br from-primary-50 to-secondary-50 min-h-screen flex items-center justify-center p-4">
         <div class="w-full max-w-md">
@@ -162,11 +168,26 @@ export async function signUpPage(c: Context<{ Bindings: Bindings }>) {
             
             {error && (
               <div class="mb-4 p-3 bg-danger-50 border border-danger-200 text-danger-700 rounded-lg text-sm">
-                {error === 'exists' ? 'Email already registered.' : error === 'rate' ? 'Too many signup attempts. Please wait.' : error === 'invalid' ? 'Check the organization name and use a password of at least 8 characters.' : 'Failed to create account.'}
+                {error === 'exists'
+                  ? 'Email already registered.'
+                  : error === 'rate'
+                    ? 'Too many signup attempts. Please wait and try again.'
+                    : error === 'blocked'
+                      ? 'Please use a valid email address and avoid links or promotional text in name fields.'
+                      : error === 'challenge'
+                        ? 'Verification expired or submitted too quickly. Please reload the page and try again.'
+                        : error === 'invalid'
+                          ? 'Check the organization name and use a password of at least 8 characters.'
+                          : 'Failed to create account.'}
               </div>
             )}
             
             <form action="/api/auth/signup" method="post" class="space-y-4">
+              <input type="hidden" name="formToken" value={formToken} />
+              <div style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+                <label for="website">Website</label>
+                <input id="website" type="text" name="website" tabindex={-1} autocomplete="off" />
+              </div>
               <div>
                 <label class="block text-sm font-medium text-neutral-700 mb-2">
                   Organization
@@ -220,6 +241,10 @@ export async function signUpPage(c: Context<{ Bindings: Bindings }>) {
                 <p class="text-xs text-neutral-500 mt-1">Minimum 8 characters. You become the organization admin.</p>
               </div>
               
+              {turnstileSiteKey && (
+                <div class="cf-turnstile" data-sitekey={turnstileSiteKey}></div>
+              )}
+
               <button
                 type="submit"
                 class="w-full py-3 bg-primary-600 hover:bg-primary-700 text-white font-medium rounded-lg transition-colors shadow-soft hover:shadow-medium"

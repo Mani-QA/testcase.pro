@@ -16,6 +16,15 @@ import {
 } from '../../lib/auth';
 import { authMiddleware } from '../../middleware/auth';
 import { clientIp, rateLimit } from '../../lib/rate-limit';
+import {
+  containsSpamContent,
+  emailDomain,
+  isConsumerEmailDomain,
+  isSpamEmail,
+  looksLikeRandomGibberish,
+  verifyFormTimestamp,
+  verifyTurnstile,
+} from '../../lib/spam-guard';
 
 const authRoutes = new Hono<{ Bindings: Bindings }>();
 
@@ -24,11 +33,11 @@ authRoutes.use('*', authMiddleware);
 
 // Signup schema
 const signupSchema = z.object({
-  email: z.string().email('Invalid email address'),
+  email: z.string().trim().email('Invalid email address').max(160),
   password: z.string().min(8, 'Password must be at least 8 characters').max(128),
-  fullName: z.string().min(1).max(120).optional(),
-  organizationName: z.string().min(2).max(120).optional(),
-  slug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(48).optional(),
+  fullName: z.string().trim().min(1).max(80).optional(),
+  organizationName: z.string().trim().min(2).max(80).optional(),
+  slug: z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(48).optional(),
 });
 
 // Signin schema
@@ -40,15 +49,22 @@ const signinSchema = z.object({
 // POST /api/auth/signup - handles both JSON and form data
 authRoutes.post('/signup', async (c) => {
   const contentType = c.req.header('Content-Type') || '';
+  const isJson = contentType.includes('application/json');
   let email: string, password: string, fullName: string | undefined, organizationName: string | undefined, slug: string | undefined;
+  let honeypot = '';
+  let formToken: string | undefined;
+  let turnstileToken: string | undefined;
   
-  if (contentType.includes('application/json')) {
+  if (isJson) {
     const body = await c.req.json();
     email = body.email;
     password = body.password;
     fullName = body.fullName;
     organizationName = body.organizationName;
     slug = body.slug;
+    honeypot = typeof body.website === 'string' ? body.website : '';
+    formToken = typeof body.formToken === 'string' ? body.formToken : undefined;
+    turnstileToken = typeof body['cf-turnstile-response'] === 'string' ? body['cf-turnstile-response'] : undefined;
   } else {
     const formData = await c.req.parseBody();
     email = formData.email as string;
@@ -56,22 +72,94 @@ authRoutes.post('/signup', async (c) => {
     fullName = formData.fullName as string | undefined;
     organizationName = formData.organizationName as string | undefined;
     slug = formData.slug as string | undefined;
+    honeypot = typeof formData.website === 'string' ? formData.website : '';
+    formToken = typeof formData.formToken === 'string' ? formData.formToken : undefined;
+    turnstileToken = typeof formData['cf-turnstile-response'] === 'string' ? formData['cf-turnstile-response'] : undefined;
   }
 
-  const limit = await rateLimit(c.env.SESSIONS, `signup:${clientIp(c.req.raw)}`, 5, 3600);
-  if (!limit.allowed) {
-    if (contentType.includes('application/json')) return c.json({ error: 'Too many signup attempts. Try again later.' }, 429);
+  const ip = clientIp(c.req.raw);
+
+  // 1. Honeypot check (bots fill hidden fields; humans leave them blank)
+  if (honeypot.trim().length > 0) {
+    if (isJson) return c.json({ error: 'Unable to process signup request.' }, 400);
+    return c.redirect('/auth/signup?error=blocked');
+  }
+
+  // 2. Form timing check for browser form submissions (rejects instant bot POSTs < 2s)
+  if (!isJson) {
+    const validTiming = await verifyFormTimestamp(formToken, c.env.JWT_SECRET);
+    if (!validTiming) {
+      return c.redirect('/auth/signup?error=challenge');
+    }
+  }
+
+  // 3. Optional Cloudflare Turnstile verification (active when TURNSTILE_SECRET_KEY is configured)
+  if (c.env.TURNSTILE_SECRET_KEY) {
+    const ok = await verifyTurnstile(turnstileToken, c.env.TURNSTILE_SECRET_KEY, ip);
+    if (!ok) {
+      if (isJson) return c.json({ error: 'Human verification failed. Please try again.' }, 400);
+      return c.redirect('/auth/signup?error=challenge');
+    }
+  }
+
+  // 4. Layered rate limits (fail-closed KV): per-IP, global burst, and per-email-domain
+  const ipLimit = await rateLimit(c.env.SESSIONS, `signup:${ip}`, 3, 3600);
+  if (!ipLimit.allowed) {
+    if (isJson) return c.json({ error: 'Too many signup attempts. Try again later.' }, 429);
+    return c.redirect('/auth/signup?error=rate');
+  }
+  const globalLimit = await rateLimit(c.env.SESSIONS, 'signup:global', 20, 3600);
+  if (!globalLimit.allowed) {
+    if (isJson) return c.json({ error: 'Signups are temporarily rate-limited. Try again later.' }, 429);
     return c.redirect('/auth/signup?error=rate');
   }
 
-  const parsed = signupSchema.safeParse({ email, password, fullName, organizationName, slug });
-  if (!parsed.success) {
-    if (contentType.includes('application/json')) return c.json({ error: 'Invalid signup details', details: parsed.error.flatten() }, 400);
+  // 5. Reject raw emails containing whitespace before schema parsing
+  if (typeof email !== 'string' || /\s/.test(email.trim())) {
+    if (isJson) return c.json({ error: 'Invalid email address' }, 400);
     return c.redirect('/auth/signup?error=invalid');
+  }
+
+  const parsed = signupSchema.safeParse({
+    email: email.trim(),
+    password,
+    fullName: fullName?.trim() || undefined,
+    organizationName: organizationName?.trim() || undefined,
+    slug: slug?.trim() || undefined,
+  });
+  if (!parsed.success) {
+    if (isJson) return c.json({ error: 'Invalid signup details', details: parsed.error.flatten() }, 400);
+    return c.redirect('/auth/signup?error=invalid');
+  }
+
+  const normalizedEmail = parsed.data.email.toLowerCase();
+  const domain = emailDomain(normalizedEmail);
+
+  // 6. Block disposable / known-spam email domains
+  if (isSpamEmail(normalizedEmail)) {
+    if (isJson) return c.json({ error: 'Please use a valid work or personal email address.' }, 400);
+    return c.redirect('/auth/signup?error=blocked');
+  }
+
+  // 7. Per-domain signup rate limit (stricter for non-consumer custom domains)
+  const domainCap = isConsumerEmailDomain(domain) ? 5 : 2;
+  const domainLimit = await rateLimit(c.env.SESSIONS, `signup:domain:${domain}`, domainCap, 86400);
+  if (!domainLimit.allowed) {
+    if (isJson) return c.json({ error: 'Too many signups from this email domain. Try again later.' }, 429);
+    return c.redirect('/auth/signup?error=rate');
+  }
+
+  // 8. Block URLs, promo/crypto spam, newlines, and bot gibberish in profile fields
+  if (
+    containsSpamContent(parsed.data.fullName)
+    || containsSpamContent(parsed.data.organizationName)
+    || looksLikeRandomGibberish(parsed.data.fullName)
+  ) {
+    if (isJson) return c.json({ error: 'Signup rejected: links and promotional text are not allowed in names.' }, 400);
+    return c.redirect('/auth/signup?error=blocked');
   }
   
   const db = createDb(c.env.DB);
-  const normalizedEmail = parsed.data.email.toLowerCase();
   const orgName = parsed.data.organizationName?.trim() || `${parsed.data.fullName || normalizedEmail.split('@')[0]}'s Organization`;
   
   try {

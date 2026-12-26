@@ -13,6 +13,8 @@ export type Bindings = {
   JWT_SECRET: string;
   ATTACHMENTS: R2Bucket;
   AI?: any;
+  TURNSTILE_SITE_KEY?: string;
+  TURNSTILE_SECRET_KEY?: string;
 };
 
 export interface User {
