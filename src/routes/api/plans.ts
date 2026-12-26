@@ -3,6 +3,7 @@ import type { Bindings } from '../../types';
 import { createDb } from '../../db';
 import { authMiddleware, requireAuth } from '../../middleware/auth';
 import { ServiceError, planInputSchema, createPlan, deletePlan, getPlan, listPlans, updatePlan } from '../../services/catalog';
+import { demoPlans } from '../../lib/guest-demo';
 
 const planRoutes = new Hono<{ Bindings: Bindings }>();
 planRoutes.use('*', authMiddleware);
@@ -15,7 +16,7 @@ function fail(c: { json: (b: unknown, s: 400 | 403 | 404 | 500) => Response }, e
 
 planRoutes.get('/', async (c) => {
   const user = c.get('user');
-  if (!user) return c.json([]);
+  if (!user) return c.json(demoPlans);
   return c.json(await listPlans(createDb(c.env.DB), user));
 });
 

@@ -13,6 +13,7 @@ import { folders, testCases, testCaseSteps, testCaseTags, tags, users, testPlans
 import { and, desc, eq } from 'drizzle-orm';
 import { generateTestCaseId, formatDate, PRIORITY_COLORS } from '../../lib/utils';
 import { orgEq, readableWhere } from '../../lib/access';
+import { demoFolders, demoPlans, demoTestCases, getDemoTestCaseById } from '../../lib/guest-demo';
 
 const icons = {
   plus: `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>`,
@@ -27,68 +28,84 @@ export async function testPlanPage(c: Context<{ Bindings: Bindings }>) {
   const folderId = c.req.query('folderId');
   const selectedFolderId = folderId ? parseInt(folderId) : null;
   
-  const allFolders = await db.select().from(folders).where(orgEq(folders.orgId, user));
-  const plans = await db.select().from(testPlans).where(
-    readableWhere(testPlans.id, testPlans.orgId, testPlans.visibility, testPlans.createdBy, user, 'test_plan'),
-  ).orderBy(desc(testPlans.createdAt));
+  const allFolders = !user
+    ? demoFolders
+    : await db.select().from(folders).where(orgEq(folders.orgId, user));
+  const plans = !user
+    ? demoPlans
+    : await db.select().from(testPlans).where(
+      readableWhere(testPlans.id, testPlans.orgId, testPlans.visibility, testPlans.createdBy, user, 'test_plan'),
+    ).orderBy(desc(testPlans.createdAt));
   
-  // Get test cases (optionally filtered by folder)
-  let query = db
-    .select({
-      testCase: testCases,
-      author: users,
-    })
-    .from(testCases)
-    .leftJoin(users, eq(testCases.authorId, users.id))
-    .where(readableWhere(testCases.id, testCases.orgId, testCases.visibility, testCases.authorId, user, 'test_case'));
-  
-  // If folder is selected, get all descendant folder IDs and filter
-  let testCaseResults;
-  if (selectedFolderId !== null) {
-    // Get all descendant folder IDs
-    const getDescendantIds = (id: number): number[] => {
-      const descendants = [id];
-      const children = allFolders.filter((f: Folder) => f.parentId === id);
-      for (const child of children) {
-        descendants.push(...getDescendantIds(child.id));
-      }
-      return descendants;
-    };
-    const folderIds = getDescendantIds(selectedFolderId);
-    
-    // Filter test cases by folder IDs
-    const allTestCases = await query;
-    testCaseResults = allTestCases.filter(({ testCase }) => 
-      testCase.folderId !== null && folderIds.includes(testCase.folderId)
-    );
+  const getDescendantIds = (id: number): number[] => {
+    const descendants = [id];
+    const children = allFolders.filter((f: Folder) => f.parentId === id);
+    for (const child of children) {
+      descendants.push(...getDescendantIds(child.id));
+    }
+    return descendants;
+  };
+
+  let testCasesWithDetails;
+  if (!user) {
+    if (selectedFolderId !== null) {
+      const folderIds = getDescendantIds(selectedFolderId);
+      testCasesWithDetails = demoTestCases.filter(
+        (tc) => tc.folderId !== null && folderIds.includes(tc.folderId)
+      );
+    } else {
+      testCasesWithDetails = demoTestCases;
+    }
   } else {
-    testCaseResults = await query;
+    // Get test cases (optionally filtered by folder)
+    let query = db
+      .select({
+        testCase: testCases,
+        author: users,
+      })
+      .from(testCases)
+      .leftJoin(users, eq(testCases.authorId, users.id))
+      .where(readableWhere(testCases.id, testCases.orgId, testCases.visibility, testCases.authorId, user, 'test_case'));
+    
+    // If folder is selected, get all descendant folder IDs and filter
+    let testCaseResults;
+    if (selectedFolderId !== null) {
+      const folderIds = getDescendantIds(selectedFolderId);
+      
+      // Filter test cases by folder IDs
+      const allTestCases = await query;
+      testCaseResults = allTestCases.filter(({ testCase }) => 
+        testCase.folderId !== null && folderIds.includes(testCase.folderId)
+      );
+    } else {
+      testCaseResults = await query;
+    }
+    
+    // Get steps and tags for each test case
+    testCasesWithDetails = await Promise.all(
+      testCaseResults.map(async ({ testCase, author }) => {
+        const steps = await db
+          .select()
+          .from(testCaseSteps)
+          .where(eq(testCaseSteps.testCaseId, testCase.id))
+          .orderBy(testCaseSteps.stepNumber);
+        
+        const caseTags = await db
+          .select({ tag: tags })
+          .from(testCaseTags)
+          .leftJoin(tags, eq(testCaseTags.tagId, tags.id))
+          .where(eq(testCaseTags.testCaseId, testCase.id));
+        
+        return {
+          ...testCase,
+          isAutomated: !!testCase.isAutomated,
+          steps,
+          tags: caseTags.map(ct => ct.tag).filter(Boolean),
+          author: author ? { id: author.id, fullName: author.fullName, email: author.email } : null,
+        };
+      })
+    );
   }
-  
-  // Get steps and tags for each test case
-  const testCasesWithDetails = await Promise.all(
-    testCaseResults.map(async ({ testCase, author }) => {
-      const steps = await db
-        .select()
-        .from(testCaseSteps)
-        .where(eq(testCaseSteps.testCaseId, testCase.id))
-        .orderBy(testCaseSteps.stepNumber);
-      
-      const caseTags = await db
-        .select({ tag: tags })
-        .from(testCaseTags)
-        .leftJoin(tags, eq(testCaseTags.tagId, tags.id))
-        .where(eq(testCaseTags.testCaseId, testCase.id));
-      
-      return {
-        ...testCase,
-        isAutomated: !!testCase.isAutomated,
-        steps,
-        tags: caseTags.map(ct => ct.tag).filter(Boolean),
-        author: author ? { id: author.id, fullName: author.fullName, email: author.email } : null,
-      };
-    })
-  );
   
   const canEdit = !!user;
   const planState = "{ open: false, title: '', visibility: 'public', saving: false, members: [], access: {}, async loadMembers() { const response = await fetch('/api/org/members'); if (response.ok) this.members = await response.json(); }, isGranted(id) { return !!this.access[String(id)]; }, toggleMember(id) { const key = String(id); const next = Object.assign({}, this.access); if (next[key]) delete next[key]; else next[key] = 'read'; this.access = next; }, setLevel(id, level) { this.access = Object.assign({}, this.access, { [String(id)]: level }); }, memberGrants() { const access = this.access; if (this.visibility !== 'private') return []; return Object.keys(access).map(function (id) { return { userId: Number(id), permissionLevel: access[id] }; }); }, async savePlan() { this.saving = true; const response = await fetch('/api/plans', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: this.title, visibility: this.visibility, memberAccess: this.memberGrants() }) }); this.saving = false; if (response.ok) { window.showToast('Plan created'); window.location.reload(); } else { const error = await response.json(); window.showToast(error.error || 'Could not create plan', 'error'); } } }";
@@ -178,7 +195,7 @@ export async function testPlanPage(c: Context<{ Bindings: Bindings }>) {
         {/* Main Content - Test Cases */}
         <div class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
           <div class="max-w-7xl mx-auto">
-            <div class="mb-6 bg-white border border-neutral-200 rounded-xl p-4" x-data={planState} x-init="loadMembers()">
+            <div class="mb-6 bg-white border border-neutral-200 rounded-xl p-4" x-data={planState} x-init={canEdit ? 'loadMembers()' : undefined}>
               <div class="flex items-center justify-between gap-3">
                 <div>
                   <h2 class="text-sm font-semibold text-neutral-900">Plans</h2>
@@ -442,17 +459,20 @@ export async function testCaseViewPage(c: Context<{ Bindings: Bindings }>) {
   const db = createDb(c.env.DB);
   const id = parseInt(c.req.param('id'));
   
-  const [result] = await db
-    .select({
-      testCase: testCases,
-      author: users,
-      folder: folders,
-    })
-    .from(testCases)
-    .leftJoin(users, eq(testCases.authorId, users.id))
-    .leftJoin(folders, eq(testCases.folderId, folders.id))
-    .where(and(eq(testCases.id, id), readableWhere(testCases.id, testCases.orgId, testCases.visibility, testCases.authorId, user, 'test_case')))
-    .limit(1);
+  const demoCase = !user ? getDemoTestCaseById(id) : null;
+  const [result] = !user
+    ? [demoCase ? { testCase: demoCase, author: demoCase.author, folder: demoCase.folder } : undefined]
+    : await db
+      .select({
+        testCase: testCases,
+        author: users,
+        folder: folders,
+      })
+      .from(testCases)
+      .leftJoin(users, eq(testCases.authorId, users.id))
+      .leftJoin(folders, eq(testCases.folderId, folders.id))
+      .where(and(eq(testCases.id, id), readableWhere(testCases.id, testCases.orgId, testCases.visibility, testCases.authorId, user, 'test_case')))
+      .limit(1);
   
   if (!result) {
     return c.html(
@@ -470,17 +490,21 @@ export async function testCaseViewPage(c: Context<{ Bindings: Bindings }>) {
     );
   }
   
-  const steps = await db
-    .select()
-    .from(testCaseSteps)
-    .where(eq(testCaseSteps.testCaseId, id))
-    .orderBy(testCaseSteps.stepNumber);
+  const steps = !user && demoCase
+    ? demoCase.steps
+    : await db
+      .select()
+      .from(testCaseSteps)
+      .where(eq(testCaseSteps.testCaseId, id))
+      .orderBy(testCaseSteps.stepNumber);
   
-  const caseTags = await db
-    .select({ tag: tags })
-    .from(testCaseTags)
-    .leftJoin(tags, eq(testCaseTags.tagId, tags.id))
-    .where(eq(testCaseTags.testCaseId, id));
+  const caseTags = !user && demoCase
+    ? demoCase.tags.map((tag) => ({ tag }))
+    : await db
+      .select({ tag: tags })
+      .from(testCaseTags)
+      .leftJoin(tags, eq(testCaseTags.tagId, tags.id))
+      .where(eq(testCaseTags.testCaseId, id));
   
   const { testCase, author, folder } = result;
   const canEdit = !!user;

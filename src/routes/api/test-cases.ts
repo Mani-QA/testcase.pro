@@ -11,6 +11,7 @@ import { generateTestCaseId } from '../../lib/utils';
 import { setCacheHeaders, CacheTTL } from '../../middleware/cache';
 import { readableWhere, replaceGrants } from '../../lib/access';
 import { visibilitySchema, grantSchema } from '../../services/catalog';
+import { demoTestCases } from '../../lib/guest-demo';
 
 const testCasesRoutes = new Hono<{ Bindings: Bindings }>();
 
@@ -44,7 +45,13 @@ const bulkDeleteSchema = z.object({
 testCasesRoutes.get('/', async (c) => {
   const db = createDb(c.env.DB);
   const user = c.get('user');
-  if (!user) return c.json([]);
+  if (!user) {
+    const folderId = c.req.query('folderId');
+    const items = folderId
+      ? demoTestCases.filter((tc) => tc.folderId === parseInt(folderId, 10))
+      : demoTestCases;
+    return c.json(items);
+  }
   const folderId = c.req.query('folderId');
   
   try {

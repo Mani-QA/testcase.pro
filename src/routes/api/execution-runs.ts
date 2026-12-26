@@ -13,6 +13,7 @@ import {
   runInputSchema,
   updateRun,
 } from '../../services/catalog';
+import { demoFormalRuns } from '../../lib/guest-demo';
 
 const executionRunRoutes = new Hono<{ Bindings: Bindings }>();
 executionRunRoutes.use('*', authMiddleware);
@@ -25,7 +26,7 @@ function fail(c: { json: (b: unknown, s: 400 | 403 | 404 | 500) => Response }, e
 
 executionRunRoutes.get('/', async (c) => {
   const user = c.get('user');
-  if (!user) return c.json([]);
+  if (!user) return c.json(demoFormalRuns);
   return c.json(await listRuns(createDb(c.env.DB), user));
 });
 

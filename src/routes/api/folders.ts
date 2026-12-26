@@ -8,6 +8,7 @@ import { eq, and } from 'drizzle-orm';
 import { authMiddleware, requireAuthForMutations } from '../../middleware/auth';
 import { setCacheHeaders, CacheTTL } from '../../middleware/cache';
 import { orgEq } from '../../lib/access';
+import { demoFolders } from '../../lib/guest-demo';
 
 const foldersRoutes = new Hono<{ Bindings: Bindings }>();
 
@@ -37,7 +38,7 @@ foldersRoutes.get('/', async (c) => {
   try {
     const allFolders = user
       ? await db.select().from(folders).where(orgEq(folders.orgId, user))
-      : [];
+      : demoFolders;
     
     // Set cache headers for edge caching
     setCacheHeaders(c, CacheTTL.LIST_API, { 

@@ -7,6 +7,7 @@ import { createDb } from '../../db';
 import { requirements, folders, testCaseRequirements, testCases, testCaseSteps } from '../../db/schema';
 import { eq, sql, and } from 'drizzle-orm';
 import { orgEq } from '../../lib/access';
+import { demoFolders, demoRequirementsWithCounts, getDemoRequirementDetail } from '../../lib/guest-demo';
 
 const icons = {
   plus: `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>`,
@@ -25,24 +26,28 @@ export async function requirementsPage(c: Context<{ Bindings: Bindings }>) {
   const db = createDb(c.env.DB);
   
   // Fetch requirements with counts of linked test cases
-  const reqs = await db
-    .select({
-      id: requirements.id,
-      reqId: requirements.reqId,
-      title: requirements.title,
-      description: requirements.description,
-      status: requirements.status,
-      createdAt: requirements.createdAt,
-      testCaseCount: sql<number>`count(${testCaseRequirements.testCaseId})`,
-    })
-    .from(requirements)
-    .leftJoin(testCaseRequirements, eq(requirements.id, testCaseRequirements.requirementId))
-    .where(orgEq(requirements.orgId, user))
-    .groupBy(requirements.id)
-    .orderBy(requirements.reqId);
+  const reqs = !user
+    ? demoRequirementsWithCounts
+    : await db
+      .select({
+        id: requirements.id,
+        reqId: requirements.reqId,
+        title: requirements.title,
+        description: requirements.description,
+        status: requirements.status,
+        createdAt: requirements.createdAt,
+        testCaseCount: sql<number>`count(${testCaseRequirements.testCaseId})`,
+      })
+      .from(requirements)
+      .leftJoin(testCaseRequirements, eq(requirements.id, testCaseRequirements.requirementId))
+      .where(orgEq(requirements.orgId, user))
+      .groupBy(requirements.id)
+      .orderBy(requirements.reqId);
     
   // Fetch folders for mapping generated cases
-  const allFolders = await db.select().from(folders).where(orgEq(folders.orgId, user));
+  const allFolders = !user
+    ? demoFolders
+    : await db.select().from(folders).where(orgEq(folders.orgId, user));
   const canEdit = !!user;
   
   return c.html(
@@ -781,11 +786,14 @@ export async function requirementsDetailPage(c: Context<{ Bindings: Bindings }>)
   const db = createDb(c.env.DB);
   const id = parseInt(c.req.param('id'));
   
-  const [requirement] = await db
-    .select()
-    .from(requirements)
-    .where(and(eq(requirements.id, id), orgEq(requirements.orgId, user)))
-    .limit(1);
+  const demoDetail = !user ? getDemoRequirementDetail(id) : null;
+  const [requirement] = !user
+    ? [demoDetail?.requirement]
+    : await db
+      .select()
+      .from(requirements)
+      .where(and(eq(requirements.id, id), orgEq(requirements.orgId, user)))
+      .limit(1);
     
   if (!requirement) {
     return c.html(
@@ -808,32 +816,39 @@ export async function requirementsDetailPage(c: Context<{ Bindings: Bindings }>)
     );
   }
   
-  // Fetch linked test cases
-  const linkedCases = await db
-    .select({
-      id: testCases.id,
-      title: testCases.title,
-      description: testCases.description,
-      priority: testCases.priority,
-      status: testCases.status,
-      isAutomated: testCases.isAutomated,
-    })
-    .from(testCaseRequirements)
-    .innerJoin(testCases, eq(testCaseRequirements.testCaseId, testCases.id))
-    .where(eq(testCaseRequirements.requirementId, id));
-    
-  const linkedCasesWithSteps = await Promise.all(
-    linkedCases.map(async (tc) => {
-      const steps = await db
-        .select()
-        .from(testCaseSteps)
-        .where(eq(testCaseSteps.testCaseId, tc.id))
-        .orderBy(testCaseSteps.stepNumber);
-      return { ...tc, steps };
-    })
-  );
+  let linkedCasesWithSteps;
+  if (!user && demoDetail) {
+    linkedCasesWithSteps = demoDetail.linkedCases;
+  } else {
+    // Fetch linked test cases
+    const linkedCases = await db
+      .select({
+        id: testCases.id,
+        title: testCases.title,
+        description: testCases.description,
+        priority: testCases.priority,
+        status: testCases.status,
+        isAutomated: testCases.isAutomated,
+      })
+      .from(testCaseRequirements)
+      .innerJoin(testCases, eq(testCaseRequirements.testCaseId, testCases.id))
+      .where(eq(testCaseRequirements.requirementId, id));
+      
+    linkedCasesWithSteps = await Promise.all(
+      linkedCases.map(async (tc) => {
+        const steps = await db
+          .select()
+          .from(testCaseSteps)
+          .where(eq(testCaseSteps.testCaseId, tc.id))
+          .orderBy(testCaseSteps.stepNumber);
+        return { ...tc, steps };
+      })
+    );
+  }
   
-  const allFolders = await db.select().from(folders).where(orgEq(folders.orgId, user));
+  const allFolders = !user
+    ? demoFolders
+    : await db.select().from(folders).where(orgEq(folders.orgId, user));
   const canEdit = !!user;
   const hasCases = linkedCasesWithSteps.length > 0;
   

@@ -8,6 +8,7 @@ import { eq, sql, and } from 'drizzle-orm';
 import { authMiddleware, requireAuth } from '../../middleware/auth';
 import { streamText } from 'hono/streaming';
 import { orgEq } from '../../lib/access';
+import { demoRequirementsWithCounts } from '../../lib/guest-demo';
 
 const requirementsRoutes = new Hono<{ Bindings: Bindings }>();
 
@@ -24,7 +25,7 @@ const createRequirementSchema = z.object({
 requirementsRoutes.get('/', async (c) => {
   const db = createDb(c.env.DB);
   const user = c.get('user');
-  if (!user) return c.json([]);
+  if (!user) return c.json(demoRequirementsWithCounts);
   
   try {
     const results = await db

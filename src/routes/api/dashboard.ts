@@ -7,6 +7,7 @@ import { authMiddleware } from '../../middleware/auth';
 import { format, subDays } from 'date-fns';
 import { setCacheHeaders, CacheTTL } from '../../middleware/cache';
 import { entryScope, readableWhere } from '../../lib/access';
+import { getDemoDashboardData } from '../../lib/guest-demo';
 
 const dashboardRoutes = new Hono<{ Bindings: Bindings }>();
 
@@ -19,10 +20,15 @@ dashboardRoutes.get('/stats', async (c) => {
   const db = createDb(c.env.DB);
   const user = c.get('user');
   if (!user) {
+    const demo = getDemoDashboardData();
     return c.json({
-      statusDistribution: [],
-      executionTrend: [],
-      summary: { totalTestCases: 0, totalTestSuites: 0, totalTestRuns: 0 },
+      statusDistribution: demo.statusData,
+      executionTrend: demo.trendData,
+      summary: {
+        totalTestCases: demo.summary.totalTestCases,
+        totalTestSuites: demo.summary.totalTestSuites,
+        totalTestRuns: demo.summary.totalTestRuns,
+      },
     });
   }
   

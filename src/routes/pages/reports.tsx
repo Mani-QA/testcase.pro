@@ -10,6 +10,7 @@ import { sql, gte, desc, eq, and } from 'drizzle-orm';
 import { format, subDays } from 'date-fns';
 import { generateTestCaseId, formatDate } from '../../lib/utils';
 import { entryScope, readableWhere } from '../../lib/access';
+import { getDemoReportsData } from '../../lib/guest-demo';
 
 const icons = {
   download: `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>`,
@@ -26,128 +27,153 @@ export async function reportsPage(c: Context<{ Bindings: Bindings }>) {
   const statusFilter = c.req.query('status') || '';
   const automatedFilter = c.req.query('automated') || '';
   
-  // Get overall stats
-  const caseScope = readableWhere(testCases.id, testCases.orgId, testCases.visibility, testCases.authorId, user, 'test_case');
-  const suiteScope = readableWhere(testSuites.id, testSuites.orgId, testSuites.visibility, testSuites.createdBy, user, 'test_suite');
-  const runsScope = entryScope(user);
+  let testCaseCount: { count: number } | undefined;
+  let testSuiteCount: { count: number } | undefined;
+  let testRunCount: { count: number } | undefined;
+  let suiteStats: Array<{ name: string; passRate: number; total: number; passed: number }>;
+  let allTestCases: Array<{ testCase: any; folder: any; author: any }>;
+  let statusData: Array<{ status: string; count: number }>;
+  let priorityData: Array<{ priority: string; count: number }>;
+  let trendData: Array<{ date: string; count: number }>;
 
-  const [testCaseCount] = await db
-    .select({ count: sql<number>`count(*)` })
-    .from(testCases)
-    .where(caseScope);
-  
-  const [testSuiteCount] = await db
-    .select({ count: sql<number>`count(*)` })
-    .from(testSuites)
-    .where(suiteScope);
-  
-  const [testRunCount] = await db
-    .select({ count: sql<number>`count(*)` })
-    .from(testRunEntries)
-    .where(runsScope);
-  
-  const statusDistribution = await db
-    .select({
-      status: testRunEntries.status,
-      count: sql<number>`count(*)`,
-    })
-    .from(testRunEntries)
-    .where(runsScope)
-    .groupBy(testRunEntries.status);
-  
-  const priorityDistribution = await db
-    .select({
-      priority: testCases.priority,
-      count: sql<number>`count(*)`,
-    })
-    .from(testCases)
-    .where(caseScope)
-    .groupBy(testCases.priority);
-  
-  const thirtyDaysAgo = format(subDays(new Date(), 30), 'yyyy-MM-dd');
-  const executionTrend = await db
-    .select({
-      date: sql<string>`date(${testRunEntries.executedAt})`,
-      count: sql<number>`count(*)`,
-    })
-    .from(testRunEntries)
-    .where(and(runsScope, gte(testRunEntries.executedAt, thirtyDaysAgo)))
-    .groupBy(sql`date(${testRunEntries.executedAt})`)
-    .orderBy(sql`date(${testRunEntries.executedAt})`);
-  
-  // Get recent test suites with pass rates
-  const recentSuites = await db
-    .select({
-      suite: testSuites,
-    })
-    .from(testSuites)
-    .where(suiteScope)
-    .orderBy(desc(testSuites.createdAt))
-    .limit(5);
-  
-  const suiteStats = await Promise.all(
-    recentSuites.map(async ({ suite }) => {
-      const stats = await db
-        .select({
-          status: testRunEntries.status,
-          count: sql<number>`count(*)`,
-        })
-        .from(testRunEntries)
-        .where(sql`${testRunEntries.testSuiteId} = ${suite.id}`)
-        .groupBy(testRunEntries.status);
-      
-      const total = stats.reduce((sum, s) => sum + Number(s.count), 0);
-      const passed = Number(stats.find(s => s.status === 'Passed')?.count || 0);
-      const passRate = total > 0 ? Math.round((passed / total) * 100) : 0;
-      
-      return {
-        name: suite.title,
-        passRate,
-        total,
-        passed,
-      };
-    })
-  );
-  
-  // Get filtered test cases for the table
-  let allTestCases = await db
-    .select({
-      testCase: testCases,
-      folder: folders,
-      author: users,
-    })
-    .from(testCases)
-    .leftJoin(folders, eq(testCases.folderId, folders.id))
-    .leftJoin(users, eq(testCases.authorId, users.id))
-    .where(caseScope)
-    .orderBy(desc(testCases.createdAt));
-  
-  // Apply filters
-  if (priorityFilter) {
-    allTestCases = allTestCases.filter(tc => tc.testCase.priority === priorityFilter);
+  if (!user) {
+    const demo = getDemoReportsData({
+      priority: priorityFilter,
+      status: statusFilter,
+      automated: automatedFilter,
+    });
+    testCaseCount = { count: demo.summary.totalTestCases };
+    testSuiteCount = { count: demo.summary.totalTestSuites };
+    testRunCount = { count: demo.summary.totalTestRuns };
+    suiteStats = demo.suiteStats;
+    allTestCases = demo.allTestCases;
+    statusData = demo.statusData;
+    priorityData = demo.priorityData;
+    trendData = demo.trendData;
+  } else {
+    // Get overall stats
+    const caseScope = readableWhere(testCases.id, testCases.orgId, testCases.visibility, testCases.authorId, user, 'test_case');
+    const suiteScope = readableWhere(testSuites.id, testSuites.orgId, testSuites.visibility, testSuites.createdBy, user, 'test_suite');
+    const runsScope = entryScope(user);
+
+    [testCaseCount] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(testCases)
+      .where(caseScope);
+    
+    [testSuiteCount] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(testSuites)
+      .where(suiteScope);
+    
+    [testRunCount] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(testRunEntries)
+      .where(runsScope);
+    
+    const statusDistribution = await db
+      .select({
+        status: testRunEntries.status,
+        count: sql<number>`count(*)`,
+      })
+      .from(testRunEntries)
+      .where(runsScope)
+      .groupBy(testRunEntries.status);
+    
+    const priorityDistribution = await db
+      .select({
+        priority: testCases.priority,
+        count: sql<number>`count(*)`,
+      })
+      .from(testCases)
+      .where(caseScope)
+      .groupBy(testCases.priority);
+    
+    const thirtyDaysAgo = format(subDays(new Date(), 30), 'yyyy-MM-dd');
+    const executionTrend = await db
+      .select({
+        date: sql<string>`date(${testRunEntries.executedAt})`,
+        count: sql<number>`count(*)`,
+      })
+      .from(testRunEntries)
+      .where(and(runsScope, gte(testRunEntries.executedAt, thirtyDaysAgo)))
+      .groupBy(sql`date(${testRunEntries.executedAt})`)
+      .orderBy(sql`date(${testRunEntries.executedAt})`);
+    
+    // Get recent test suites with pass rates
+    const recentSuites = await db
+      .select({
+        suite: testSuites,
+      })
+      .from(testSuites)
+      .where(suiteScope)
+      .orderBy(desc(testSuites.createdAt))
+      .limit(5);
+    
+    suiteStats = await Promise.all(
+      recentSuites.map(async ({ suite }) => {
+        const stats = await db
+          .select({
+            status: testRunEntries.status,
+            count: sql<number>`count(*)`,
+          })
+          .from(testRunEntries)
+          .where(sql`${testRunEntries.testSuiteId} = ${suite.id}`)
+          .groupBy(testRunEntries.status);
+        
+        const total = stats.reduce((sum, s) => sum + Number(s.count), 0);
+        const passed = Number(stats.find(s => s.status === 'Passed')?.count || 0);
+        const passRate = total > 0 ? Math.round((passed / total) * 100) : 0;
+        
+        return {
+          name: suite.title,
+          passRate,
+          total,
+          passed,
+        };
+      })
+    );
+    
+    // Get filtered test cases for the table
+    allTestCases = await db
+      .select({
+        testCase: testCases,
+        folder: folders,
+        author: users,
+      })
+      .from(testCases)
+      .leftJoin(folders, eq(testCases.folderId, folders.id))
+      .leftJoin(users, eq(testCases.authorId, users.id))
+      .where(caseScope)
+      .orderBy(desc(testCases.createdAt));
+    
+    // Apply filters
+    if (priorityFilter) {
+      allTestCases = allTestCases.filter(tc => tc.testCase.priority === priorityFilter);
+    }
+    if (statusFilter) {
+      allTestCases = allTestCases.filter(tc => tc.testCase.status === statusFilter);
+    }
+    if (automatedFilter) {
+      const isAutomated = automatedFilter === 'true';
+      allTestCases = allTestCases.filter(tc => tc.testCase.isAutomated === isAutomated);
+    }
+    
+    statusData = statusDistribution.map(s => ({
+      status: s.status || 'Not Run',
+      count: Number(s.count),
+    }));
+    
+    priorityData = priorityDistribution.map(p => ({
+      priority: p.priority || 'Medium',
+      count: Number(p.count),
+    }));
+    
+    trendData = executionTrend.map(e => ({
+      date: e.date ? format(new Date(e.date), 'MMM d') : 'Unknown',
+      count: Number(e.count),
+    }));
   }
-  if (statusFilter) {
-    allTestCases = allTestCases.filter(tc => tc.testCase.status === statusFilter);
-  }
-  if (automatedFilter) {
-    const isAutomated = automatedFilter === 'true';
-    allTestCases = allTestCases.filter(tc => tc.testCase.isAutomated === isAutomated);
-  }
-  
-  const statusData = statusDistribution.map(s => ({
-    status: s.status || 'Not Run',
-    count: Number(s.count),
-  }));
-  
-  const priorityData = priorityDistribution.map(p => ({
-    priority: p.priority || 'Medium',
-    count: Number(p.count),
-  }));
-  
-  const trendData = executionTrend.map(e => ({
-    date: e.date ? format(new Date(e.date), 'MMM d') : 'Unknown',
-    count: Number(e.count),
-  }));
   
   // Calculate pass rate
   const totalRuns = statusData.reduce((sum, s) => sum + s.count, 0);

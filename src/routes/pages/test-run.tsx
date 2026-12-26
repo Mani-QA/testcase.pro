@@ -11,6 +11,7 @@ import { testSuites, testRunEntries, testCases, testCaseSteps, testRunStepResult
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { generateTestCaseId, formatDate } from '../../lib/utils';
 import { entryScope, readableWhere } from '../../lib/access';
+import { demoFormalRuns, getDemoSuiteDetail, getDemoSuitesWithStats } from '../../lib/guest-demo';
 
 const icons = {
   plus: `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>`,
@@ -21,45 +22,52 @@ export async function testRunListPage(c: Context<{ Bindings: Bindings }>) {
   const user = c.get('user');
   const db = createDb(c.env.DB);
   const statusFilter = c.req.query('status') || '';
-  const formalRuns = await db.select().from(testRuns).where(
-    readableWhere(testRuns.id, testRuns.orgId, testRuns.visibility, testRuns.createdBy, user, 'test_run'),
-  ).orderBy(desc(testRuns.createdAt));
+  const formalRuns = !user
+    ? demoFormalRuns
+    : await db.select().from(testRuns).where(
+      readableWhere(testRuns.id, testRuns.orgId, testRuns.visibility, testRuns.createdBy, user, 'test_run'),
+    ).orderBy(desc(testRuns.createdAt));
   
-  // Get all test suites with stats
-  const suites = await db
-    .select({
-      suite: testSuites,
-      creator: users,
-    })
-    .from(testSuites)
-    .leftJoin(users, eq(testSuites.createdBy, users.id))
-    .where(readableWhere(testSuites.id, testSuites.orgId, testSuites.visibility, testSuites.createdBy, user, 'test_suite'))
-    .orderBy(sql`${testSuites.createdAt} DESC`);
-  
-  let suitesWithStats = await Promise.all(
-    suites.map(async ({ suite, creator }) => {
-      const stats = await db
-        .select({
-          status: testRunEntries.status,
-          count: sql<number>`count(*)`,
-        })
-        .from(testRunEntries)
-        .where(and(eq(testRunEntries.testSuiteId, suite.id), entryScope(user)))
-        .groupBy(testRunEntries.status);
-      
-      const total = stats.reduce((sum, s) => sum + Number(s.count), 0);
-      const passed = Number(stats.find(s => s.status === 'Passed')?.count || 0);
-      const failed = Number(stats.find(s => s.status === 'Failed')?.count || 0);
-      const blocked = Number(stats.find(s => s.status === 'Blocked')?.count || 0);
-      const notRun = Number(stats.find(s => s.status === 'Not Run')?.count || 0);
-      
-      return {
-        ...suite,
-        creator: creator ? { id: creator.id, fullName: creator.fullName, email: creator.email } : null,
-        stats: { total, passed, failed, blocked, notRun },
-      };
-    })
-  );
+  let suitesWithStats;
+  if (!user) {
+    suitesWithStats = getDemoSuitesWithStats();
+  } else {
+    // Get all test suites with stats
+    const suites = await db
+      .select({
+        suite: testSuites,
+        creator: users,
+      })
+      .from(testSuites)
+      .leftJoin(users, eq(testSuites.createdBy, users.id))
+      .where(readableWhere(testSuites.id, testSuites.orgId, testSuites.visibility, testSuites.createdBy, user, 'test_suite'))
+      .orderBy(sql`${testSuites.createdAt} DESC`);
+    
+    suitesWithStats = await Promise.all(
+      suites.map(async ({ suite, creator }) => {
+        const stats = await db
+          .select({
+            status: testRunEntries.status,
+            count: sql<number>`count(*)`,
+          })
+          .from(testRunEntries)
+          .where(and(eq(testRunEntries.testSuiteId, suite.id), entryScope(user)))
+          .groupBy(testRunEntries.status);
+        
+        const total = stats.reduce((sum, s) => sum + Number(s.count), 0);
+        const passed = Number(stats.find(s => s.status === 'Passed')?.count || 0);
+        const failed = Number(stats.find(s => s.status === 'Failed')?.count || 0);
+        const blocked = Number(stats.find(s => s.status === 'Blocked')?.count || 0);
+        const notRun = Number(stats.find(s => s.status === 'Not Run')?.count || 0);
+        
+        return {
+          ...suite,
+          creator: creator ? { id: creator.id, fullName: creator.fullName, email: creator.email } : null,
+          stats: { total, passed, failed, blocked, notRun },
+        };
+      })
+    );
+  }
 
   if (statusFilter) {
     suitesWithStats = suitesWithStats.filter(s => {
@@ -114,7 +122,7 @@ export async function testRunListPage(c: Context<{ Bindings: Bindings }>) {
             </div>
           )}
 
-          <div class="mb-6 bg-white border border-neutral-200 rounded-xl p-4" x-data={runState} x-init="loadMembers()">
+          <div class="mb-6 bg-white border border-neutral-200 rounded-xl p-4" x-data={runState} x-init={canEdit ? 'loadMembers()' : undefined}>
             <div class="flex items-center justify-between gap-3">
               <div>
                 <h2 class="text-sm font-semibold text-neutral-900">Tracked runs</h2>
@@ -211,19 +219,22 @@ export async function testRunExecutePage(c: Context<{ Bindings: Bindings }>) {
   const db = createDb(c.env.DB);
   const suiteId = parseInt(c.req.param('id'));
   
+  const demoDetail = !user ? getDemoSuiteDetail(suiteId) : null;
   // Get suite with entries
-  const [suite] = await db
-    .select({
-      suite: testSuites,
-      creator: users,
-    })
-    .from(testSuites)
-    .leftJoin(users, eq(testSuites.createdBy, users.id))
-    .where(and(
-      eq(testSuites.id, suiteId),
-      readableWhere(testSuites.id, testSuites.orgId, testSuites.visibility, testSuites.createdBy, user, 'test_suite'),
-    ))
-    .limit(1);
+  const [suite] = !user
+    ? [demoDetail ? { suite: demoDetail.suite, creator: demoDetail.suite.creator } : undefined]
+    : await db
+      .select({
+        suite: testSuites,
+        creator: users,
+      })
+      .from(testSuites)
+      .leftJoin(users, eq(testSuites.createdBy, users.id))
+      .where(and(
+        eq(testSuites.id, suiteId),
+        readableWhere(testSuites.id, testSuites.orgId, testSuites.visibility, testSuites.createdBy, user, 'test_suite'),
+      ))
+      .limit(1);
   
   if (!suite) {
     return c.html(
@@ -240,59 +251,73 @@ export async function testRunExecutePage(c: Context<{ Bindings: Bindings }>) {
     );
   }
   
-  // Get entries with test case details
-  const entries = await db
-    .select({
-      entry: testRunEntries,
-      testCase: testCases,
-    })
-    .from(testRunEntries)
-    .leftJoin(testCases, eq(testRunEntries.testCaseId, testCases.id))
-    .where(and(eq(testRunEntries.testSuiteId, suiteId), entryScope(user)));
-  
-  // Get steps and step results for each entry
-  const entriesWithSteps = await Promise.all(
-    entries.map(async ({ entry, testCase }) => {
-      const steps = testCase ? await db
-        .select()
-        .from(testCaseSteps)
-        .where(eq(testCaseSteps.testCaseId, testCase.id))
-        .orderBy(testCaseSteps.stepNumber) : [];
-      
-      const stepResults = await db
-        .select()
-        .from(testRunStepResults)
-        .where(eq(testRunStepResults.testRunEntryId, entry.id))
-        .orderBy(testRunStepResults.stepNumber);
-      
-      // Merge steps with their results
-      const stepsWithResults = steps.map(step => {
-        const result = stepResults.find(r => r.stepNumber === step.stepNumber);
-        return {
-          ...step,
-          resultStatus: result?.status || 'Not Run',
-          actualResult: result?.actualResult || '',
-        };
-      });
-      
-      return { entry, testCase, steps: stepsWithResults };
-    })
-  );
-  
-  // Get stats
-  const stats = await db
-    .select({
-      status: testRunEntries.status,
-      count: sql<number>`count(*)`,
-    })
-    .from(testRunEntries)
-    .where(and(eq(testRunEntries.testSuiteId, suiteId), entryScope(user)))
-    .groupBy(testRunEntries.status);
-  
-  const total = stats.reduce((sum, s) => sum + Number(s.count), 0);
-  const passed = Number(stats.find(s => s.status === 'Passed')?.count || 0);
-  const failed = Number(stats.find(s => s.status === 'Failed')?.count || 0);
-  const blocked = Number(stats.find(s => s.status === 'Blocked')?.count || 0);
+  let entriesWithSteps;
+  let total: number;
+  let passed: number;
+  let failed: number;
+  let blocked: number;
+
+  if (!user && demoDetail) {
+    entriesWithSteps = demoDetail.entries;
+    total = demoDetail.stats.total;
+    passed = demoDetail.stats.passed;
+    failed = demoDetail.stats.failed;
+    blocked = demoDetail.stats.blocked;
+  } else {
+    // Get entries with test case details
+    const entries = await db
+      .select({
+        entry: testRunEntries,
+        testCase: testCases,
+      })
+      .from(testRunEntries)
+      .leftJoin(testCases, eq(testRunEntries.testCaseId, testCases.id))
+      .where(and(eq(testRunEntries.testSuiteId, suiteId), entryScope(user)));
+    
+    // Get steps and step results for each entry
+    entriesWithSteps = await Promise.all(
+      entries.map(async ({ entry, testCase }) => {
+        const steps = testCase ? await db
+          .select()
+          .from(testCaseSteps)
+          .where(eq(testCaseSteps.testCaseId, testCase.id))
+          .orderBy(testCaseSteps.stepNumber) : [];
+        
+        const stepResults = await db
+          .select()
+          .from(testRunStepResults)
+          .where(eq(testRunStepResults.testRunEntryId, entry.id))
+          .orderBy(testRunStepResults.stepNumber);
+        
+        // Merge steps with their results
+        const stepsWithResults = steps.map(step => {
+          const result = stepResults.find(r => r.stepNumber === step.stepNumber);
+          return {
+            ...step,
+            resultStatus: result?.status || 'Not Run',
+            actualResult: result?.actualResult || '',
+          };
+        });
+        
+        return { entry, testCase, steps: stepsWithResults };
+      })
+    );
+    
+    // Get stats
+    const stats = await db
+      .select({
+        status: testRunEntries.status,
+        count: sql<number>`count(*)`,
+      })
+      .from(testRunEntries)
+      .where(and(eq(testRunEntries.testSuiteId, suiteId), entryScope(user)))
+      .groupBy(testRunEntries.status);
+    
+    total = stats.reduce((sum, s) => sum + Number(s.count), 0);
+    passed = Number(stats.find(s => s.status === 'Passed')?.count || 0);
+    failed = Number(stats.find(s => s.status === 'Failed')?.count || 0);
+    blocked = Number(stats.find(s => s.status === 'Blocked')?.count || 0);
+  }
   
   const canEdit = !!user;
   

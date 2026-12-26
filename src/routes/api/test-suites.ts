@@ -9,6 +9,7 @@ import { authMiddleware, requireAuth } from '../../middleware/auth';
 import { setCacheHeaders, CacheTTL } from '../../middleware/cache';
 import { readableWhere } from '../../lib/access';
 import { ServiceError, suiteInputSchema, createSuite, deleteSuite, updateSuite } from '../../services/catalog';
+import { getDemoSuitesWithStats } from '../../lib/guest-demo';
 
 const testSuitesRoutes = new Hono<{ Bindings: Bindings }>();
 
@@ -22,7 +23,7 @@ const createTestSuiteSchema = suiteInputSchema;
 testSuitesRoutes.get('/', async (c) => {
   const db = createDb(c.env.DB);
   const user = c.get('user');
-  if (!user) return c.json([]);
+  if (!user) return c.json(getDemoSuitesWithStats());
   
   try {
     const suites = await db

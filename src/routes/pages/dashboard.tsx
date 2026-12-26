@@ -8,6 +8,7 @@ import { testCases, testSuites, testRunEntries, requirements } from '../../db/sc
 import { sql, gte, and } from 'drizzle-orm';
 import { format, subDays } from 'date-fns';
 import { entryScope, orgEq, readableWhere } from '../../lib/access';
+import { getDemoDashboardData } from '../../lib/guest-demo';
 
 const icons = {
   folder: `<svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>`,
@@ -22,67 +23,83 @@ export async function dashboardPage(c: Context<{ Bindings: Bindings }>) {
   const user = c.get('user');
   const db = createDb(c.env.DB);
   
-  // Get statistics
-  const caseScope = readableWhere(testCases.id, testCases.orgId, testCases.visibility, testCases.authorId, user, 'test_case');
-  const suiteScope = readableWhere(testSuites.id, testSuites.orgId, testSuites.visibility, testSuites.createdBy, user, 'test_suite');
-  const runsScope = entryScope(user);
-
-  const [testCaseCount] = await db
-    .select({ count: sql<number>`count(*)` })
-    .from(testCases)
-    .where(caseScope);
-  
-  const [testSuiteCount] = await db
-    .select({ count: sql<number>`count(*)` })
-    .from(testSuites)
-    .where(suiteScope);
-  
-  const [testRunCount] = await db
-    .select({ count: sql<number>`count(*)` })
-    .from(testRunEntries)
-    .where(runsScope);
-
-  const [requirementCount] = await db
-    .select({ count: sql<number>`count(*)` })
-    .from(requirements)
-    .where(orgEq(requirements.orgId, user));
-  
-  const statusDistribution = await db
-    .select({
-      status: testRunEntries.status,
-      count: sql<number>`count(*)`,
-    })
-    .from(testRunEntries)
-    .where(runsScope)
-    .groupBy(testRunEntries.status);
-  
-  const thirtyDaysAgo = format(subDays(new Date(), 30), 'yyyy-MM-dd');
-  const executionTrend = await db
-    .select({
-      date: sql<string>`date(${testRunEntries.executedAt})`,
-      count: sql<number>`count(*)`,
-    })
-    .from(testRunEntries)
-    .where(and(runsScope, gte(testRunEntries.executedAt, thirtyDaysAgo)))
-    .groupBy(sql`date(${testRunEntries.executedAt})`)
-    .orderBy(sql`date(${testRunEntries.executedAt})`);
-  
-  const stats = {
-    totalTestCases: Number(testCaseCount?.count || 0),
-    totalTestSuites: Number(testSuiteCount?.count || 0),
-    totalTestRuns: Number(testRunCount?.count || 0),
-    totalRequirements: Number(requirementCount?.count || 0),
+  let stats: {
+    totalTestCases: number;
+    totalTestSuites: number;
+    totalTestRuns: number;
+    totalRequirements: number;
   };
-  
-  const statusData = statusDistribution.map(s => ({
-    status: s.status || 'Not Run',
-    count: Number(s.count),
-  }));
-  
-  const trendData = executionTrend.map(e => ({
-    date: e.date ? format(new Date(e.date), 'MMM d') : 'Unknown',
-    count: Number(e.count),
-  }));
+  let statusData: Array<{ status: string; count: number }>;
+  let trendData: Array<{ date: string; count: number }>;
+
+  if (!user) {
+    const demo = getDemoDashboardData();
+    stats = demo.summary;
+    statusData = demo.statusData;
+    trendData = demo.trendData;
+  } else {
+    // Get statistics
+    const caseScope = readableWhere(testCases.id, testCases.orgId, testCases.visibility, testCases.authorId, user, 'test_case');
+    const suiteScope = readableWhere(testSuites.id, testSuites.orgId, testSuites.visibility, testSuites.createdBy, user, 'test_suite');
+    const runsScope = entryScope(user);
+
+    const [testCaseCount] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(testCases)
+      .where(caseScope);
+    
+    const [testSuiteCount] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(testSuites)
+      .where(suiteScope);
+    
+    const [testRunCount] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(testRunEntries)
+      .where(runsScope);
+
+    const [requirementCount] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(requirements)
+      .where(orgEq(requirements.orgId, user));
+    
+    const statusDistribution = await db
+      .select({
+        status: testRunEntries.status,
+        count: sql<number>`count(*)`,
+      })
+      .from(testRunEntries)
+      .where(runsScope)
+      .groupBy(testRunEntries.status);
+    
+    const thirtyDaysAgo = format(subDays(new Date(), 30), 'yyyy-MM-dd');
+    const executionTrend = await db
+      .select({
+        date: sql<string>`date(${testRunEntries.executedAt})`,
+        count: sql<number>`count(*)`,
+      })
+      .from(testRunEntries)
+      .where(and(runsScope, gte(testRunEntries.executedAt, thirtyDaysAgo)))
+      .groupBy(sql`date(${testRunEntries.executedAt})`)
+      .orderBy(sql`date(${testRunEntries.executedAt})`);
+    
+    stats = {
+      totalTestCases: Number(testCaseCount?.count || 0),
+      totalTestSuites: Number(testSuiteCount?.count || 0),
+      totalTestRuns: Number(testRunCount?.count || 0),
+      totalRequirements: Number(requirementCount?.count || 0),
+    };
+    
+    statusData = statusDistribution.map(s => ({
+      status: s.status || 'Not Run',
+      count: Number(s.count),
+    }));
+    
+    trendData = executionTrend.map(e => ({
+      date: e.date ? format(new Date(e.date), 'MMM d') : 'Unknown',
+      count: Number(e.count),
+    }));
+  }
   
   const summaryCards = [
     { title: 'Total Test Cases', value: stats.totalTestCases, icon: icons.folder, color: 'from-primary-500 to-primary-600', link: '/test-plan' },
@@ -114,8 +131,7 @@ export async function dashboardPage(c: Context<{ Bindings: Bindings }>) {
                   Welcome to TestCase Pro!
                 </h3>
                 <p class="text-sm sm:text-base text-primary-800 mb-3 sm:mb-4">
-                  You're currently in <strong>guest mode</strong>. You can browse test cases, view test runs, and explore reports. 
-                  To create and manage test cases, please sign in.
+                  You're exploring a <strong>sample CloudShop QA workspace</strong> in read-only guest mode. Browse requirements, test plans, test runs, and reports freely — sign in or create a free account to manage your own workspace.
                 </p>
                 <div class="flex flex-wrap gap-2 sm:gap-3">
                   <Button variant="primary" href="/auth/signin" icon={icons.login}>
