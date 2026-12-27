@@ -534,39 +534,46 @@ export async function reportsPage(c: Context<{ Bindings: Bindings }>) {
           const priorityData = ${JSON.stringify(priorityData)};
           const trendData = ${JSON.stringify(trendData)};
           
+          const isDark = document.documentElement.classList.contains('dark');
+          const tickColor = isDark ? '#94A3B8' : '#64748B';
+          const gridColor = isDark ? '#1E293B' : '#F1F5F9';
+
           const statusColors = {
-            'Passed': '#22c55e',
-            'Failed': '#ef4444',
-            'Blocked': '#f59e0b',
-            'Not Run': '#a3a3a3',
-            'In Progress': '#3b82f6',
+            'Passed': '#16A34A',
+            'Failed': '#DC2626',
+            'Blocked': '#D97706',
+            'Not Run': '#64748B',
+            'In Progress': '#2563EB',
+            'Retest': '#7C3AED',
           };
           
           const priorityColors = {
-            'High': '#ef4444',
-            'Medium': '#f59e0b',
-            'Low': '#22c55e',
+            'High': '#DC2626',
+            'Medium': '#D97706',
+            'Low': '#16A34A',
           };
           
-          // Status Pie Chart
+          // Status Doughnut Chart (Stitch semantic palette)
           if (statusData.length > 0) {
             const statusCtx = document.getElementById('statusPieChart');
             if (statusCtx) {
               new Chart(statusCtx, {
-                type: 'pie',
+                type: 'doughnut',
                 data: {
                   labels: statusData.map(d => d.status),
                   datasets: [{
                     data: statusData.map(d => d.count),
-                    backgroundColor: statusData.map(d => statusColors[d.status] || '#a3a3a3'),
-                    borderWidth: 0,
+                    backgroundColor: statusData.map(d => statusColors[d.status] || '#64748B'),
+                    borderWidth: 2,
+                    borderColor: isDark ? '#111827' : '#FFFFFF',
                   }]
                 },
                 options: {
                   responsive: true,
                   maintainAspectRatio: false,
+                  cutout: '64%',
                   plugins: {
-                    legend: { position: 'bottom' }
+                    legend: { position: 'bottom', labels: { color: tickColor, usePointStyle: true, font: { family: 'Inter', size: 12 } } }
                   }
                 }
               });
@@ -584,8 +591,8 @@ export async function reportsPage(c: Context<{ Bindings: Bindings }>) {
                   datasets: [{
                     label: 'Test Cases',
                     data: priorityData.map(d => d.count),
-                    backgroundColor: priorityData.map(d => priorityColors[d.priority] || '#a3a3a3'),
-                    borderRadius: 8,
+                    backgroundColor: priorityData.map(d => priorityColors[d.priority] || '#64748B'),
+                    borderRadius: 6,
                   }]
                 },
                 options: {
@@ -595,7 +602,8 @@ export async function reportsPage(c: Context<{ Bindings: Bindings }>) {
                     legend: { display: false }
                   },
                   scales: {
-                    y: { beginAtZero: true }
+                    x: { ticks: { color: tickColor, font: { size: 11 } }, grid: { display: false } },
+                    y: { beginAtZero: true, ticks: { color: tickColor, precision: 0, font: { size: 11 } }, grid: { color: gridColor } }
                   }
                 }
               });
@@ -613,10 +621,13 @@ export async function reportsPage(c: Context<{ Bindings: Bindings }>) {
                   datasets: [{
                     label: 'Executions',
                     data: trendData.map(d => d.count),
-                    borderColor: '#0ea5e9',
-                    backgroundColor: 'rgba(14, 165, 233, 0.1)',
+                    borderColor: '#2563EB',
+                    backgroundColor: 'rgba(37, 99, 235, 0.08)',
+                    pointBackgroundColor: '#2563EB',
+                    pointRadius: 3,
+                    borderWidth: 2,
                     fill: true,
-                    tension: 0.4,
+                    tension: 0.35,
                   }]
                 },
                 options: {
@@ -626,7 +637,8 @@ export async function reportsPage(c: Context<{ Bindings: Bindings }>) {
                     legend: { display: false }
                   },
                   scales: {
-                    y: { beginAtZero: true }
+                    x: { ticks: { color: tickColor, font: { size: 11 } }, grid: { display: false } },
+                    y: { beginAtZero: true, ticks: { color: tickColor, precision: 0, font: { size: 11 } }, grid: { color: gridColor } }
                   }
                 }
               });

@@ -2,27 +2,27 @@ import type { Context } from 'hono';
 import type { Bindings } from '../../types';
 import { Layout } from '../../components/Layout';
 import { Card } from '../../components/Card';
-import { Button } from '../../components/Button';
 import { createDb } from '../../db';
 import { testCases, testSuites, testRunEntries, requirements } from '../../db/schema';
-import { sql, gte, and } from 'drizzle-orm';
+import { sql, gte, and, desc, eq } from 'drizzle-orm';
 import { format, subDays } from 'date-fns';
 import { entryScope, orgEq, readableWhere } from '../../lib/access';
-import { getDemoDashboardData } from '../../lib/guest-demo';
+import { getDemoDashboardData, getDemoSuitesWithStats } from '../../lib/guest-demo';
 
-const icons = {
-  folder: `<svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>`,
-  play: `<svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
-  check: `<svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
-  trend: `<svg class="w-8 h-8 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>`,
-  login: `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>`,
-  requirements: `<svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>`,
-};
+interface SuiteSummary {
+  id: number;
+  title: string;
+  status: string;
+  passed: number;
+  failed: number;
+  blocked: number;
+  total: number;
+}
 
 export async function dashboardPage(c: Context<{ Bindings: Bindings }>) {
   const user = c.get('user');
   const db = createDb(c.env.DB);
-  
+
   let stats: {
     totalTestCases: number;
     totalTestSuites: number;
@@ -31,47 +31,38 @@ export async function dashboardPage(c: Context<{ Bindings: Bindings }>) {
   };
   let statusData: Array<{ status: string; count: number }>;
   let trendData: Array<{ date: string; count: number }>;
+  let recentSuites: SuiteSummary[] = [];
 
   if (!user) {
     const demo = getDemoDashboardData();
     stats = demo.summary;
     statusData = demo.statusData;
     trendData = demo.trendData;
+    recentSuites = getDemoSuitesWithStats().map((s) => ({
+      id: s.id,
+      title: s.title,
+      status: s.status,
+      passed: s.stats.passed,
+      failed: s.stats.failed,
+      blocked: s.stats.blocked,
+      total: s.stats.total,
+    }));
   } else {
-    // Get statistics
     const caseScope = readableWhere(testCases.id, testCases.orgId, testCases.visibility, testCases.authorId, user, 'test_case');
     const suiteScope = readableWhere(testSuites.id, testSuites.orgId, testSuites.visibility, testSuites.createdBy, user, 'test_suite');
     const runsScope = entryScope(user);
 
-    const [testCaseCount] = await db
-      .select({ count: sql<number>`count(*)` })
-      .from(testCases)
-      .where(caseScope);
-    
-    const [testSuiteCount] = await db
-      .select({ count: sql<number>`count(*)` })
-      .from(testSuites)
-      .where(suiteScope);
-    
-    const [testRunCount] = await db
-      .select({ count: sql<number>`count(*)` })
-      .from(testRunEntries)
-      .where(runsScope);
+    const [testCaseCount] = await db.select({ count: sql<number>`count(*)` }).from(testCases).where(caseScope);
+    const [testSuiteCount] = await db.select({ count: sql<number>`count(*)` }).from(testSuites).where(suiteScope);
+    const [testRunCount] = await db.select({ count: sql<number>`count(*)` }).from(testRunEntries).where(runsScope);
+    const [requirementCount] = await db.select({ count: sql<number>`count(*)` }).from(requirements).where(orgEq(requirements.orgId, user));
 
-    const [requirementCount] = await db
-      .select({ count: sql<number>`count(*)` })
-      .from(requirements)
-      .where(orgEq(requirements.orgId, user));
-    
     const statusDistribution = await db
-      .select({
-        status: testRunEntries.status,
-        count: sql<number>`count(*)`,
-      })
+      .select({ status: testRunEntries.status, count: sql<number>`count(*)` })
       .from(testRunEntries)
       .where(runsScope)
       .groupBy(testRunEntries.status);
-    
+
     const thirtyDaysAgo = format(subDays(new Date(), 30), 'yyyy-MM-dd');
     const executionTrend = await db
       .select({
@@ -82,140 +73,273 @@ export async function dashboardPage(c: Context<{ Bindings: Bindings }>) {
       .where(and(runsScope, gte(testRunEntries.executedAt, thirtyDaysAgo)))
       .groupBy(sql`date(${testRunEntries.executedAt})`)
       .orderBy(sql`date(${testRunEntries.executedAt})`);
-    
+
+    const dbSuites = await db
+      .select()
+      .from(testSuites)
+      .where(suiteScope)
+      .orderBy(desc(testSuites.createdAt))
+      .limit(5);
+
+    recentSuites = await Promise.all(
+      dbSuites.map(async (suite) => {
+        const rows = await db
+          .select({ status: testRunEntries.status, count: sql<number>`count(*)` })
+          .from(testRunEntries)
+          .where(and(eq(testRunEntries.testSuiteId, suite.id), runsScope))
+          .groupBy(testRunEntries.status);
+        const total = rows.reduce((acc, r) => acc + Number(r.count), 0);
+        const passed = Number(rows.find((r) => r.status === 'Passed')?.count || 0);
+        const failed = Number(rows.find((r) => r.status === 'Failed')?.count || 0);
+        const blocked = Number(rows.find((r) => r.status === 'Blocked')?.count || 0);
+        return {
+          id: suite.id,
+          title: suite.title,
+          status: suite.status || 'In Progress',
+          passed,
+          failed,
+          blocked,
+          total,
+        };
+      }),
+    );
+
     stats = {
       totalTestCases: Number(testCaseCount?.count || 0),
       totalTestSuites: Number(testSuiteCount?.count || 0),
       totalTestRuns: Number(testRunCount?.count || 0),
       totalRequirements: Number(requirementCount?.count || 0),
     };
-    
-    statusData = statusDistribution.map(s => ({
+    statusData = statusDistribution.map((s) => ({
       status: s.status || 'Not Run',
       count: Number(s.count),
     }));
-    
-    trendData = executionTrend.map(e => ({
+    trendData = executionTrend.map((e) => ({
       date: e.date ? format(new Date(e.date), 'MMM d') : 'Unknown',
       count: Number(e.count),
     }));
   }
-  
+
+  const totalExec = statusData.reduce((sum, s) => sum + s.count, 0);
+  const passedExec = statusData.find((s) => s.status === 'Passed')?.count || 0;
+  const failedExec = statusData.find((s) => s.status === 'Failed')?.count || 0;
+  const passRate = totalExec > 0 ? Math.round((passedExec / totalExec) * 100) : 0;
+
   const summaryCards = [
-    { title: 'Total Test Cases', value: stats.totalTestCases, icon: icons.folder, color: 'from-primary-500 to-primary-600', link: '/test-plan' },
-    { title: 'Requirements', value: stats.totalRequirements, icon: icons.requirements, color: 'from-warning-500 to-warning-600', link: '/requirements' },
-    { title: 'Test Suites', value: stats.totalTestSuites, icon: icons.play, color: 'from-secondary-500 to-secondary-600', link: '/test-plan' },
-    { title: 'Test Runs', value: stats.totalTestRuns, icon: icons.check, color: 'from-success-500 to-success-600', link: '/test-run' },
+    {
+      title: 'Test Cases',
+      value: stats.totalTestCases,
+      meta: `${stats.totalRequirements} linked requirements`,
+      icon: 'folder_open',
+      iconClass: 'bg-primary-tint text-primary dark:bg-dark-surface-subtle dark:text-blue-400',
+      link: '/test-plan',
+    },
+    {
+      title: 'Pass Rate',
+      value: `${passRate}%`,
+      meta: `${passedExec} passed · ${failedExec} failed`,
+      icon: 'verified',
+      iconClass: 'bg-passed-bg text-on-passed-bg dark:bg-emerald-950/60 dark:text-emerald-300',
+      link: '/reports',
+    },
+    {
+      title: 'Test Suites',
+      value: stats.totalTestSuites,
+      meta: 'Active & completed cycles',
+      icon: 'layers',
+      iconClass: 'bg-retest-bg text-on-retest-bg dark:bg-violet-950/60 dark:text-violet-300',
+      link: '/test-run',
+    },
+    {
+      title: 'Executed Runs',
+      value: stats.totalTestRuns,
+      meta: `${totalExec} total recorded results`,
+      icon: 'play_circle',
+      iconClass: 'bg-blocked-bg text-on-blocked-bg dark:bg-amber-950/60 dark:text-amber-300',
+      link: '/test-run',
+    },
   ];
-  
+
   return c.html(
     <Layout user={user} currentPath="/dashboard" title="Dashboard">
-      <div class="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
-        {/* Header */}
-        <div class="mb-6 lg:mb-8">
-          <h1 class="text-2xl sm:text-3xl font-bold text-neutral-900 mb-1 sm:mb-2">Dashboard</h1>
-          <p class="text-sm sm:text-base text-neutral-600">
-            Overview of your test case management system
-          </p>
+      <div class="p-4 sm:p-6 max-w-7xl mx-auto space-y-5">
+        {/* Page Header */}
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h1 class="text-[22px] sm:text-[24px] font-semibold tracking-tight text-light-on-surface dark:text-dark-on-surface">
+              Dashboard
+            </h1>
+            <p class="text-[13px] text-light-on-surface-secondary dark:text-dark-on-surface-secondary mt-0.5">
+              Release readiness, execution health, and recent QA activity
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <a
+              href="/reports"
+              class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-md bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle text-[13px] font-medium text-light-on-surface dark:text-dark-on-surface transition-colors"
+            >
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">bar_chart</span>
+              <span>View Reports</span>
+            </a>
+            {user && (
+              <a
+                href="/test-run/create"
+                class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-md bg-primary hover:bg-primary-hover text-white text-[13px] font-medium transition-colors"
+              >
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">play_arrow</span>
+                <span>New Test Run</span>
+              </a>
+            )}
+          </div>
         </div>
 
-        {/* Guest Mode Banner */}
+        {/* Guest Preview Banner */}
         {!user && (
-          <Card className="mb-4 sm:mb-6 border-primary-200 bg-primary-50">
-            <div class="flex flex-col sm:flex-row items-start gap-3 sm:gap-4">
-              <div class="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 bg-primary-100 rounded-xl flex items-center justify-center">
-                <span class="text-primary-600 scale-75 sm:scale-100" dangerouslySetInnerHTML={{ __html: icons.check }} />
-              </div>
-              <div class="flex-1">
-                <h3 class="text-base sm:text-lg font-semibold text-primary-900 mb-1 sm:mb-2">
-                  Welcome to TestCase Pro!
-                </h3>
-                <p class="text-sm sm:text-base text-primary-800 mb-3 sm:mb-4">
-                  You're exploring a <strong>sample CloudShop QA workspace</strong> in read-only guest mode. Browse requirements, test plans, test runs, and reports freely — sign in or create a free account to manage your own workspace.
+          <div class="rounded-lg border border-primary-200 dark:border-blue-900/60 bg-primary-tint dark:bg-blue-950/30 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <span class="w-8 h-8 rounded-md bg-primary text-white flex items-center justify-center shrink-0 mt-0.5">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">visibility</span>
+              </span>
+              <div>
+                <p class="text-[13px] font-semibold text-light-on-surface dark:text-white">
+                  Exploring the sample CloudShop QA workspace (Read-only Guest Mode)
                 </p>
-                <div class="flex flex-wrap gap-2 sm:gap-3">
-                  <Button variant="primary" href="/auth/signin" icon={icons.login}>
-                    Sign In
-                  </Button>
-                  <Button variant="ghost" href="/auth/signup">
-                    Create Account
-                  </Button>
-                </div>
+                <p class="text-[12px] text-light-on-surface-secondary dark:text-dark-on-surface-secondary mt-0.5">
+                  Browse requirements, test plans, execution runs, and reports freely. Sign in to create your own workspace.
+                </p>
               </div>
             </div>
-          </Card>
+            <div class="flex items-center gap-2 shrink-0">
+              <a
+                href="/auth/signin"
+                class="inline-flex items-center justify-center h-8 px-3 rounded-md bg-primary hover:bg-primary-hover text-white text-[12px] font-medium transition-colors"
+              >
+                Sign In
+              </a>
+              <a
+                href="/auth/signup"
+                class="inline-flex items-center justify-center h-8 px-3 rounded-md bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border hover:bg-light-surface-subtle text-[12px] font-medium text-light-on-surface dark:text-white transition-colors"
+              >
+                Create Account
+              </a>
+            </div>
+          </div>
         )}
 
-        {/* Summary Cards - 2 columns on mobile, 4 on desktop */}
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6 mb-6 lg:mb-8">
-          {summaryCards.map((card, index) => (
-            <a 
-              href={card.link} 
-              key={card.title} 
-              class="block transform hover:-translate-y-1 hover:shadow-medium active:translate-y-0 transition-all duration-300 rounded-xl"
+        {/* KPI Stat Cards */}
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {summaryCards.map((card) => (
+            <a
+              key={card.title}
+              href={card.link}
+              class="group block bg-light-surface dark:bg-dark-surface rounded-lg border border-light-border dark:border-dark-border hover:border-primary/50 p-4 transition-colors"
             >
-              <Card padding={false} className="h-full hover:border-primary-300 transition-colors">
-                <div class="p-4 sm:p-6">
-                  <div class="flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                      <p class="text-xs sm:text-sm text-neutral-600 mb-0.5 sm:mb-1 truncate">{card.title}</p>
-                      <p class="text-2xl sm:text-3xl font-bold text-neutral-900">{card.value}</p>
-                    </div>
-                    <div class={`flex-shrink-0 w-10 h-10 sm:w-14 sm:h-14 bg-gradient-to-br ${card.color} rounded-lg sm:rounded-xl flex items-center justify-center shadow-medium`}>
-                      <span class="scale-75 sm:scale-100" dangerouslySetInnerHTML={{ __html: card.icon }} />
-                    </div>
-                  </div>
-                </div>
-              </Card>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="text-[12px] font-medium text-light-on-surface-secondary dark:text-dark-on-surface-secondary truncate">
+                  {card.title}
+                </span>
+                <span class={`w-7 h-7 rounded-md flex items-center justify-center shrink-0 ${card.iconClass}`}>
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">{card.icon}</span>
+                </span>
+              </div>
+              <p class="text-[26px] leading-tight font-bold tracking-tight tabular-nums text-light-on-surface dark:text-dark-on-surface">
+                {card.value}
+              </p>
+              <p class="text-[11px] text-light-on-surface-muted dark:text-dark-on-surface-muted mt-1 truncate">
+                {card.meta}
+              </p>
             </a>
           ))}
         </div>
 
-        {/* Charts - Stacked on mobile */}
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
-          {/* Status Distribution */}
-          <Card title="Test Status Overview" subtitle="Distribution by test results">
+        {/* Analytics Row */}
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <Card className="lg:col-span-5" title="Test Status Overview" subtitle="Click any segment to filter test runs">
             {statusData.length > 0 ? (
               <div class="chart-container">
                 <canvas id="statusChart"></canvas>
               </div>
             ) : (
-              <div class="h-48 sm:h-64 flex items-center justify-center text-neutral-500 text-sm">
+              <div class="h-56 flex items-center justify-center text-light-on-surface-muted text-[13px]">
                 No test run data available
               </div>
             )}
           </Card>
 
-          {/* Execution Trend */}
-          <Card title="Execution Trend" subtitle="Tests executed in the last 30 days">
+          <Card className="lg:col-span-7" title="Execution Trend" subtitle="Daily test executions over the last 30 days">
             {trendData.length > 0 ? (
               <div class="chart-container">
                 <canvas id="trendChart"></canvas>
               </div>
             ) : (
-              <div class="h-48 sm:h-64 flex items-center justify-center text-neutral-500 text-sm">
+              <div class="h-56 flex items-center justify-center text-light-on-surface-muted text-[13px]">
                 No execution trend data available
               </div>
             )}
           </Card>
         </div>
 
-        {/* Welcome Message */}
-        {stats.totalTestCases === 0 && (
-          <Card className="mt-4 lg:mt-6">
-            <div class="text-center py-6 sm:py-8">
-              <div class="w-12 h-12 sm:w-16 sm:h-16 bg-primary-100 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4">
-                <span class="text-primary-600 scale-75 sm:scale-100" dangerouslySetInnerHTML={{ __html: icons.trend }} />
-              </div>
-              <h3 class="text-lg sm:text-xl font-semibold text-neutral-900 mb-2">
-                Welcome to TestCase Pro!
-              </h3>
-              <p class="text-sm sm:text-base text-neutral-600 mb-4 sm:mb-6 max-w-md mx-auto px-4">
-                Get started by creating your first test case in the Test Plan section.
-              </p>
+        {/* Recent Test Suites Table */}
+        <Card title="Recent Test Suites" subtitle="Live execution progress across active and completed suites" padding={false}>
+          {recentSuites.length > 0 ? (
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-light-border dark:border-dark-border bg-light-background/60 dark:bg-dark-background/40 text-[11px] uppercase tracking-wider font-semibold text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                    <th class="px-4 sm:px-5 py-2.5">Suite</th>
+                    <th class="px-4 py-2.5">Status</th>
+                    <th class="px-4 py-2.5 hidden sm:table-cell">Progress</th>
+                    <th class="px-4 sm:px-5 py-2.5 text-right">Pass Rate</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-light-border dark:divide-dark-border text-[13px]">
+                  {recentSuites.map((suite) => {
+                    const rate = suite.total > 0 ? Math.round((suite.passed / suite.total) * 100) : 0;
+                    const pPct = suite.total > 0 ? (suite.passed / suite.total) * 100 : 0;
+                    const fPct = suite.total > 0 ? (suite.failed / suite.total) * 100 : 0;
+                    const bPct = suite.total > 0 ? (suite.blocked / suite.total) * 100 : 0;
+                    const isDone = suite.status === 'Completed';
+                    return (
+                      <tr key={suite.id} class="hover:bg-light-background/70 dark:hover:bg-dark-surface-subtle/50 transition-colors">
+                        <td class="px-4 sm:px-5 py-3">
+                          <a href={`/test-run/${suite.id}`} class="font-medium text-light-on-surface dark:text-dark-on-surface hover:text-primary transition-colors">
+                            {suite.title}
+                          </a>
+                          <p class="text-[11px] font-mono text-light-on-surface-muted mt-0.5 tabular-nums">
+                            {suite.passed} passed · {suite.failed} failed · {suite.total} total
+                          </p>
+                        </td>
+                        <td class="px-4 py-3 whitespace-nowrap">
+                          <span class={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium ${
+                            isDone
+                              ? 'bg-passed-bg text-on-passed-bg dark:bg-emerald-950/60 dark:text-emerald-300'
+                              : 'bg-primary-tint text-primary dark:bg-blue-950/60 dark:text-blue-300'
+                          }`}>
+                            {suite.status}
+                          </span>
+                        </td>
+                        <td class="px-4 py-3 hidden sm:table-cell w-48">
+                          <div class="h-2 rounded-full bg-light-surface-subtle dark:bg-dark-surface-subtle overflow-hidden flex">
+                            {pPct > 0 && <div class="bg-passed h-full" style={`width:${pPct}%`}></div>}
+                            {fPct > 0 && <div class="bg-failed h-full" style={`width:${fPct}%`}></div>}
+                            {bPct > 0 && <div class="bg-blocked h-full" style={`width:${bPct}%`}></div>}
+                          </div>
+                        </td>
+                        <td class="px-4 sm:px-5 py-3 text-right font-mono text-[13px] font-semibold tabular-nums text-light-on-surface dark:text-dark-on-surface">
+                          {rate}%
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
             </div>
-          </Card>
-        )}
+          ) : (
+            <div class="py-10 text-center text-[13px] text-light-on-surface-muted">
+              No test suites yet. Create a test suite from Test Runs to start tracking execution.
+            </div>
+          )}
+        </Card>
       </div>
 
       {/* Chart.js Initialization */}
@@ -223,18 +347,21 @@ export async function dashboardPage(c: Context<{ Bindings: Bindings }>) {
         document.addEventListener('DOMContentLoaded', function() {
           const statusData = ${JSON.stringify(statusData)};
           const trendData = ${JSON.stringify(trendData)};
-          
+          const isDark = document.documentElement.classList.contains('dark');
+          const tickColor = isDark ? '#94A3B8' : '#64748B';
+          const gridColor = isDark ? '#1E293B' : '#F1F5F9';
+
           const statusColors = {
-            'Passed': '#22c55e',
-            'Failed': '#ef4444',
-            'Blocked': '#f59e0b',
-            'Not Run': '#a3a3a3',
-            'In Progress': '#3b82f6',
-            'Hold': '#f59e0b',
-            'Invalid': '#737373',
+            'Passed': '#16A34A',
+            'Failed': '#DC2626',
+            'Blocked': '#D97706',
+            'Not Run': '#64748B',
+            'In Progress': '#2563EB',
+            'Retest': '#7C3AED',
+            'Hold': '#D97706',
+            'Invalid': '#94A3B8',
           };
-          
-          // Status Chart
+
           if (statusData.length > 0) {
             const statusCtx = document.getElementById('statusChart');
             if (statusCtx) {
@@ -244,34 +371,35 @@ export async function dashboardPage(c: Context<{ Bindings: Bindings }>) {
                   labels: statusData.map(d => d.status),
                   datasets: [{
                     data: statusData.map(d => d.count),
-                    backgroundColor: statusData.map(d => statusColors[d.status] || '#a3a3a3'),
-                    borderWidth: 0,
+                    backgroundColor: statusData.map(d => statusColors[d.status] || '#64748B'),
+                    borderWidth: 2,
+                    borderColor: isDark ? '#111827' : '#FFFFFF',
                   }]
                 },
                 options: {
                   responsive: true,
                   maintainAspectRatio: false,
+                  cutout: '66%',
                   onClick: (event, elements) => {
                     if (elements && elements.length > 0) {
-                      const elementIndex = elements[0].index;
-                      const label = statusChart.data.labels[elementIndex];
+                      const label = statusChart.data.labels[elements[0].index];
                       window.location.href = '/test-run?status=' + encodeURIComponent(label);
                     }
                   },
-                  onHover: (event, chartElement) => {
-                    event.native.target.style.cursor = chartElement[0] ? 'pointer' : 'default';
+                  onHover: (event, el) => {
+                    event.native.target.style.cursor = el[0] ? 'pointer' : 'default';
                   },
                   plugins: {
                     legend: {
                       position: 'bottom',
+                      labels: { color: tickColor, usePointStyle: true, padding: 14, font: { family: 'Inter', size: 12 } }
                     }
                   }
                 }
               });
             }
           }
-          
-          // Trend Chart
+
           if (trendData.length > 0) {
             const trendCtx = document.getElementById('trendChart');
             if (trendCtx) {
@@ -282,24 +410,22 @@ export async function dashboardPage(c: Context<{ Bindings: Bindings }>) {
                   datasets: [{
                     label: 'Executions',
                     data: trendData.map(d => d.count),
-                    borderColor: '#0ea5e9',
-                    backgroundColor: 'rgba(14, 165, 233, 0.1)',
+                    borderColor: '#2563EB',
+                    backgroundColor: 'rgba(37, 99, 235, 0.08)',
+                    pointBackgroundColor: '#2563EB',
+                    pointRadius: 3,
+                    borderWidth: 2,
                     fill: true,
-                    tension: 0.4,
+                    tension: 0.35,
                   }]
                 },
                 options: {
                   responsive: true,
                   maintainAspectRatio: false,
-                  plugins: {
-                    legend: {
-                      display: false,
-                    }
-                  },
+                  plugins: { legend: { display: false } },
                   scales: {
-                    y: {
-                      beginAtZero: true,
-                    }
+                    x: { ticks: { color: tickColor, font: { size: 11 } }, grid: { display: false } },
+                    y: { beginAtZero: true, ticks: { color: tickColor, precision: 0, font: { size: 11 } }, grid: { color: gridColor } }
                   }
                 }
               });
@@ -310,4 +436,3 @@ export async function dashboardPage(c: Context<{ Bindings: Bindings }>) {
     </Layout>
   );
 }
-

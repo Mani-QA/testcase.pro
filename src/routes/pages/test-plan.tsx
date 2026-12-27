@@ -13,7 +13,7 @@ import { folders, testCases, testCaseSteps, testCaseTags, tags, users, testPlans
 import { and, desc, eq } from 'drizzle-orm';
 import { generateTestCaseId, formatDate, PRIORITY_COLORS } from '../../lib/utils';
 import { orgEq, readableWhere } from '../../lib/access';
-import { demoFolders, demoPlans, demoTestCases, getDemoTestCaseById } from '../../lib/guest-demo';
+import { demoFolders, demoPlans, getDemoTestCases, getDemoTestCaseById } from '../../lib/guest-demo';
 
 const icons = {
   plus: `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>`,
@@ -48,13 +48,14 @@ export async function testPlanPage(c: Context<{ Bindings: Bindings }>) {
 
   let testCasesWithDetails;
   if (!user) {
+    const liveDemoCases = getDemoTestCases();
     if (selectedFolderId !== null) {
       const folderIds = getDescendantIds(selectedFolderId);
-      testCasesWithDetails = demoTestCases.filter(
+      testCasesWithDetails = liveDemoCases.filter(
         (tc) => tc.folderId !== null && folderIds.includes(tc.folderId)
       );
     } else {
-      testCasesWithDetails = demoTestCases;
+      testCasesWithDetails = liveDemoCases;
     }
   } else {
     // Get test cases (optionally filtered by folder)

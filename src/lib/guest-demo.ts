@@ -10,9 +10,27 @@ import { format, subDays } from 'date-fns';
 const DEMO_ORG_ID = 0;
 
 function daysAgoIso(days: number, hour = 14): string {
-  const d = subDays(new Date(), days);
+  // Cloudflare Workers freezes Date.now() to 0 during global scope init;
+  // callers that run at request time always get today's real date.
+  const nowMs = Date.now();
+  const d = subDays(new Date(nowMs), days);
   d.setUTCHours(hour, 15, 0, 0);
   return d.toISOString();
+}
+
+/**
+ * Re-anchors an ISO date that was evaluated at Worker module-init (1969/1970)
+ * onto the current wall clock at request time.
+ */
+function fixWorkerEpochDate(iso: string | null | undefined, fallbackDaysAgo = 0): string {
+  if (!iso) return daysAgoIso(fallbackDaysAgo);
+  const parsed = Date.parse(iso);
+  if (!Number.isFinite(parsed) || parsed < 86_400_000 * 365) {
+    // Delta from epoch (negative days stored at module init)
+    const offsetDays = Math.max(0, Math.round(-parsed / 86_400_000));
+    return daysAgoIso(offsetDays || fallbackDaysAgo);
+  }
+  return iso;
 }
 
 export interface DemoAuthor {
@@ -534,8 +552,22 @@ export function getDemoRequirementDetail(id: number) {
   return { requirement, linkedCases };
 }
 
+export function getDemoTestCases() {
+  return demoTestCases.map((tc) => ({
+    ...tc,
+    createdAt: fixWorkerEpochDate(tc.createdAt, 10),
+    updatedAt: fixWorkerEpochDate(tc.updatedAt, 10),
+  }));
+}
+
 export function getDemoTestCaseById(id: number) {
-  return demoTestCases.find((tc) => tc.id === id) || null;
+  const tc = demoTestCases.find((item) => item.id === id);
+  if (!tc) return null;
+  return {
+    ...tc,
+    createdAt: fixWorkerEpochDate(tc.createdAt, 10),
+    updatedAt: fixWorkerEpochDate(tc.updatedAt, 10),
+  };
 }
 
 export const demoTestSuites = [
@@ -711,6 +743,8 @@ export function getDemoSuitesWithStats() {
     const notRun = entries.filter((e) => e.status === 'Not Run').length;
     return {
       ...suite,
+      createdAt: fixWorkerEpochDate(suite.createdAt, 5),
+      updatedAt: fixWorkerEpochDate(suite.updatedAt, 0),
       stats: { total, passed, failed, blocked, notRun },
     };
   });
@@ -752,7 +786,7 @@ export function getDemoDashboardData() {
   const byDate = new Map<string, number>();
   for (const entry of demoRunEntries) {
     if (!entry.executedAt) continue;
-    const key = entry.executedAt.slice(0, 10);
+    const key = fixWorkerEpochDate(entry.executedAt, 0).slice(0, 10);
     byDate.set(key, (byDate.get(key) || 0) + 1);
   }
 

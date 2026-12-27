@@ -1,0 +1,834 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Plans — TestCase Pro</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="30f61ccb89428d9b===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#1D4ED8',
+        'primary-tint': '#EFF6FF',
+        'passed': '#16A34A',
+        'passed-bg': '#DCFCE7',
+        'on-passed-bg': '#166534',
+        'failed': '#DC2626',
+        'failed-bg': '#FEE2E2',
+        'on-failed-bg': '#991B1B',
+        'blocked': '#D97706',
+        'blocked-bg': '#FEF3C7',
+        'on-blocked-bg': '#92400E',
+        'retest': '#7C3AED',
+        'retest-bg': '#EDE9FE',
+        'on-retest-bg': '#5B21B6',
+        'untested': '#64748B',
+        'untested-bg': '#F1F5F9',
+        'on-untested-bg': '#334155',
+        'light-background': '#F8FAFC',
+        'light-surface': '#FFFFFF',
+        'light-surface-subtle': '#F1F5F9',
+        'light-border': '#E2E8F0',
+        'light-border-strong': '#CBD5E1',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-secondary': '#475569',
+        'light-on-surface-muted': '#64748B',
+        'dark-background': '#0B1120',
+        'dark-surface': '#111827',
+        'dark-surface-subtle': '#1E293B',
+        'dark-border': '#1E293B',
+        'dark-border-strong': '#334155',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-secondary': '#94A3B8',
+        'dark-on-surface-muted': '#64748B',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'kpi': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'title-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'kpi-value': ['28px', { lineHeight: '34px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex bg-light-background dark:bg-dark-background">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="mobile-backdrop" class="fixed inset-0 z-40 bg-dark-background/50 hidden sm:hidden" onclick="toggleMobileDrawer(false)" aria-hidden="true"></div>
+
+    <!-- Left Navigation Sidebar (Exact Shell Parity with Dashboard & Requirements) -->
+    <aside id="app-sidebar" aria-label="Primary Navigation" class="fixed sm:sticky top-0 left-0 z-50 sm:z-30 min-h-screen h-screen w-[240px] sm:w-[64px] lg:w-[240px] -translate-x-full sm:translate-x-0 bg-light-surface dark:bg-dark-surface border-r border-light-border dark:border-dark-border flex flex-col justify-between transition-transform duration-surface-enter shrink-0">
+      <div class="flex flex-col gap-md p-md">
+        <!-- Brand & Project Switcher -->
+        <div class="flex items-center justify-between gap-sm px-xs py-xs">
+          <button type="button" class="flex items-center gap-sm min-w-0 flex-1 rounded px-xs py-xs hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary text-left" aria-label="Switch project: CloudShop Core">
+            <span class="w-7 h-7 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+            </span>
+            <span class="sidebar-label sm:hidden lg:flex flex-col min-w-0 flex-1">
+              <span class="font-title text-label-md text-light-on-surface dark:text-dark-on-surface truncate" data-design-text-token="label-md">CloudShop Core</span>
+              <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted truncate" data-design-text-token="label-sm">TestCase Pro</span>
+            </span>
+            <span class="sidebar-label sm:hidden lg:inline-block material-symbols-outlined text-[16px] text-light-on-surface-muted" aria-hidden="true">unfold_more</span>
+          </button>
+
+          <button type="button" onclick="toggleMobileDrawer(false)" class="sm:hidden inline-flex items-center justify-center w-11 h-11 rounded text-light-on-surface-secondary hover:bg-light-surface-subtle" aria-label="Close navigation menu">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Global Search Trigger (Cmd+K) -->
+        <button type="button" class="flex items-center justify-between gap-sm w-full min-h-[40px] px-sm py-xs rounded bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border hover:border-light-border-strong dark:hover:border-dark-border-strong text-light-on-surface-muted dark:text-dark-on-surface-muted transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary" aria-label="Open global search">
+          <span class="flex items-center gap-sm min-w-0">
+            <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">search</span>
+            <span class="sidebar-label sm:hidden lg:inline font-body text-body-sm truncate" data-design-text-token="body-sm">Search cases...</span>
+          </span>
+          <kbd class="sidebar-label sm:hidden lg:inline-flex items-center px-xs py-xs rounded-sm bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border font-mono text-mono-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="mono-sm">⌘K</kbd>
+        </button>
+
+        <!-- Main Navigation Links -->
+        <nav class="flex flex-col gap-xs mt-xs" aria-label="Main menu">
+          <a href="#dashboard" class="flex items-center gap-md min-h-[44px] sm:min-h-[38px] px-sm py-sm rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">dashboard</span>
+            <span class="sidebar-label sm:hidden lg:inline truncate" data-design-text-token="label-md">Dashboard</span>
+          </a>
+
+          <a href="#requirements" class="flex items-center gap-md min-h-[44px] sm:min-h-[38px] px-sm py-sm rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">fact_check</span>
+            <span class="sidebar-label sm:hidden lg:inline truncate" data-design-text-token="label-md">Requirements</span>
+          </a>
+
+          <a href="#test-plans" aria-current="page" class="flex items-center gap-md min-h-[44px] sm:min-h-[38px] px-sm py-sm rounded bg-primary-tint dark:bg-dark-surface-subtle text-primary dark:text-dark-on-surface font-label text-label-md transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">folder_open</span>
+            <span class="sidebar-label sm:hidden lg:inline truncate" data-design-text-token="label-md">Test Plans</span>
+          </a>
+
+          <a href="#test-runs" class="flex items-center gap-md min-h-[44px] sm:min-h-[38px] px-sm py-sm rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">play_circle</span>
+            <span class="sidebar-label sm:hidden lg:inline truncate" data-design-text-token="label-md">Test Runs</span>
+          </a>
+
+          <a href="#reports" class="flex items-center gap-md min-h-[44px] sm:min-h-[38px] px-sm py-sm rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">bar_chart</span>
+            <span class="sidebar-label sm:hidden lg:inline truncate" data-design-text-token="label-md">Reports</span>
+          </a>
+
+          <a href="#defects" class="flex items-center justify-between gap-sm min-h-[44px] sm:min-h-[38px] px-sm py-sm rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+            <span class="flex items-center gap-md min-w-0">
+              <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">bug_report</span>
+              <span class="sidebar-label sm:hidden lg:inline truncate" data-design-text-token="label-md">Defects</span>
+            </span>
+            <span class="sidebar-label sm:hidden lg:inline-flex items-center px-sm py-xs rounded-full bg-failed-bg text-on-failed-bg font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">19</span>
+          </a>
+
+          <a href="#settings" class="flex items-center gap-md min-h-[44px] sm:min-h-[38px] px-sm py-sm rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">settings</span>
+            <span class="sidebar-label sm:hidden lg:inline truncate" data-design-text-token="label-md">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Collapse Toggle -->
+      <div class="p-md border-t border-light-border dark:border-dark-border hidden sm:flex items-center justify-between">
+        <button id="sidebar-collapse-btn" type="button" onclick="toggleSidebarCollapse()" class="flex items-center gap-sm w-full min-h-[36px] px-sm py-xs rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-sm transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary" aria-label="Toggle sidebar width">
+          <span id="collapse-icon" class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">left_panel_close</span>
+          <span class="sidebar-label sm:hidden lg:inline truncate" data-design-text-token="label-sm">Collapse</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Header Bar (Exact Shell Parity) -->
+      <header class="sticky top-0 z-20 h-14 bg-light-surface dark:bg-dark-surface border-b border-light-border dark:border-dark-border px-lg lg:px-2xl flex items-center justify-between gap-md">
+        <div class="flex items-center gap-md min-w-0">
+          <button type="button" onclick="toggleMobileDrawer(true)" class="sm:hidden inline-flex items-center justify-center w-11 h-11 -ml-sm rounded text-light-on-surface-secondary hover:bg-light-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary" aria-label="Open navigation menu">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+          </button>
+
+          <nav aria-label="Breadcrumb" class="flex items-center gap-xs min-w-0">
+            <span class="hidden md:inline font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted truncate" data-design-text-token="body-sm">CloudShop Core</span>
+            <span class="hidden md:inline text-light-on-surface-muted dark:text-dark-on-surface-muted" aria-hidden="true">/</span>
+            <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate" data-design-text-token="label-md">Test Plans</span>
+          </nav>
+
+          <span class="hidden sm:inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-subtle dark:bg-dark-surface-subtle border border-light-border dark:border-dark-border font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="label-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm">Release v4.2 - Q4</span>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-sm shrink-0">
+          <button type="button" class="hidden sm:inline-flex items-center gap-xs min-h-[36px] px-md py-xs rounded bg-light-surface dark:bg-dark-surface hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle border border-light-border dark:border-dark-border font-label text-label-sm text-light-on-surface dark:text-dark-on-surface transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-sm">Create</span>
+          </button>
+
+          <button type="button" onclick="toggleTheme()" class="inline-flex items-center justify-center w-11 h-11 sm:w-9 sm:h-9 rounded hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle text-light-on-surface-secondary dark:text-dark-on-surface-secondary transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary" aria-label="Toggle color theme">
+            <span id="theme-icon" class="material-symbols-outlined text-[19px]" aria-hidden="true">dark_mode</span>
+          </button>
+
+          <button type="button" class="relative inline-flex items-center justify-center w-11 h-11 sm:w-9 sm:h-9 rounded hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle text-light-on-surface-secondary dark:text-dark-on-surface-secondary transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary" aria-label="Notifications: 2 unread alerts">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">notifications</span>
+            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-failed" aria-hidden="true"></span>
+          </button>
+
+          <button type="button" class="flex items-center gap-sm pl-xs pr-sm py-xs rounded hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary" aria-label="User menu: Elena Vance">
+            <span class="w-7 h-7 rounded-full bg-primary-tint dark:bg-dark-surface-subtle text-primary dark:text-dark-on-surface border border-light-border dark:border-dark-border flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">EV</span>
+            <span class="hidden md:inline font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Elena Vance</span>
+            <span class="hidden md:inline-block material-symbols-outlined text-[16px] text-light-on-surface-muted" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content Container -->
+      <main class="flex-1 w-full max-w-[1680px] mx-auto px-lg sm:px-2xl py-2xl pb-4xl sm:pb-2xl flex flex-col gap-lg">
+
+        <!-- 1. Top Toolbar -->
+        <section class="flex flex-col gap-md" aria-label="Test Plans toolbar">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-md">
+            <div class="flex flex-wrap items-center gap-md">
+              <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">Test Plans</h1>
+              <label for="plan-select" class="sr-only">Active Test Plan</label>
+              <select id="plan-select" class="min-h-[36px] pl-md pr-3xl py-xs rounded bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border font-label text-label-md text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer">
+                <option value="v4.2-reg" selected>v4.2 Regression Plan</option>
+                <option value="v4.2-smoke">v4.2 Release Smoke</option>
+                <option value="v4.1-arch">v4.1 Archive Plan</option>
+              </select>
+            </div>
+
+            <div class="flex items-center gap-sm shrink-0">
+              <button type="button" onclick="toggleSuitesDrawer(true)" class="lg:hidden inline-flex items-center justify-center gap-xs min-h-[36px] px-md py-xs rounded bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">folder_open</span>
+                <span data-design-text-token="label-sm">Suites</span>
+              </button>
+
+              <button type="button" class="inline-flex items-center justify-center gap-sm min-h-[36px] px-md py-xs rounded bg-light-surface dark:bg-dark-surface hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle border border-light-border dark:border-dark-border font-label text-label-md text-light-on-surface dark:text-dark-on-surface transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+                <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">play_arrow</span>
+                <span data-design-text-token="label-md">Generate Test Run</span>
+              </button>
+
+              <button type="button" class="hidden sm:inline-flex items-center justify-center gap-sm min-h-[36px] px-lg py-xs rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-md transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+                <span data-design-text-token="label-md">New Test Case</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Search & Filter Chips -->
+          <div class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-md flex flex-col lg:flex-row lg:items-center justify-between gap-md">
+            <div class="relative w-full lg:w-72 shrink-0">
+              <span class="material-symbols-outlined text-[18px] text-light-on-surface-muted absolute left-md top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+              <label for="tc-search" class="sr-only">Search test cases</label>
+              <input id="tc-search" type="text" oninput="filterCases(this.value)" placeholder="Search TC ID or title..." class="w-full min-h-[36px] pl-3xl pr-md py-xs rounded bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border font-body text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-muted focus:outline-none focus:ring-2 focus:ring-primary">
+            </div>
+
+            <div class="flex flex-wrap items-center gap-sm">
+              <select aria-label="Filter by Priority" onchange="setFilter(&#39;priority&#39;, this.value)" class="min-h-[36px] pl-md pr-3xl py-xs rounded bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border font-label text-label-sm text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer">
+                <option value="all">Priority: All</option>
+                <option value="Critical">Critical</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+
+              <select aria-label="Filter by Type" onchange="setFilter(&#39;type&#39;, this.value)" class="min-h-[36px] pl-md pr-3xl py-xs rounded bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border font-label text-label-sm text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer">
+                <option value="all">Type: All</option>
+                <option value="Automated">Automated</option>
+                <option value="Manual">Manual</option>
+              </select>
+
+              <select aria-label="Filter by Author" onchange="setFilter(&#39;author&#39;, this.value)" class="min-h-[36px] pl-md pr-3xl py-xs rounded bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border font-label text-label-sm text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer">
+                <option value="all">Author: All</option>
+                <option value="Elena Vance">Elena Vance</option>
+                <option value="Marcus Chen">Marcus Chen</option>
+                <option value="Priya Nair">Priya Nair</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Three-Pane Workspace (2 panes on laptop lg:, 3 panes on ultrawide xl:, drawers on tablet/mobile) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-start" aria-label="Test plan workspace">
+
+          <!-- Left Pane: Test Suites Folder Tree (240-280px on lg+, drawer on <lg) -->
+          <div id="suites-backdrop" class="fixed inset-0 z-40 bg-dark-background/50 hidden lg:hidden" onclick="toggleSuitesDrawer(false)" aria-hidden="true"></div>
+          <aside id="suites-pane" aria-label="Test Suites Tree" class="fixed lg:static inset-y-0 left-0 w-[260px] lg:w-auto lg:col-span-3 xl:col-span-2 z-50 lg:z-10 -translate-x-full lg:translate-x-0 bg-light-surface dark:bg-dark-surface border-r lg:border border-light-border dark:border-dark-border lg:rounded-md p-md flex flex-col gap-sm transition-transform duration-surface-enter">
+            <div class="flex items-center justify-between gap-sm px-xs py-xs">
+              <h2 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Test Suites</h2>
+              <button type="button" onclick="toggleSuitesDrawer(false)" class="lg:hidden p-xs rounded text-light-on-surface-muted hover:bg-light-surface-subtle" aria-label="Close suites tree">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+              </button>
+            </div>
+
+            <div id="suite-tree" class="flex flex-col gap-xs">
+              <!-- Populated via script -->
+            </div>
+          </aside>
+
+          <!-- Center Pane: Test Case Table + Sticky Bulk Action Bar -->
+          <div class="lg:col-span-9 xl:col-span-6 flex flex-col gap-md min-w-0">
+
+            <!-- Sticky Bulk Action Bar (visible when checkboxes are selected) -->
+            <div id="bulk-action-bar" class="sticky top-16 z-20 bg-light-surface dark:bg-dark-surface border border-primary rounded-md px-lg py-sm flex flex-wrap items-center justify-between gap-sm shadow-sm">
+              <div class="flex items-center gap-sm">
+                <span id="bulk-count" class="inline-flex items-center px-sm py-xs rounded-full bg-primary-tint text-primary font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">2 selected</span>
+                <button type="button" onclick="clearSelection()" class="font-label text-label-sm text-light-on-surface-muted hover:text-light-on-surface" data-design-text-token="label-sm">Clear</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-xs">
+                <button type="button" class="inline-flex items-center gap-xs min-h-[32px] px-sm py-xs rounded bg-light-surface-subtle dark:bg-dark-surface-subtle hover:bg-light-border font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
+                  <span data-design-text-token="label-sm">Assign to Run</span>
+                </button>
+                <button type="button" class="inline-flex items-center gap-xs min-h-[32px] px-sm py-xs rounded bg-light-surface-subtle dark:bg-dark-surface-subtle hover:bg-light-border font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
+                  <span data-design-text-token="label-sm">Move Suite</span>
+                </button>
+                <button type="button" class="inline-flex items-center gap-xs min-h-[32px] px-sm py-xs rounded bg-light-surface-subtle dark:bg-dark-surface-subtle hover:bg-light-border font-label text-label-sm text-light-on-surface dark:text-dark-on-surface">
+                  <span data-design-text-token="label-sm">Change Priority</span>
+                </button>
+                <button type="button" class="inline-flex items-center gap-xs min-h-[32px] px-sm py-xs rounded bg-failed-bg text-on-failed-bg font-label text-label-sm">
+                  <span data-design-text-token="label-sm">Delete</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Desktop/Tablet Test Case Table -->
+            <div class="hidden sm:block bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full border-collapse text-left">
+                  <thead>
+                    <tr class="bg-light-background dark:bg-dark-background border-b border-light-border dark:border-dark-border">
+                      <th class="pl-lg pr-xs py-md w-10">
+                        <input type="checkbox" id="select-all-cb" onclick="toggleAllCases(this.checked)" aria-label="Select all test cases" class="rounded border-light-border-strong text-primary focus:ring-primary">
+                      </th>
+                      <th class="px-sm py-md font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted w-24" data-design-text-token="label-sm">ID</th>
+                      <th class="px-md py-md font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-sm">Title</th>
+                      <th class="px-md py-md font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted w-24" data-design-text-token="label-sm">Priority</th>
+                      <th class="px-md py-md font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted w-28" data-design-text-token="label-sm">Type</th>
+                      <th class="px-md py-md font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted w-20 text-right" data-design-text-token="label-sm">Est.</th>
+                      <th class="px-lg py-md font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted w-16 text-center" data-design-text-token="label-sm">Run</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tc-table-body" class="divide-y divide-light-border dark:divide-dark-border">
+                    <!-- Populated via script -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Mobile Stacked Cards (<640px) -->
+            <div id="tc-mobile-cards" class="sm:hidden flex flex-col gap-sm">
+              <!-- Populated via script -->
+            </div>
+
+          </div>
+
+          <!-- Right Pane: Quick Test Case Preview & Inline Editor (persistent on xl:, drawer on <xl) -->
+          <div id="preview-backdrop" class="fixed inset-0 z-40 bg-dark-background/50 hidden xl:hidden" onclick="closePreviewDrawer()" aria-hidden="true"></div>
+
+          <aside id="preview-pane" aria-label="Test Case Preview and Inline Editor" class="fixed xl:static inset-0 sm:inset-y-0 sm:left-auto sm:right-0 sm:w-[440px] xl:w-auto xl:col-span-4 z-50 xl:z-10 translate-x-full xl:translate-x-0 bg-light-surface dark:bg-dark-surface xl:border border-light-border dark:border-dark-border xl:rounded-md flex flex-col max-h-screen xl:max-h-none overflow-y-auto transition-transform duration-surface-enter">
+            <div class="sticky top-0 z-10 bg-light-surface dark:bg-dark-surface border-b border-light-border dark:border-dark-border px-xl py-lg flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm">
+                <span id="prev-id" class="inline-flex items-center px-sm py-xs rounded bg-light-surface-subtle dark:bg-dark-surface-subtle border border-light-border dark:border-dark-border font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">TC-402</span>
+                <span id="prev-type" class="inline-flex items-center px-sm py-xs rounded-full bg-primary-tint text-primary font-label text-label-sm" data-design-text-token="label-sm">Automated</span>
+              </div>
+              <div class="flex items-center gap-xs">
+                <button type="button" class="inline-flex items-center gap-xs min-h-[32px] px-sm py-xs rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-sm">
+                  <span data-design-text-token="label-sm">Save</span>
+                </button>
+                <button type="button" onclick="closePreviewDrawer()" class="xl:hidden inline-flex items-center justify-center w-11 h-11 rounded text-light-on-surface-secondary hover:bg-light-surface-subtle" aria-label="Close test case preview">
+                  <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="p-xl flex flex-col gap-xl">
+              <!-- Title & Linked Requirements -->
+              <div class="flex flex-col gap-sm">
+                <label for="prev-title-input" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-sm">Test Case Title</label>
+                <input id="prev-title-input" type="text" value="Verify Stripe 3DS2 challenge recovery on Safari 18" class="w-full px-md py-sm rounded bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border font-title text-title-sm text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-primary">
+                <div id="prev-reqs" class="flex items-center gap-xs flex-wrap pt-xs">
+                  <!-- Populated via script -->
+                </div>
+              </div>
+
+              <!-- Preconditions -->
+              <div class="flex flex-col gap-xs pt-md border-t border-light-border dark:border-dark-border">
+                <label for="prev-precond" class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-sm">Preconditions</label>
+                <textarea id="prev-precond" rows="2" class="w-full px-md py-sm rounded bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-primary">Authenticated CloudShop user with 1 EUR-priced item in cart and EU 3DS2 test card.</textarea>
+              </div>
+
+              <!-- Numbered Test Steps -->
+              <div class="flex flex-col gap-md pt-md border-t border-light-border dark:border-dark-border">
+                <div class="flex items-center justify-between gap-sm">
+                  <h3 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Test Steps</h3>
+                  <button type="button" class="inline-flex items-center gap-xs font-label text-label-sm text-primary hover:underline">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                    <span data-design-text-token="label-sm">Add Step</span>
+                  </button>
+                </div>
+
+                <ol id="prev-steps" class="flex flex-col gap-sm">
+                  <!-- Populated via script -->
+                </ol>
+              </div>
+            </div>
+          </aside>
+
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Mobile Sticky Bottom Primary Action Bar -->
+    <div class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-light-surface dark:bg-dark-surface border-t border-light-border dark:border-dark-border px-lg py-sm">
+      <button type="button" class="w-full min-h-[44px] inline-flex items-center justify-center gap-sm px-lg py-sm rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-md transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+        <span data-design-text-token="label-md">New Test Case</span>
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    const suites = [
+      { id: 'all', name: 'All Suites', count: 142 },
+      { id: 'auth', name: 'Authentication', count: 28 },
+      { id: 'checkout', name: 'Checkout Flow', count: 46 },
+      { id: 'billing', name: 'Billing API', count: 34 },
+      { id: 'mobile', name: 'Mobile Sync', count: 34 },
+    ];
+
+    const testCasesData = [
+      {
+        id: 'TC-402',
+        suite: 'checkout',
+        title: 'Verify Stripe 3DS2 challenge recovery on Safari 18',
+        priority: 'Critical',
+        type: 'Automated',
+        est: '3m',
+        status: 'Failed',
+        author: 'Marcus Chen',
+        reqs: ['REQ-101', 'REQ-100'],
+        precond: 'Authenticated CloudShop user with 1 EUR-priced item in cart and EU 3DS2 test card.',
+        steps: [
+          { action: 'Proceed to checkout and submit 3DS2 test card.', expected: '3DS2 challenge iframe opens inside checkout modal.' },
+          { action: 'Simulate 90s bank challenge timeout.', expected: 'Retry CTA appears and cart items remain intact.' },
+          { action: 'Click Retry Challenge and approve OTP.', expected: 'Order confirms once with single payment webhook.' }
+        ]
+      },
+      {
+        id: 'TC-405',
+        suite: 'checkout',
+        title: 'Cart discount banker rounding on EUR & GBP',
+        priority: 'High',
+        type: 'Automated',
+        est: '2m',
+        status: 'Failed',
+        author: 'Priya Nair',
+        reqs: ['REQ-102'],
+        precond: 'Cart currency set to EUR with 15% promo code active.',
+        steps: [
+          { action: 'Apply 15% promo code to 3 line items.', expected: 'Each line rounds to 2 decimals using half-even.' },
+          { action: 'Complete Stripe payment intent.', expected: 'Invoice total matches Stripe settlement amount.' }
+        ]
+      },
+      {
+        id: 'TC-408',
+        suite: 'auth',
+        title: 'Okta SAML JIT provisioning assigns QA Lead role',
+        priority: 'High',
+        type: 'Manual',
+        est: '5m',
+        status: 'Passed',
+        author: 'Elena Vance',
+        reqs: ['REQ-208'],
+        precond: 'Organization SSO configured with Okta sandbox IdP.',
+        steps: [
+          { action: 'Sign in via Okta with group claim qa-leads.', expected: 'User created with QA Lead role and redirected to /dashboard.' }
+        ]
+      },
+      {
+        id: 'TC-411',
+        suite: 'billing',
+        title: 'Order webhook exponential backoff on 502',
+        priority: 'High',
+        type: 'Automated',
+        est: '4m',
+        status: 'Retest',
+        author: 'Elena Vance',
+        reqs: ['REQ-204'],
+        precond: 'Mock webhook receiver returning HTTP 502 for first 3 attempts.',
+        steps: [
+          { action: 'Trigger order.paid event.', expected: 'Retries occur at 5s, 25s, and 125s with HMAC signature.' }
+        ]
+      },
+      {
+        id: 'TC-419',
+        suite: 'mobile',
+        title: 'iOS biometric FaceID re-auth on cart merge',
+        priority: 'Medium',
+        type: 'Manual',
+        est: '4m',
+        status: 'Blocked',
+        author: 'Priya Nair',
+        reqs: ['REQ-100'],
+        precond: 'iOS 18 simulator with FaceID enrolled.',
+        steps: [
+          { action: 'Tap Checkout with guest cart items.', expected: 'FaceID prompt appears and merges guest cart.' }
+        ]
+      },
+      {
+        id: 'TC-424',
+        suite: 'auth',
+        title: 'Password reset token expires after 15 minutes',
+        priority: 'Low',
+        type: 'Automated',
+        est: '1m',
+        status: 'Passed',
+        author: 'Marcus Chen',
+        reqs: ['REQ-208'],
+        precond: 'User requested password reset email.',
+        steps: [
+          { action: 'Advance clock 16 minutes and open reset link.', expected: 'Token rejected with prompt to request new link.' }
+        ]
+      }
+    ];
+
+    let activeSuite = 'all';
+    let selectedCaseId = 'TC-402';
+    let checkedIds = new Set(['TC-402', 'TC-405']);
+    let searchQ = '';
+    let filters = { priority: 'all', type: 'all', author: 'all' };
+
+    function statusDotClass(status) {
+      if (status === 'Passed') return 'bg-passed';
+      if (status === 'Failed') return 'bg-failed';
+      if (status === 'Blocked') return 'bg-blocked';
+      if (status === 'Retest') return 'bg-retest';
+      return 'bg-untested';
+    }
+
+    function priorityIcon(p) {
+      if (p === 'Critical') return '<span class="material-symbols-outlined text-[16px] text-failed" aria-hidden="true">error</span>';
+      if (p === 'High') return '<span class="material-symbols-outlined text-[16px] text-blocked" aria-hidden="true">signal_cellular_alt</span>';
+      if (p === 'Medium') return '<span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">drag_handle</span>';
+      return '<span class="material-symbols-outlined text-[16px] text-untested" aria-hidden="true">south</span>';
+    }
+
+    function renderSuites() {
+      const el = document.getElementById('suite-tree');
+      if (!el) return;
+      el.innerHTML = suites.map(s => {
+        const active = s.id === activeSuite;
+        return `
+          <button
+            type="button"
+            onclick="selectSuite('${s.id}')"
+            class="flex items-center justify-between gap-sm w-full min-h-[36px] px-sm py-xs rounded ${active ? 'bg-primary-tint dark:bg-dark-surface-subtle text-primary dark:text-dark-on-surface' : 'text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle'} transition-colors duration-state-change text-left"
+          >
+            <span class="flex items-center gap-xs min-w-0">
+              ${s.id !== 'all' ? '<span class="material-symbols-outlined text-[14px] text-light-on-surface-muted cursor-grab" aria-hidden="true">drag_indicator</span>' : ''}
+              <span class="material-symbols-outlined text-[16px] shrink-0" aria-hidden="true">${s.id === 'all' ? 'layers' : 'folder'}</span>
+              <span class="font-label text-label-sm truncate" data-design-text-token="label-sm">${s.name}</span>
+            </span>
+            <span class="font-mono text-mono-sm ${active ? 'text-primary dark:text-dark-on-surface' : 'text-light-on-surface-muted dark:text-dark-on-surface-muted'} tabular-nums" data-design-text-token="mono-sm">${s.count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderCases() {
+      const tbody = document.getElementById('tc-table-body');
+      const mobileList = document.getElementById('tc-mobile-cards');
+      if (!tbody || !mobileList) return;
+
+      const filtered = testCasesData.filter(tc => {
+        if (activeSuite !== 'all' && tc.suite !== activeSuite) return false;
+        const q = searchQ.toLowerCase();
+        if (q && !tc.id.toLowerCase().includes(q) && !tc.title.toLowerCase().includes(q)) return false;
+        if (filters.priority !== 'all' && tc.priority !== filters.priority) return false;
+        if (filters.type !== 'all' && tc.type !== filters.type) return false;
+        if (filters.author !== 'all' && tc.author !== filters.author) return false;
+        return true;
+      });
+
+      tbody.innerHTML = '';
+      mobileList.innerHTML = '';
+
+      filtered.forEach(tc => {
+        const isSelected = tc.id === selectedCaseId;
+        const isChecked = checkedIds.has(tc.id);
+
+        const tr = document.createElement('tr');
+        tr.className = `cursor-pointer transition-colors duration-state-change ${isSelected ? 'bg-primary-tint/50 dark:bg-dark-surface-subtle' : 'hover:bg-light-background dark:hover:bg-dark-background'}`;
+        tr.onclick = () => selectCase(tc.id, false);
+        tr.innerHTML = `
+          <td class="pl-lg pr-xs py-md" onclick="event.stopPropagation()">
+            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCheck('${tc.id}', this.checked)" aria-label="Select ${tc.id}" class="rounded border-light-border-strong text-primary focus:ring-primary" />
+          </td>
+          <td class="px-sm py-md whitespace-nowrap">
+            <span class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">${tc.id}</span>
+          </td>
+          <td class="px-md py-md min-w-0">
+            <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate block" data-design-text-token="label-md">${tc.title}</span>
+          </td>
+          <td class="px-md py-md whitespace-nowrap">
+            <span class="inline-flex items-center gap-xs font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary">
+              ${priorityIcon(tc.priority)}
+              <span data-design-text-token="label-sm">${tc.priority}</span>
+            </span>
+          </td>
+          <td class="px-md py-md whitespace-nowrap">
+            <span class="inline-flex items-center px-sm py-xs rounded-full ${tc.type === 'Automated' ? 'bg-retest-bg text-on-retest-bg' : 'bg-untested-bg text-on-untested-bg'} font-label text-label-sm" data-design-text-token="label-sm">${tc.type}</span>
+          </td>
+          <td class="px-md py-md whitespace-nowrap text-right">
+            <span class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="mono-sm">${tc.est}</span>
+          </td>
+          <td class="px-lg py-md whitespace-nowrap text-center">
+            <span class="inline-block w-2.5 h-2.5 rounded-full ${statusDotClass(tc.status)}" title="Last run: ${tc.status}" aria-label="Last run: ${tc.status}"></span>
+          </td>
+        `;
+        tbody.appendChild(tr);
+
+        const card = document.createElement('div');
+        card.className = `bg-light-surface dark:bg-dark-surface border ${isSelected ? 'border-primary' : 'border-light-border dark:border-dark-border'} rounded-md p-lg flex flex-col gap-sm`;
+        card.onclick = () => selectCase(tc.id, true);
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-sm">
+            <div class="flex items-center gap-sm" onclick="event.stopPropagation()">
+              <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCheck('${tc.id}', this.checked)" aria-label="Select ${tc.id}" class="rounded border-light-border-strong text-primary focus:ring-primary" />
+              <span class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">${tc.id}</span>
+            </div>
+            <div class="flex items-center gap-xs">
+              <span class="inline-flex items-center px-sm py-xs rounded-full ${tc.type === 'Automated' ? 'bg-retest-bg text-on-retest-bg' : 'bg-untested-bg text-on-untested-bg'} font-label text-label-sm" data-design-text-token="label-sm">${tc.type}</span>
+              <span class="inline-block w-2.5 h-2.5 rounded-full ${statusDotClass(tc.status)}" title="${tc.status}"></span>
+            </div>
+          </div>
+          <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">${tc.title}</span>
+        `;
+        mobileList.appendChild(card);
+      });
+
+      updateBulkBar();
+    }
+
+    function updateBulkBar() {
+      const bar = document.getElementById('bulk-action-bar');
+      const count = document.getElementById('bulk-count');
+      if (!bar || !count) return;
+      if (checkedIds.size > 0) {
+        bar.classList.remove('hidden');
+        count.textContent = `${checkedIds.size} selected`;
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
+    function toggleCheck(id, isChecked) {
+      if (isChecked) checkedIds.add(id);
+      else checkedIds.delete(id);
+      updateBulkBar();
+    }
+
+    function toggleAllCases(isChecked) {
+      if (isChecked) testCasesData.forEach(tc => checkedIds.add(tc.id));
+      else checkedIds.clear();
+      renderCases();
+    }
+
+    function clearSelection() {
+      checkedIds.clear();
+      const allCb = document.getElementById('select-all-cb');
+      if (allCb) allCb.checked = false;
+      renderCases();
+    }
+
+    function selectSuite(id) {
+      activeSuite = id;
+      renderSuites();
+      renderCases();
+      toggleSuitesDrawer(false);
+    }
+
+    function selectCase(id, openDrawer) {
+      selectedCaseId = id;
+      const tc = testCasesData.find(t => t.id === id);
+      if (!tc) return;
+
+      document.getElementById('prev-id').textContent = tc.id;
+      document.getElementById('prev-type').textContent = tc.type;
+      document.getElementById('prev-title-input').value = tc.title;
+      document.getElementById('prev-precond').value = tc.precond;
+
+      document.getElementById('prev-reqs').innerHTML = tc.reqs.map(r => `
+        <span class="inline-flex items-center px-sm py-xs rounded bg-light-surface-subtle dark:bg-dark-surface-subtle border border-light-border dark:border-dark-border font-mono text-mono-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums" data-design-text-token="mono-sm">${r}</span>
+      `).join('');
+
+      document.getElementById('prev-steps').innerHTML = tc.steps.map((st, idx) => `
+        <li class="bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border rounded p-md flex flex-col gap-xs">
+          <div class="flex items-center gap-sm">
+            <span class="w-5 h-5 rounded-full bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border flex items-center justify-center font-mono text-mono-sm text-light-on-surface tabular-nums shrink-0" data-design-text-token="mono-sm">${idx + 1}</span>
+            <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">${st.action}</span>
+          </div>
+          <div class="pl-2xl font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="body-sm">
+            Expected: ${st.expected}
+          </div>
+        </li>
+      `).join('');
+
+      renderCases();
+
+      if (openDrawer || window.innerWidth < 1280) {
+        document.getElementById('preview-pane').classList.remove('translate-x-full');
+        document.getElementById('preview-backdrop').classList.remove('hidden');
+      }
+    }
+
+    function closePreviewDrawer() {
+      document.getElementById('preview-pane').classList.add('translate-x-full');
+      document.getElementById('preview-backdrop').classList.add('hidden');
+    }
+
+    function toggleSuitesDrawer(open) {
+      const pane = document.getElementById('suites-pane');
+      const backdrop = document.getElementById('suites-backdrop');
+      if (!pane || !backdrop) return;
+      if (open) {
+        pane.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        pane.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function filterCases(val) {
+      searchQ = val;
+      renderCases();
+    }
+
+    function setFilter(key, val) {
+      filters[key] = val;
+      renderCases();
+    }
+
+    function toggleMobileDrawer(open) {
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('mobile-backdrop');
+      if (!sidebar || !backdrop) return;
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    let sidebarCollapsed = false;
+    function toggleSidebarCollapse() {
+      const sidebar = document.getElementById('app-sidebar');
+      const icon = document.getElementById('collapse-icon');
+      const labels = document.querySelectorAll('.sidebar-label');
+      if (!sidebar || !icon) return;
+      sidebarCollapsed = !sidebarCollapsed;
+      if (sidebarCollapsed) {
+        sidebar.classList.remove('lg:w-[240px]');
+        sidebar.classList.add('lg:w-[64px]');
+        labels.forEach(el => el.classList.add('lg:hidden'));
+        icon.textContent = 'left_panel_open';
+      } else {
+        sidebar.classList.remove('lg:w-[64px]');
+        sidebar.classList.add('lg:w-[240px]');
+        labels.forEach(el => el.classList.remove('lg:hidden'));
+        icon.textContent = 'left_panel_close';
+      }
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const icon = document.getElementById('theme-icon');
+      root.classList.toggle('dark');
+      if (icon) {
+        icon.textContent = root.classList.contains('dark') ? 'light_mode' : 'dark_mode';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSuites();
+      selectCase('TC-402', false);
+    });
+  </script>
+
+
+</body></html>

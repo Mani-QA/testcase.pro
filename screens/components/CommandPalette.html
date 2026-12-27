@@ -1,0 +1,200 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Global Command Palette (Cmd+K) — TestCase Pro</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="30f61ccb89428d9b===../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#1D4ED8',
+        'primary-tint': '#EFF6FF',
+        'passed': '#16A34A',
+        'passed-bg': '#DCFCE7',
+        'on-passed-bg': '#166534',
+        'failed': '#DC2626',
+        'failed-bg': '#FEE2E2',
+        'on-failed-bg': '#991B1B',
+        'blocked': '#D97706',
+        'blocked-bg': '#FEF3C7',
+        'on-blocked-bg': '#92400E',
+        'retest': '#7C3AED',
+        'retest-bg': '#EDE9FE',
+        'on-retest-bg': '#5B21B6',
+        'untested': '#64748B',
+        'untested-bg': '#F1F5F9',
+        'on-untested-bg': '#334155',
+        'light-background': '#F8FAFC',
+        'light-surface': '#FFFFFF',
+        'light-surface-subtle': '#F1F5F9',
+        'light-border': '#E2E8F0',
+        'light-border-strong': '#CBD5E1',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-secondary': '#475569',
+        'light-on-surface-muted': '#64748B',
+        'dark-background': '#0B1120',
+        'dark-surface': '#111827',
+        'dark-surface-subtle': '#1E293B',
+        'dark-border': '#1E293B',
+        'dark-border-strong': '#334155',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-secondary': '#94A3B8',
+        'dark-on-surface-muted': '#64748B',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'kpi': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'title-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'kpi-value': ['28px', { lineHeight: '34px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-transparent text-light-on-surface dark:text-dark-on-surface font-body antialiased p-sm">
+
+  <div class="w-full max-w-[640px] mx-auto bg-light-surface dark:bg-dark-surface border border-light-border-strong dark:border-dark-border-strong rounded-lg shadow-sm overflow-hidden flex flex-col" role="dialog" aria-label="Global Command Palette">
+
+    <!-- Search Input Header -->
+    <div class="flex items-center gap-sm px-lg py-md border-b border-light-border dark:border-dark-border">
+      <span class="material-symbols-outlined text-[20px] text-primary shrink-0" aria-hidden="true">search</span>
+      <input type="text" id="cmd-input" oninput="filterCmds(this.value)" placeholder="Search test cases, requirements, runs, or trigger actions..." aria-label="Command palette search" class="flex-1 bg-transparent border-0 p-0 font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-muted focus:ring-0 focus:outline-none">
+      <kbd class="inline-flex items-center px-sm py-xs rounded-sm bg-light-surface-subtle dark:bg-dark-surface-subtle border border-light-border dark:border-dark-border font-mono text-mono-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="mono-sm">ESC</kbd>
+    </div>
+
+    <!-- Command Groups -->
+    <div id="cmd-results" class="max-h-[420px] overflow-y-auto py-sm flex flex-col gap-sm">
+      <!-- Populated via script -->
+    </div>
+
+    <!-- Footer Keyboard Hints -->
+    <div class="px-lg py-sm bg-light-background dark:bg-dark-background border-t border-light-border dark:border-dark-border flex items-center justify-between gap-md">
+      <div class="flex items-center gap-md">
+        <span class="inline-flex items-center gap-xs font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-sm">
+          <kbd class="px-xs rounded-sm bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border font-mono text-mono-sm" data-design-text-token="mono-sm">↑↓</kbd>
+          <span>Navigate</span>
+        </span>
+        <span class="inline-flex items-center gap-xs font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-sm">
+          <kbd class="px-xs rounded-sm bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border font-mono text-mono-sm" data-design-text-token="mono-sm">↵</kbd>
+          <span>Select</span>
+        </span>
+      </div>
+      <span class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="mono-sm">CloudShop Core</span>
+    </div>
+
+  </div>
+
+  <script>
+    const cmdItems = [
+      { group: 'Quick Actions', icon: 'add_circle', id: 'ACTION', title: 'Create Test Run', shortcut: '⌘N', active: true },
+      { group: 'Quick Actions', icon: 'note_add', id: 'ACTION', title: 'New Test Case (/test-cases/new)', shortcut: '⌘T', active: false },
+      { group: 'Quick Actions', icon: 'sync', id: 'ACTION', title: 'Sync Jira & Linear Issues', shortcut: '⌘⇧S', active: false },
+      { group: 'Test Cases', icon: 'science', id: 'TC-104', title: 'Apply expired promo code at checkout', shortcut: 'Checkout', active: false },
+      { group: 'Test Cases', icon: 'science', id: 'TC-105', title: 'Handle 3D Secure challenge cancellation', shortcut: 'Failed', active: false },
+      { group: 'Requirements', icon: 'fact_check', id: 'REQ-204', title: 'Checkout promo code validation & recovery', shortcut: 'Covered', active: false },
+      { group: 'Test Runs', icon: 'play_circle', id: 'RUN-01', title: 'v4.2 Checkout Smoke Test - Chrome', shortcut: '74%', active: false }
+    ];
+
+    function filterCmds(q) {
+      const container = document.getElementById('cmd-results');
+      if (!container) return;
+      const query = (q || '').toLowerCase();
+      const filtered = cmdItems.filter(item =>
+        !query || item.title.toLowerCase().includes(query) || item.id.toLowerCase().includes(query) || item.group.toLowerCase().includes(query)
+      );
+
+      const groups = [...new Set(filtered.map(i => i.group))];
+      container.innerHTML = groups.map(group => {
+        const items = filtered.filter(i => i.group === group);
+        return `
+          <div class="flex flex-col px-sm">
+            <div class="px-sm py-xs font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-sm">${group}</div>
+            ${items.map(item => `
+              <button
+                type="button"
+                class="w-full flex items-center justify-between gap-sm min-h-[40px] px-sm py-xs rounded ${item.active ? 'bg-primary-tint dark:bg-dark-surface-subtle text-primary dark:text-dark-on-surface' : 'text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle'} text-left transition-colors duration-state-change"
+              >
+                <span class="flex items-center gap-sm min-w-0">
+                  <span class="material-symbols-outlined text-[18px] shrink-0 ${item.active ? 'text-primary' : 'text-light-on-surface-muted'}" aria-hidden="true">${item.icon}</span>
+                  ${item.id !== 'ACTION' ? `<span class="font-mono text-mono-sm text-primary dark:text-dark-on-surface tabular-nums shrink-0" data-design-text-token="mono-sm">${item.id}</span>` : ''}
+                  <span class="font-label text-label-md truncate" data-design-text-token="label-md">${item.title}</span>
+                </span>
+                <kbd class="px-sm py-xs rounded-sm bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border font-mono text-mono-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary shrink-0" data-design-text-token="mono-sm">${item.shortcut}</kbd>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => filterCmds(''));
+  </script>
+
+
+</body></html>

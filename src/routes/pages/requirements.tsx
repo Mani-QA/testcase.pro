@@ -317,11 +317,12 @@ export async function requirementsPage(c: Context<{ Bindings: Bindings }>) {
                         </td>
                         {/* Status Column */}
                         <td class="px-6 py-4 whitespace-nowrap">
-                          <span class={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold border ${
-                            req.status === 'Implemented' ? 'bg-success-50 text-success-700 border-success-200' :
-                            req.status === 'In Progress' ? 'bg-primary-50 text-primary-700 border-primary-200' :
-                            req.status === 'Closed' ? 'bg-neutral-100 text-neutral-600 border-neutral-250' :
-                            'bg-warning-50 text-warning-700 border-warning-200'
+                          <span class={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
+                            req.status === 'Implemented' || req.status === 'Approved' ? 'bg-passed-bg text-on-passed-bg dark:bg-emerald-950/60 dark:text-emerald-300' :
+                            req.status === 'In Review' ? 'bg-retest-bg text-on-retest-bg dark:bg-violet-950/60 dark:text-violet-300' :
+                            req.status === 'In Progress' ? 'bg-primary-tint text-primary dark:bg-blue-950/60 dark:text-blue-300' :
+                            req.status === 'Closed' || req.status === 'Draft' ? 'bg-untested-bg text-on-untested-bg dark:bg-dark-surface-subtle dark:text-dark-on-surface-secondary' :
+                            'bg-blocked-bg text-on-blocked-bg dark:bg-amber-950/60 dark:text-amber-300'
                           }`}>
                             {req.status || 'Open'}
                           </span>

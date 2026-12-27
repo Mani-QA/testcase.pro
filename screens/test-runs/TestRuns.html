@@ -1,0 +1,869 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Runs — TestCase Pro</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="30f61ccb89428d9b===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#1D4ED8',
+        'primary-tint': '#EFF6FF',
+        'passed': '#16A34A',
+        'passed-bg': '#DCFCE7',
+        'on-passed-bg': '#166534',
+        'failed': '#DC2626',
+        'failed-bg': '#FEE2E2',
+        'on-failed-bg': '#991B1B',
+        'blocked': '#D97706',
+        'blocked-bg': '#FEF3C7',
+        'on-blocked-bg': '#92400E',
+        'retest': '#7C3AED',
+        'retest-bg': '#EDE9FE',
+        'on-retest-bg': '#5B21B6',
+        'untested': '#64748B',
+        'untested-bg': '#F1F5F9',
+        'on-untested-bg': '#334155',
+        'light-background': '#F8FAFC',
+        'light-surface': '#FFFFFF',
+        'light-surface-subtle': '#F1F5F9',
+        'light-border': '#E2E8F0',
+        'light-border-strong': '#CBD5E1',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-secondary': '#475569',
+        'light-on-surface-muted': '#64748B',
+        'dark-background': '#0B1120',
+        'dark-surface': '#111827',
+        'dark-surface-subtle': '#1E293B',
+        'dark-border': '#1E293B',
+        'dark-border-strong': '#334155',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-secondary': '#94A3B8',
+        'dark-on-surface-muted': '#64748B',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'kpi': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'title-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'kpi-value': ['28px', { lineHeight: '34px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex bg-light-background dark:bg-dark-background">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="mobile-backdrop" class="fixed inset-0 z-40 bg-dark-background/50 hidden sm:hidden" onclick="toggleMobileDrawer(false)" aria-hidden="true"></div>
+
+    <!-- Left Navigation Sidebar (Exact Shell Parity) -->
+    <aside id="app-sidebar" aria-label="Primary Navigation" class="fixed sm:sticky top-0 left-0 z-50 sm:z-30 min-h-screen h-screen w-[240px] sm:w-[64px] lg:w-[240px] -translate-x-full sm:translate-x-0 bg-light-surface dark:bg-dark-surface border-r border-light-border dark:border-dark-border flex flex-col justify-between transition-transform duration-surface-enter shrink-0">
+      <div class="flex flex-col gap-md p-md">
+        <!-- Brand & Project Switcher -->
+        <div class="flex items-center justify-between gap-sm px-xs py-xs">
+          <button type="button" class="flex items-center gap-sm min-w-0 flex-1 rounded px-xs py-xs hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary text-left" aria-label="Switch project: CloudShop Core">
+            <span class="w-7 h-7 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+            </span>
+            <span class="sidebar-label sm:hidden lg:flex flex-col min-w-0 flex-1">
+              <span class="font-title text-label-md text-light-on-surface dark:text-dark-on-surface truncate" data-design-text-token="label-md">CloudShop Core</span>
+              <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted truncate" data-design-text-token="label-sm">TestCase Pro</span>
+            </span>
+            <span class="sidebar-label sm:hidden lg:inline-block material-symbols-outlined text-[16px] text-light-on-surface-muted" aria-hidden="true">unfold_more</span>
+          </button>
+
+          <button type="button" onclick="toggleMobileDrawer(false)" class="sm:hidden inline-flex items-center justify-center w-11 h-11 rounded text-light-on-surface-secondary hover:bg-light-surface-subtle" aria-label="Close navigation menu">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Global Search Trigger (Cmd+K) -->
+        <button type="button" class="flex items-center justify-between gap-sm w-full min-h-[40px] px-sm py-xs rounded bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border hover:border-light-border-strong dark:hover:border-dark-border-strong text-light-on-surface-muted dark:text-dark-on-surface-muted transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary" aria-label="Open global search">
+          <span class="flex items-center gap-sm min-w-0">
+            <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">search</span>
+            <span class="sidebar-label sm:hidden lg:inline font-body text-body-sm truncate" data-design-text-token="body-sm">Search cases...</span>
+          </span>
+          <kbd class="sidebar-label sm:hidden lg:inline-flex items-center px-xs py-xs rounded-sm bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border font-mono text-mono-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="mono-sm">⌘K</kbd>
+        </button>
+
+        <!-- Main Navigation Links -->
+        <nav class="flex flex-col gap-xs mt-xs" aria-label="Main menu">
+          <a href="#dashboard" class="flex items-center gap-md min-h-[44px] sm:min-h-[38px] px-sm py-sm rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">dashboard</span>
+            <span class="sidebar-label sm:hidden lg:inline truncate" data-design-text-token="label-md">Dashboard</span>
+          </a>
+
+          <a href="#requirements" class="flex items-center gap-md min-h-[44px] sm:min-h-[38px] px-sm py-sm rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">fact_check</span>
+            <span class="sidebar-label sm:hidden lg:inline truncate" data-design-text-token="label-md">Requirements</span>
+          </a>
+
+          <a href="#test-plans" class="flex items-center gap-md min-h-[44px] sm:min-h-[38px] px-sm py-sm rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">folder_open</span>
+            <span class="sidebar-label sm:hidden lg:inline truncate" data-design-text-token="label-md">Test Plans</span>
+          </a>
+
+          <a href="#test-runs" aria-current="page" class="flex items-center gap-md min-h-[44px] sm:min-h-[38px] px-sm py-sm rounded bg-primary-tint dark:bg-dark-surface-subtle text-primary dark:text-dark-on-surface font-label text-label-md transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">play_circle</span>
+            <span class="sidebar-label sm:hidden lg:inline truncate" data-design-text-token="label-md">Test Runs</span>
+          </a>
+
+          <a href="#reports" class="flex items-center gap-md min-h-[44px] sm:min-h-[38px] px-sm py-sm rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">bar_chart</span>
+            <span class="sidebar-label sm:hidden lg:inline truncate" data-design-text-token="label-md">Reports</span>
+          </a>
+
+          <a href="#defects" class="flex items-center justify-between gap-sm min-h-[44px] sm:min-h-[38px] px-sm py-sm rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+            <span class="flex items-center gap-md min-w-0">
+              <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">bug_report</span>
+              <span class="sidebar-label sm:hidden lg:inline truncate" data-design-text-token="label-md">Defects</span>
+            </span>
+            <span class="sidebar-label sm:hidden lg:inline-flex items-center px-sm py-xs rounded-full bg-failed-bg text-on-failed-bg font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">19</span>
+          </a>
+
+          <a href="#settings" class="flex items-center gap-md min-h-[44px] sm:min-h-[38px] px-sm py-sm rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">settings</span>
+            <span class="sidebar-label sm:hidden lg:inline truncate" data-design-text-token="label-md">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Collapse Toggle -->
+      <div class="p-md border-t border-light-border dark:border-dark-border hidden sm:flex items-center justify-between">
+        <button id="sidebar-collapse-btn" type="button" onclick="toggleSidebarCollapse()" class="flex items-center gap-sm w-full min-h-[36px] px-sm py-xs rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-sm transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary" aria-label="Toggle sidebar width">
+          <span id="collapse-icon" class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">left_panel_close</span>
+          <span class="sidebar-label sm:hidden lg:inline truncate" data-design-text-token="label-sm">Collapse</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Header Bar (Exact Shell Parity) -->
+      <header class="sticky top-0 z-20 h-14 bg-light-surface dark:bg-dark-surface border-b border-light-border dark:border-dark-border px-lg lg:px-2xl flex items-center justify-between gap-md">
+        <div class="flex items-center gap-md min-w-0">
+          <button type="button" onclick="toggleMobileDrawer(true)" class="sm:hidden inline-flex items-center justify-center w-11 h-11 -ml-sm rounded text-light-on-surface-secondary hover:bg-light-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary" aria-label="Open navigation menu">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+          </button>
+
+          <nav aria-label="Breadcrumb" class="flex items-center gap-xs min-w-0">
+            <span class="hidden md:inline font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted truncate" data-design-text-token="body-sm">CloudShop Core</span>
+            <span class="hidden md:inline text-light-on-surface-muted dark:text-dark-on-surface-muted" aria-hidden="true">/</span>
+            <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate" data-design-text-token="label-md">Test Runs</span>
+          </nav>
+
+          <span class="hidden sm:inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-subtle dark:bg-dark-surface-subtle border border-light-border dark:border-dark-border font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="label-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm">Release v4.2 - Q4</span>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-sm shrink-0">
+          <button type="button" class="hidden sm:inline-flex items-center gap-xs min-h-[36px] px-md py-xs rounded bg-light-surface dark:bg-dark-surface hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle border border-light-border dark:border-dark-border font-label text-label-sm text-light-on-surface dark:text-dark-on-surface transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-sm">Create</span>
+          </button>
+
+          <button type="button" onclick="toggleTheme()" class="inline-flex items-center justify-center w-11 h-11 sm:w-9 sm:h-9 rounded hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle text-light-on-surface-secondary dark:text-dark-on-surface-secondary transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary" aria-label="Toggle color theme">
+            <span id="theme-icon" class="material-symbols-outlined text-[19px]" aria-hidden="true">dark_mode</span>
+          </button>
+
+          <button type="button" class="relative inline-flex items-center justify-center w-11 h-11 sm:w-9 sm:h-9 rounded hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle text-light-on-surface-secondary dark:text-dark-on-surface-secondary transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary" aria-label="Notifications: 2 unread alerts">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">notifications</span>
+            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-failed" aria-hidden="true"></span>
+          </button>
+
+          <button type="button" class="flex items-center gap-sm pl-xs pr-sm py-xs rounded hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary" aria-label="User menu: Elena Vance">
+            <span class="w-7 h-7 rounded-full bg-primary-tint dark:bg-dark-surface-subtle text-primary dark:text-dark-on-surface border border-light-border dark:border-dark-border flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">EV</span>
+            <span class="hidden md:inline font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Elena Vance</span>
+            <span class="hidden md:inline-block material-symbols-outlined text-[16px] text-light-on-surface-muted" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Page Content Container -->
+      <main class="flex-1 w-full max-w-[1680px] mx-auto px-lg lg:px-2xl py-lg lg:py-xl flex flex-col gap-lg pb-24 sm:pb-xl">
+
+        <!-- 1. Page Header & Segmented Tabs -->
+        <section class="flex flex-col gap-md">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">Test Runs</h1>
+              <p class="font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="body-sm">Track active, scheduled, and completed execution cycles across environments and releases.</p>
+            </div>
+
+            <div class="hidden sm:flex items-center gap-sm shrink-0">
+              <button type="button" onclick="showToast(&#39;Create Test Run modal opened&#39;)" class="inline-flex items-center gap-xs min-h-[36px] px-lg py-xs rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-md transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+                <span data-design-text-token="label-md">Create Test Run</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Segmented Tabs + Search & Filters -->
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-md bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-md">
+            <!-- Segmented Tabs -->
+            <div class="inline-flex items-center p-xs rounded bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border self-start overflow-x-auto max-w-full" role="tablist" aria-label="Test run lifecycle tabs">
+              <button type="button" role="tab" id="tab-active" aria-selected="true" onclick="setTab(&#39;active&#39;)" class="inline-flex items-center gap-xs min-h-[36px] px-md py-xs rounded bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border text-light-on-surface dark:text-dark-on-surface font-label text-label-sm whitespace-nowrap transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+                <span data-design-text-token="label-sm">Active</span>
+                <span class="font-mono text-mono-sm text-primary dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">(6)</span>
+              </button>
+
+              <button type="button" role="tab" id="tab-scheduled" aria-selected="false" onclick="setTab(&#39;scheduled&#39;)" class="inline-flex items-center gap-xs min-h-[36px] px-md py-xs rounded border border-transparent text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-sm whitespace-nowrap transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+                <span data-design-text-token="label-sm">Scheduled</span>
+                <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">(2)</span>
+              </button>
+
+              <button type="button" role="tab" id="tab-completed" aria-selected="false" onclick="setTab(&#39;completed&#39;)" class="inline-flex items-center gap-xs min-h-[36px] px-md py-xs rounded border border-transparent text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-sm whitespace-nowrap transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+                <span data-design-text-token="label-sm">Completed</span>
+                <span class="font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">(48)</span>
+              </button>
+            </div>
+
+            <!-- Search & Filters -->
+            <div class="flex flex-wrap items-center gap-sm flex-1 lg:justify-end">
+              <div class="relative flex-1 min-w-[200px] lg:max-w-[260px]">
+                <span class="material-symbols-outlined text-[18px] text-light-on-surface-muted absolute left-sm top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true">search</span>
+                <input type="search" id="run-search" oninput="filterRuns(this.value)" placeholder="Search runs or ID..." aria-label="Search test runs" class="w-full min-h-[36px] pl-3xl pr-md py-xs rounded bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-muted focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary">
+              </div>
+
+              <select aria-label="Filter by assignee" onchange="setFilter(&#39;assignee&#39;, this.value)" class="min-h-[36px] px-sm py-xs rounded bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary focus:outline-none focus:ring-2 focus:ring-primary">
+                <option value="all">Assignee: All</option>
+                <option value="EV">Elena Vance</option>
+                <option value="MK">Marcus Kim</option>
+                <option value="SR">Sofia Reyes</option>
+                <option value="JD">Jordan Patel</option>
+              </select>
+
+              <select aria-label="Filter by milestone" onchange="setFilter(&#39;milestone&#39;, this.value)" class="min-h-[36px] px-sm py-xs rounded bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary focus:outline-none focus:ring-2 focus:ring-primary">
+                <option value="all">Milestone: All</option>
+                <option value="v4.2-Q4">v4.2-Q4</option>
+                <option value="v4.2-Hotfix">v4.2-Hotfix</option>
+                <option value="v4.3-RC1">v4.3-RC1</option>
+              </select>
+
+              <select aria-label="Filter by environment" onchange="setFilter(&#39;env&#39;, this.value)" class="min-h-[36px] px-sm py-xs rounded bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary focus:outline-none focus:ring-2 focus:ring-primary">
+                <option value="all">Env: All</option>
+                <option value="Web">Web</option>
+                <option value="iOS">iOS</option>
+                <option value="API">API</option>
+              </select>
+
+              <select aria-label="Filter by status" onchange="setFilter(&#39;status&#39;, this.value)" class="min-h-[36px] px-sm py-xs rounded bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary focus:outline-none focus:ring-2 focus:ring-primary">
+                <option value="all">Status: All</option>
+                <option value="has-failures">Has Failures</option>
+                <option value="overdue">Overdue</option>
+                <option value="on-track">On Track</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Summary Strip -->
+        <section aria-label="Execution summary" class="grid grid-cols-1 sm:grid-cols-3 gap-md">
+          <div class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md px-lg py-md flex items-center justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-sm">Total Tests Queued</span>
+              <div class="flex items-baseline gap-sm">
+                <span class="font-kpi text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-md">642</span>
+                <span class="font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="body-sm">across 6 active runs</span>
+              </div>
+            </div>
+            <span class="w-9 h-9 rounded bg-primary-tint dark:bg-dark-surface-subtle text-primary dark:text-dark-on-surface flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">playlist_play</span>
+            </span>
+          </div>
+
+          <div class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md px-lg py-md flex flex-col justify-center gap-sm">
+            <div class="flex items-center justify-between gap-sm">
+              <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-sm">Overall Completion</span>
+              <span class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-md">74.8% <span class="text-light-on-surface-muted font-mono text-mono-sm">(480/642)</span></span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-light-surface-subtle dark:bg-dark-surface-subtle overflow-hidden flex">
+              <div class="h-full bg-passed" style="width: 63.5%"></div>
+              <div class="h-full bg-failed" style="width: 4.2%"></div>
+              <div class="h-full bg-blocked" style="width: 3.1%"></div>
+              <div class="h-full bg-retest" style="width: 4.0%"></div>
+            </div>
+          </div>
+
+          <div class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md px-lg py-md flex items-center justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-sm">Failed Needing Attention</span>
+              <div class="flex items-center gap-sm">
+                <span class="font-kpi text-headline-md text-failed tabular-nums" data-design-text-token="headline-md">27</span>
+                <span class="inline-flex items-center px-sm py-xs rounded-full bg-failed-bg text-on-failed-bg font-label text-label-sm" data-design-text-token="label-sm">4 runs impacted</span>
+              </div>
+            </div>
+            <span class="w-9 h-9 rounded bg-failed-bg text-on-failed-bg flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">error</span>
+            </span>
+          </div>
+        </section>
+
+        <!-- 3. Test Run List (Desktop Table + Mobile/Tablet Stacked Cards) -->
+        <section aria-label="Test Runs List" class="flex flex-col gap-md">
+          <!-- Desktop Table (lg and up) -->
+          <div class="hidden lg:block bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-border dark:border-dark-border bg-light-background dark:bg-dark-background">
+                  <th class="py-md pl-lg pr-md font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-sm">Run &amp; Metadata</th>
+                  <th class="py-md px-md font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted whitespace-nowrap" data-design-text-token="label-sm">Assignees</th>
+                  <th class="py-md px-md font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted whitespace-nowrap" data-design-text-token="label-sm">Due Date</th>
+                  <th class="py-md px-md font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted w-[240px]" data-design-text-token="label-sm">Execution Progress</th>
+                  <th class="py-md pl-md pr-lg font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted text-right whitespace-nowrap" data-design-text-token="label-sm">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="runs-table-body" class="divide-y divide-light-border dark:divide-dark-border">
+                <!-- Populated via script -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile & Tablet Stacked Cards (< lg) -->
+          <div id="runs-card-list" class="lg:hidden grid grid-cols-1 md:grid-cols-2 gap-md">
+            <!-- Populated via script -->
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Sticky Bottom Primary CTA Bar -->
+  <div class="sm:hidden fixed bottom-0 inset-x-0 z-30 bg-light-surface dark:bg-dark-surface border-t border-light-border dark:border-dark-border px-lg py-sm flex items-center justify-between gap-md">
+    <span class="font-mono text-mono-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums" data-design-text-token="mono-sm">6 active runs</span>
+    <button type="button" onclick="showToast(&#39;Create Test Run modal opened&#39;)" class="inline-flex items-center justify-center gap-xs min-h-[44px] px-lg py-sm rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-md transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+      <span data-design-text-token="label-md">Create Test Run</span>
+    </button>
+  </div>
+
+  <!-- Lightweight Feedback Toast -->
+  <div id="action-toast" role="status" aria-live="polite" class="hidden fixed bottom-20 sm:bottom-lg right-lg z-50 bg-light-on-surface dark:bg-dark-surface text-light-surface dark:text-dark-on-surface border border-light-border dark:border-dark-border rounded-md px-lg py-md flex items-center gap-sm shadow-sm">
+    <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">info</span>
+    <span id="action-toast-text" class="font-label text-label-sm" data-design-text-token="label-sm">Action triggered</span>
+  </div>
+
+  <script>
+    const testRunsData = [
+      {
+        id: 'RUN-01',
+        tab: 'active',
+        title: 'v4.2 Checkout Smoke Test - Chrome',
+        milestone: 'v4.2-Q4',
+        env: 'Web',
+        assignees: ['EV', 'MK'],
+        due: 'Dec 24',
+        overdue: true,
+        passed: 122,
+        failed: 14,
+        blocked: 4,
+        retest: 8,
+        untested: 52
+      },
+      {
+        id: 'RUN-02',
+        tab: 'active',
+        title: 'iOS 18 Biometric Auth & Cart Sync',
+        milestone: 'v4.2-Q4',
+        env: 'iOS',
+        assignees: ['SR', 'EV'],
+        due: 'Dec 27',
+        overdue: false,
+        passed: 84,
+        failed: 3,
+        blocked: 2,
+        retest: 5,
+        untested: 26
+      },
+      {
+        id: 'RUN-03',
+        tab: 'active',
+        title: 'Billing Webhook & Stripe Idempotency',
+        milestone: 'v4.2-Q4',
+        env: 'API',
+        assignees: ['JD', 'MK'],
+        due: 'Dec 25',
+        overdue: true,
+        passed: 56,
+        failed: 6,
+        blocked: 8,
+        retest: 4,
+        untested: 16
+      },
+      {
+        id: 'RUN-04',
+        tab: 'active',
+        title: 'SSO OAuth2 & Role Permissions Matrix',
+        milestone: 'v4.2-Q4',
+        env: 'Web',
+        assignees: ['EV'],
+        due: 'Dec 28',
+        overdue: false,
+        passed: 64,
+        failed: 0,
+        blocked: 0,
+        retest: 2,
+        untested: 14
+      },
+      {
+        id: 'RUN-05',
+        tab: 'active',
+        title: 'Order Refund & Partial Capture API',
+        milestone: 'v4.2-Hotfix',
+        env: 'API',
+        assignees: ['JD'],
+        due: 'Dec 29',
+        overdue: false,
+        passed: 48,
+        failed: 4,
+        blocked: 2,
+        retest: 3,
+        untested: 15
+      },
+      {
+        id: 'RUN-06',
+        tab: 'active',
+        title: 'Push Notification Deep-Link Routing',
+        milestone: 'v4.2-Q4',
+        env: 'iOS',
+        assignees: ['SR', 'MK'],
+        due: 'Dec 30',
+        overdue: false,
+        passed: 34,
+        failed: 0,
+        blocked: 4,
+        retest: 4,
+        untested: 38
+      },
+      {
+        id: 'RUN-07',
+        tab: 'scheduled',
+        title: 'v4.3-RC1 Full Regression - Safari & Firefox',
+        milestone: 'v4.3-RC1',
+        env: 'Web',
+        assignees: ['EV', 'SR', 'JD'],
+        due: 'Jan 03',
+        overdue: false,
+        passed: 0,
+        failed: 0,
+        blocked: 0,
+        retest: 0,
+        untested: 320
+      },
+      {
+        id: 'RUN-08',
+        tab: 'scheduled',
+        title: 'Load & Rate-Limit Verification Suite',
+        milestone: 'v4.3-RC1',
+        env: 'API',
+        assignees: ['MK'],
+        due: 'Jan 05',
+        overdue: false,
+        passed: 0,
+        failed: 0,
+        blocked: 0,
+        retest: 0,
+        untested: 95
+      },
+      {
+        id: 'RUN-00',
+        tab: 'completed',
+        title: 'v4.1 Production Release Sign-Off',
+        milestone: 'v4.2-Q4',
+        env: 'Web',
+        assignees: ['EV', 'MK', 'SR'],
+        due: 'Dec 18',
+        overdue: false,
+        passed: 248,
+        failed: 0,
+        blocked: 0,
+        retest: 0,
+        untested: 0
+      }
+    ];
+
+    let activeTab = 'active';
+    let searchQ = '';
+    let filters = { assignee: 'all', milestone: 'all', env: 'all', status: 'all' };
+    let openMenuId = null;
+
+    function envBadgeClass(env) {
+      if (env === 'Web') return 'bg-primary-tint text-primary dark:bg-dark-surface-subtle dark:text-dark-on-surface';
+      if (env === 'iOS') return 'bg-retest-bg text-on-retest-bg';
+      return 'bg-untested-bg text-on-untested-bg';
+    }
+
+    function calcStats(run) {
+      const total = run.passed + run.failed + run.blocked + run.retest + run.untested;
+      const executed = total - run.untested;
+      const pct = total > 0 ? Math.round((executed / total) * 100) : 0;
+      return {
+        total,
+        executed,
+        pct,
+        pPct: total ? (run.passed / total) * 100 : 0,
+        fPct: total ? (run.failed / total) * 100 : 0,
+        bPct: total ? (run.blocked / total) * 100 : 0,
+        rPct: total ? (run.retest / total) * 100 : 0
+      };
+    }
+
+    function renderAssignees(list) {
+      return `
+        <div class="flex items-center -space-x-2">
+          ${list.map(initials => `
+            <span class="w-7 h-7 rounded-full bg-primary-tint dark:bg-dark-surface-subtle text-primary dark:text-dark-on-surface border border-light-border dark:border-dark-border ring-2 ring-light-surface dark:ring-dark-surface flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">${initials}</span>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderProgressBar(run, stats) {
+      return `
+        <div class="flex flex-col gap-xs w-full">
+          <div class="flex items-center justify-between gap-sm">
+            <span class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">${stats.pct}% · ${stats.executed}/${stats.total}</span>
+            <div class="flex items-center gap-xs font-mono text-mono-sm tabular-nums">
+              <span class="text-on-passed-bg dark:text-passed" data-design-text-token="mono-sm">${run.passed}P</span>
+              ${run.failed > 0 ? `<span class="text-on-failed-bg dark:text-failed" data-design-text-token="mono-sm">${run.failed}F</span>` : ''}
+              ${run.blocked > 0 ? `<span class="text-on-blocked-bg dark:text-blocked" data-design-text-token="mono-sm">${run.blocked}B</span>` : ''}
+              ${run.retest > 0 ? `<span class="text-on-retest-bg dark:text-retest" data-design-text-token="mono-sm">${run.retest}R</span>` : ''}
+            </div>
+          </div>
+          <div class="w-full h-2 rounded-full bg-light-surface-subtle dark:bg-dark-surface-subtle overflow-hidden flex" aria-label="${stats.pct}% complete">
+            <div class="h-full bg-passed" style="width: ${stats.pPct}%"></div>
+            <div class="h-full bg-failed" style="width: ${stats.fPct}%"></div>
+            <div class="h-full bg-blocked" style="width: ${stats.bPct}%"></div>
+            <div class="h-full bg-retest" style="width: ${stats.rPct}%"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRuns() {
+      const tbody = document.getElementById('runs-table-body');
+      const cardList = document.getElementById('runs-card-list');
+      if (!tbody || !cardList) return;
+
+      const filtered = testRunsData.filter(r => {
+        if (r.tab !== activeTab) return false;
+        const q = searchQ.toLowerCase();
+        if (q && !r.id.toLowerCase().includes(q) && !r.title.toLowerCase().includes(q) && !r.milestone.toLowerCase().includes(q)) return false;
+        if (filters.assignee !== 'all' && !r.assignees.includes(filters.assignee)) return false;
+        if (filters.milestone !== 'all' && r.milestone !== filters.milestone) return false;
+        if (filters.env !== 'all' && r.env !== filters.env) return false;
+        if (filters.status === 'has-failures' && r.failed === 0) return false;
+        if (filters.status === 'overdue' && !r.overdue) return false;
+        if (filters.status === 'on-track' && (r.overdue || r.failed > 0)) return false;
+        return true;
+      });
+
+      tbody.innerHTML = '';
+      cardList.innerHTML = '';
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-2xl px-lg text-center font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-sm">No test runs match the current filters.</td>
+          </tr>
+        `;
+        cardList.innerHTML = `
+          <div class="md:col-span-2 bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-2xl text-center font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-sm">No test runs match the current filters.</div>
+        `;
+        return;
+      }
+
+      filtered.forEach(run => {
+        const stats = calcStats(run);
+        const isMenuOpen = openMenuId === run.id;
+
+        const dueMarkup = run.overdue
+          ? `<span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-failed-bg text-on-failed-bg font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">Overdue · ${run.due}</span>`
+          : `<span class="font-mono text-mono-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums" data-design-text-token="mono-sm">${run.due}</span>`;
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-light-background dark:hover:bg-dark-background transition-colors duration-state-change';
+        tr.innerHTML = `
+          <td class="py-md pl-lg pr-md">
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center gap-sm">
+                <span class="font-mono text-mono-sm text-primary dark:text-dark-on-surface tabular-nums shrink-0" data-design-text-token="mono-sm">${run.id}</span>
+                <a href="#test-run-1" onclick="showToast('Opening ${run.id} execution workspace')" class="font-title text-label-md text-light-on-surface dark:text-dark-on-surface hover:text-primary truncate" data-design-text-token="label-md">${run.title}</a>
+              </div>
+              <div class="flex items-center gap-xs flex-wrap">
+                <span class="inline-flex items-center px-sm py-xs rounded bg-light-surface-subtle dark:bg-dark-surface-subtle border border-light-border dark:border-dark-border font-mono text-mono-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="mono-sm">${run.milestone}</span>
+                <span class="inline-flex items-center px-sm py-xs rounded-full ${envBadgeClass(run.env)} font-label text-label-sm" data-design-text-token="label-sm">${run.env}</span>
+              </div>
+            </div>
+          </td>
+          <td class="py-md px-md whitespace-nowrap">
+            ${renderAssignees(run.assignees)}
+          </td>
+          <td class="py-md px-md whitespace-nowrap">
+            ${dueMarkup}
+          </td>
+          <td class="py-md px-md">
+            ${renderProgressBar(run, stats)}
+          </td>
+          <td class="py-md pl-md pr-lg whitespace-nowrap text-right">
+            <div class="inline-flex items-center justify-end gap-xs relative">
+              <a
+                href="#test-run-1"
+                onclick="showToast('Navigating to /test-run/1 for ${run.id}')"
+                class="inline-flex items-center gap-xs min-h-[36px] px-md py-xs rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-sm transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary"
+              >
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">play_arrow</span>
+                <span data-design-text-token="label-sm">Execute</span>
+              </a>
+              <button
+                type="button"
+                onclick="showToast('Queued rerun of failed cases for ${run.id}')"
+                ${run.failed === 0 ? 'disabled' : ''}
+                class="inline-flex items-center gap-xs min-h-[36px] px-sm py-xs rounded bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border font-label text-label-sm ${run.failed === 0 ? 'text-light-on-surface-muted opacity-50 cursor-not-allowed' : 'text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle'} transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary"
+              >
+                <span data-design-text-token="label-sm">Rerun Failed</span>
+              </button>
+              <button
+                type="button"
+                onclick="toggleOverflow('${run.id}', event)"
+                aria-label="More actions for ${run.id}"
+                aria-expanded="${isMenuOpen}"
+                class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle text-light-on-surface-secondary dark:text-dark-on-surface-secondary focus:outline-none focus:ring-2 focus:ring-primary"
+              >
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">more_horiz</span>
+              </button>
+              ${isMenuOpen ? `
+                <div class="absolute right-0 top-11 z-30 w-40 bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md py-xs shadow-sm text-left" role="menu">
+                  <button type="button" onclick="showToast('Cloned ${run.id}')" class="w-full px-md py-sm text-left font-label text-label-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle flex items-center gap-sm" role="menuitem">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">content_copy</span>
+                    <span data-design-text-token="label-sm">Clone</span>
+                  </button>
+                  <button type="button" onclick="showToast('Exported ${run.id} report')" class="w-full px-md py-sm text-left font-label text-label-sm text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle flex items-center gap-sm" role="menuitem">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">ios_share</span>
+                    <span data-design-text-token="label-sm">Export</span>
+                  </button>
+                  <button type="button" onclick="showToast('Closed ${run.id}')" class="w-full px-md py-sm text-left font-label text-label-sm text-failed hover:bg-failed-bg/40 flex items-center gap-sm" role="menuitem">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">archive</span>
+                    <span data-design-text-token="label-sm">Close Run</span>
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+
+        const card = document.createElement('article');
+        card.className = 'bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-lg flex flex-col gap-md';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-sm flex-wrap">
+            <div class="flex items-center gap-xs flex-wrap">
+              <span class="font-mono text-mono-sm text-primary dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">${run.id}</span>
+              <span class="inline-flex items-center px-sm py-xs rounded-full ${envBadgeClass(run.env)} font-label text-label-sm" data-design-text-token="label-sm">${run.env}</span>
+              <span class="inline-flex items-center px-sm py-xs rounded bg-light-surface-subtle dark:bg-dark-surface-subtle border border-light-border dark:border-dark-border font-mono text-mono-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="mono-sm">${run.milestone}</span>
+            </div>
+            ${dueMarkup}
+          </div>
+
+          <h2 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">${run.title}</h2>
+
+          ${renderProgressBar(run, stats)}
+
+          <div class="flex items-center justify-between gap-sm pt-xs border-t border-light-border dark:border-dark-border">
+            ${renderAssignees(run.assignees)}
+            <div class="flex items-center gap-xs">
+              <button
+                type="button"
+                onclick="showToast('Queued rerun of failed cases for ${run.id}')"
+                ${run.failed === 0 ? 'disabled' : ''}
+                class="inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-sm py-xs rounded bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border font-label text-label-sm ${run.failed === 0 ? 'text-light-on-surface-muted opacity-50 cursor-not-allowed' : 'text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-surface-subtle'}"
+              >
+                <span data-design-text-token="label-sm">Rerun Failed</span>
+              </button>
+              <a
+                href="#test-run-1"
+                onclick="showToast('Navigating to /test-run/1 for ${run.id}')"
+                class="inline-flex items-center justify-center gap-xs min-h-[44px] sm:min-h-[36px] px-md py-xs rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-sm"
+              >
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">play_arrow</span>
+                <span data-design-text-token="label-sm">Execute</span>
+              </a>
+            </div>
+          </div>
+        `;
+        cardList.appendChild(card);
+      });
+    }
+
+    function setTab(tab) {
+      activeTab = tab;
+      ['active', 'scheduled', 'completed'].forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        if (!btn) return;
+        const isSel = t === tab;
+        btn.setAttribute('aria-selected', isSel ? 'true' : 'false');
+        if (isSel) {
+          btn.className = 'inline-flex items-center gap-xs min-h-[36px] px-md py-xs rounded bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border text-light-on-surface dark:text-dark-on-surface font-label text-label-sm whitespace-nowrap transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary';
+        } else {
+          btn.className = 'inline-flex items-center gap-xs min-h-[36px] px-md py-xs rounded border border-transparent text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-sm whitespace-nowrap transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary';
+        }
+      });
+      renderRuns();
+    }
+
+    function filterRuns(val) {
+      searchQ = val;
+      renderRuns();
+    }
+
+    function setFilter(key, val) {
+      filters[key] = val;
+      renderRuns();
+    }
+
+    function toggleOverflow(id, e) {
+      if (e) e.stopPropagation();
+      openMenuId = openMenuId === id ? null : id;
+      renderRuns();
+    }
+
+    document.addEventListener('click', () => {
+      if (openMenuId !== null) {
+        openMenuId = null;
+        renderRuns();
+      }
+    });
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('action-toast');
+      const text = document.getElementById('action-toast-text');
+      if (!toast || !text) return;
+      text.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    function toggleMobileDrawer(open) {
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('mobile-backdrop');
+      if (!sidebar || !backdrop) return;
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    let sidebarCollapsed = false;
+    function toggleSidebarCollapse() {
+      const sidebar = document.getElementById('app-sidebar');
+      const icon = document.getElementById('collapse-icon');
+      const labels = document.querySelectorAll('.sidebar-label');
+      if (!sidebar || !icon) return;
+      sidebarCollapsed = !sidebarCollapsed;
+      if (sidebarCollapsed) {
+        sidebar.classList.remove('lg:w-[240px]');
+        sidebar.classList.add('lg:w-[64px]');
+        labels.forEach(el => el.classList.add('lg:hidden'));
+        icon.textContent = 'left_panel_open';
+      } else {
+        sidebar.classList.remove('lg:w-[64px]');
+        sidebar.classList.add('lg:w-[240px]');
+        labels.forEach(el => el.classList.remove('lg:hidden'));
+        icon.textContent = 'left_panel_close';
+      }
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const icon = document.getElementById('theme-icon');
+      root.classList.toggle('dark');
+      if (icon) {
+        icon.textContent = root.classList.contains('dark') ? 'light_mode' : 'dark_mode';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderRuns();
+    });
+  </script>
+
+
+</body></html>

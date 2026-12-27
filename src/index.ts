@@ -54,6 +54,21 @@ app.get('/static/styles.css', (c) => {
   });
 });
 
+// Serve public marketing screenshots from R2 (allowlisted filenames only)
+const PUBLIC_LANDING_IMAGES = new Set(['dashboard.png', 'execution.png', 'requirements.png', 'reports.png']);
+app.get('/static/images/:name', async (c) => {
+  const name = c.req.param('name');
+  if (!PUBLIC_LANDING_IMAGES.has(name)) return c.text('Not found', 404);
+  const object = await c.env.ATTACHMENTS.get(`public/landing/${name}`);
+  if (!object) return c.text('Not found', 404);
+  return new Response(object.body, {
+    headers: {
+      'Content-Type': object.httpMetadata?.contentType || 'image/png',
+      'Cache-Control': 'public, max-age=604800, s-maxage=604800, immutable',
+    },
+  });
+});
+
 // Serve external libraries from CDN with caching proxy
 // This reduces requests by caching CDN responses at the edge
 app.get('/static/cdn/*', async (c) => {

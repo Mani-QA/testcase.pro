@@ -6,13 +6,25 @@
   html {
     font-family: 'Inter', system-ui, sans-serif;
     -webkit-tap-highlight-color: transparent;
-  }
-  
-  /* Smooth scrolling */
-  html {
     scroll-behavior: smooth;
   }
-  
+
+  .material-symbols-outlined {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    line-height: 1 !important;
+    box-sizing: content-box;
+    overflow: hidden;
+    white-space: nowrap;
+    direction: ltr;
+    vertical-align: middle;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
   /* Prevent body scroll when mobile menu is open */
   body.menu-open {
     overflow: hidden;
@@ -200,7 +212,7 @@
 
 /* Improve text selection on mobile */
 ::selection {
-  background-color: rgba(14, 165, 233, 0.3);
+  background-color: rgba(37, 99, 235, 0.2);
 }
 
 /* Pull to refresh indicator area */

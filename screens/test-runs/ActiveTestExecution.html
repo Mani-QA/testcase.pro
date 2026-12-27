@@ -1,0 +1,810 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RUN-01 Execution — TestCase Pro</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="30f61ccb89428d9b===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#1D4ED8',
+        'primary-tint': '#EFF6FF',
+        'passed': '#16A34A',
+        'passed-bg': '#DCFCE7',
+        'on-passed-bg': '#166534',
+        'failed': '#DC2626',
+        'failed-bg': '#FEE2E2',
+        'on-failed-bg': '#991B1B',
+        'blocked': '#D97706',
+        'blocked-bg': '#FEF3C7',
+        'on-blocked-bg': '#92400E',
+        'retest': '#7C3AED',
+        'retest-bg': '#EDE9FE',
+        'on-retest-bg': '#5B21B6',
+        'untested': '#64748B',
+        'untested-bg': '#F1F5F9',
+        'on-untested-bg': '#334155',
+        'light-background': '#F8FAFC',
+        'light-surface': '#FFFFFF',
+        'light-surface-subtle': '#F1F5F9',
+        'light-border': '#E2E8F0',
+        'light-border-strong': '#CBD5E1',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-secondary': '#475569',
+        'light-on-surface-muted': '#64748B',
+        'dark-background': '#0B1120',
+        'dark-surface': '#111827',
+        'dark-surface-subtle': '#1E293B',
+        'dark-border': '#1E293B',
+        'dark-border-strong': '#334155',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-secondary': '#94A3B8',
+        'dark-on-surface-muted': '#64748B',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'kpi': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'title-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'kpi-value': ['28px', { lineHeight: '34px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex flex-col bg-light-background dark:bg-dark-background pb-28 sm:pb-24">
+
+    <!-- 1. Compact Top Execution Header -->
+    <header class="sticky top-0 z-30 bg-light-surface dark:bg-dark-surface border-b border-light-border dark:border-dark-border px-md sm:px-lg lg:px-2xl py-sm">
+      <div class="max-w-[1680px] mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-sm">
+        <!-- Left: Back + Queue Drawer Trigger + Title + Progress -->
+        <div class="flex items-center justify-between sm:justify-start gap-sm min-w-0 flex-1">
+          <div class="flex items-center gap-xs min-w-0">
+            <a href="#test-run" aria-label="Back to Test Runs" class="inline-flex items-center justify-center w-11 h-11 sm:w-9 sm:h-9 rounded hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle text-light-on-surface-secondary dark:text-dark-on-surface-secondary transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+            </a>
+
+            <button type="button" onclick="toggleQueueDrawer(true)" aria-label="Open test case queue" class="lg:hidden inline-flex items-center justify-center w-11 h-11 sm:w-9 sm:h-9 rounded border border-light-border dark:border-dark-border bg-light-background dark:bg-dark-background text-light-on-surface-secondary dark:text-dark-on-surface-secondary shrink-0">
+              <span class="material-symbols-outlined text-[19px]" aria-hidden="true">format_list_bulleted</span>
+            </button>
+
+            <div class="flex flex-col sm:flex-row sm:items-center gap-xs sm:gap-sm min-w-0">
+              <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface truncate" data-design-text-token="title-sm">RUN-01: v4.2 Checkout Smoke Test</span>
+              <span class="hidden sm:inline-flex items-center px-sm py-xs rounded-full bg-primary-tint dark:bg-dark-surface-subtle text-primary dark:text-dark-on-surface font-label text-label-sm shrink-0" data-design-text-token="label-sm">Chrome · Staging</span>
+            </div>
+          </div>
+
+          <!-- Compact Mobile Complete Run -->
+          <button type="button" onclick="showToast(&#39;Run RUN-01 marked complete&#39;)" class="sm:hidden inline-flex items-center justify-center min-h-[44px] px-md py-xs rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-sm shrink-0">
+            <span data-design-text-token="label-sm">Complete</span>
+          </button>
+        </div>
+
+        <!-- Right: Live Segmented Progress + Timer + Untested Toggle + Complete Run -->
+        <div class="flex items-center justify-between sm:justify-end gap-sm md:gap-md flex-wrap">
+          <!-- Live Segmented Progress -->
+          <div class="flex items-center gap-sm min-w-[170px] sm:w-[220px]">
+            <div class="flex-1 flex flex-col gap-xs">
+              <div class="flex items-center justify-between gap-xs">
+                <span id="header-progress-text" class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">42 of 60 executed</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-light-surface-subtle dark:bg-dark-surface-subtle overflow-hidden flex" aria-label="42 of 60 executed">
+                <div id="hdr-bar-passed" class="h-full bg-passed" style="width: 55%"></div>
+                <div id="hdr-bar-failed" class="h-full bg-failed" style="width: 6.7%"></div>
+                <div id="hdr-bar-blocked" class="h-full bg-blocked" style="width: 3.3%"></div>
+                <div id="hdr-bar-retest" class="h-full bg-retest" style="width: 5%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Run Timer -->
+          <div class="inline-flex items-center gap-xs px-sm py-xs rounded bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border">
+            <span class="material-symbols-outlined text-[16px] text-light-on-surface-muted" aria-hidden="true">timer</span>
+            <span id="run-timer" class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">00:14:32</span>
+          </div>
+
+          <!-- Show Untested Only Toggle -->
+          <button type="button" id="untested-toggle" aria-pressed="false" onclick="toggleUntestedOnly()" class="inline-flex items-center gap-xs min-h-[36px] px-sm py-xs rounded border border-light-border dark:border-dark-border bg-light-background dark:bg-dark-background text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-surface-subtle font-label text-label-sm transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">filter_alt</span>
+            <span data-design-text-token="label-sm">Show Untested Only</span>
+          </button>
+
+          <button type="button" onclick="toggleTheme()" class="hidden sm:inline-flex items-center justify-center w-9 h-9 rounded hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle text-light-on-surface-secondary dark:text-dark-on-surface-secondary transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary" aria-label="Toggle color theme">
+            <span id="theme-icon" class="material-symbols-outlined text-[19px]" aria-hidden="true">dark_mode</span>
+          </button>
+
+          <button type="button" onclick="showToast(&#39;Run RUN-01 marked complete&#39;)" class="hidden sm:inline-flex items-center gap-xs min-h-[36px] px-md py-xs rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-sm transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary shrink-0">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">task_alt</span>
+            <span data-design-text-token="label-sm">Complete Run</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Queue Drawer Backdrop (< lg) -->
+    <div id="queue-backdrop" class="fixed inset-0 z-40 bg-dark-background/50 hidden lg:hidden" onclick="toggleQueueDrawer(false)" aria-hidden="true"></div>
+
+    <!-- 2. Responsive Split-Pane Execution Layout -->
+    <div class="flex-1 w-full max-w-[1680px] mx-auto flex items-start gap-lg px-md sm:px-lg lg:px-2xl py-lg pb-28 sm:pb-24">
+
+      <!-- Left Queue Pane (300px on desktop/ultrawide; collapsible drawer on mobile/tablet) -->
+      <aside id="queue-pane" aria-label="Test Execution Queue" class="fixed lg:sticky top-0 lg:top-20 left-0 z-50 lg:z-10 min-h-screen lg:min-h-0 lg:max-h-[calc(100vh-9rem)] w-[300px] -translate-x-full lg:translate-x-0 bg-light-surface dark:bg-dark-surface border-r lg:border border-light-border dark:border-dark-border lg:rounded-md flex flex-col shrink-0 transition-transform duration-surface-enter overflow-y-auto">
+        <div class="flex items-center justify-between gap-sm px-md py-md border-b border-light-border dark:border-dark-border sticky top-0 bg-light-surface dark:bg-dark-surface z-10">
+          <div class="flex items-center gap-xs">
+            <h2 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Test Queue</h2>
+            <span id="queue-count-pill" class="px-sm py-xs rounded-full bg-light-surface-subtle dark:bg-dark-surface-subtle font-mono text-mono-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums" data-design-text-token="mono-sm">8</span>
+          </div>
+          <button type="button" onclick="toggleQueueDrawer(false)" class="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded text-light-on-surface-secondary hover:bg-light-surface-subtle" aria-label="Close queue drawer">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <div id="queue-list" class="flex flex-col py-xs">
+          <!-- Populated via script -->
+        </div>
+      </aside>
+
+      <!-- Center Execution Stage -->
+      <main class="flex-1 min-w-0 flex flex-col gap-lg">
+        <div class="w-full max-w-[840px] mx-auto flex flex-col gap-lg">
+
+          <!-- Mobile / Laptop Stage Tab Switcher (hidden on 2xl where Right Pane is persistent) -->
+          <div class="2xl:hidden flex items-center gap-xs p-xs rounded bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border self-start" role="tablist" aria-label="Execution view tabs">
+            <button type="button" role="tab" id="stage-tab-steps" aria-selected="true" onclick="setStageTab(&#39;steps&#39;)" class="inline-flex items-center gap-xs min-h-[36px] px-md py-xs rounded bg-primary-tint dark:bg-dark-surface-subtle text-primary dark:text-dark-on-surface font-label text-label-sm">
+              <span data-design-text-token="label-sm">Steps &amp; Evidence</span>
+            </button>
+            <button type="button" role="tab" id="stage-tab-history" aria-selected="false" onclick="setStageTab(&#39;history&#39;)" class="inline-flex items-center gap-xs min-h-[36px] px-md py-xs rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:text-light-on-surface font-label text-label-sm">
+              <span data-design-text-token="label-sm">History &amp; Context</span>
+            </button>
+          </div>
+
+          <!-- Steps & Evidence Panel -->
+          <div id="stage-steps-panel" class="flex flex-col gap-lg">
+            <!-- Test Case Header Card -->
+            <section class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-lg flex flex-col gap-md">
+              <div class="flex flex-wrap items-center justify-between gap-sm">
+                <div class="flex items-center gap-sm flex-wrap">
+                  <span id="tc-id" class="font-mono text-mono-md text-primary dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-md">TC-104</span>
+                  <span id="tc-status-badge" class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-untested-bg text-on-untested-bg font-label text-label-sm" data-design-text-token="label-sm">Untested</span>
+                  <span id="tc-priority-badge" class="inline-flex items-center gap-xs px-sm py-xs rounded bg-failed-bg text-on-failed-bg font-label text-label-sm" data-design-text-token="label-sm">Critical</span>
+                </div>
+                <a id="tc-req-link" href="#requirements" class="inline-flex items-center gap-xs px-sm py-xs rounded bg-light-surface-subtle dark:bg-dark-surface-subtle border border-light-border dark:border-dark-border hover:border-primary font-mono text-mono-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">link</span>
+                  <span data-design-text-token="mono-sm">REQ-204</span>
+                </a>
+              </div>
+
+              <h1 id="tc-title" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Apply expired promo code at checkout &amp; verify inline error recovery</h1>
+
+              <!-- Preconditions Callout Box -->
+              <div class="bg-light-surface-subtle dark:bg-dark-surface-subtle border border-light-border dark:border-dark-border rounded-md p-md flex items-start gap-sm">
+                <span class="material-symbols-outlined text-[18px] text-primary shrink-0 mt-0.5" aria-hidden="true">info</span>
+                <div class="flex flex-col gap-xs min-w-0">
+                  <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Preconditions</span>
+                  <p id="tc-precond" class="font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="body-sm">User is signed in with a standard customer account, cart contains 2 physical items totaling $148.00, and promo code SAVE20-EXP is expired in Stripe test mode.</p>
+                </div>
+              </div>
+            </section>
+
+            <!-- Step-by-Step Execution List -->
+            <section aria-label="Test Steps" class="flex flex-col gap-sm">
+              <div class="flex items-center justify-between gap-sm">
+                <h2 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Execution Steps</h2>
+                <span id="steps-summary" class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="mono-sm">4 steps</span>
+              </div>
+
+              <ol id="steps-list" class="flex flex-col gap-md">
+                <!-- Populated via script -->
+              </ol>
+            </section>
+
+            <!-- Attachments and Defect Section -->
+            <section class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-lg flex flex-col gap-md">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+                <div class="flex flex-col gap-xs">
+                  <h2 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Evidence &amp; Linked Defects</h2>
+                  <p class="font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="body-sm">Attach execution screenshots, HAR logs, or file a linked issue directly.</p>
+                </div>
+
+                <button type="button" onclick="showToast(&#39;Opened Jira / Linear defect modal for &#39; + activeCaseId)" class="inline-flex items-center justify-center gap-xs min-h-[44px] sm:min-h-[36px] px-md py-xs rounded bg-failed-bg hover:bg-failed text-on-failed-bg hover:text-on-primary border border-failed/30 font-label text-label-sm transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-failed shrink-0">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">bug_report</span>
+                  <span data-design-text-token="label-sm">+ File Defect in Jira/Linear</span>
+                </button>
+              </div>
+
+              <!-- Drag-and-Drop Evidence Uploader -->
+              <label class="border border-dashed border-light-border-strong dark:border-dark-border-strong rounded-md p-lg bg-light-background dark:bg-dark-background hover:border-primary transition-colors duration-state-change flex flex-col items-center justify-center gap-xs text-center cursor-pointer">
+                <input type="file" class="sr-only" multiple onchange="showToast(&#39;Attached evidence file&#39;)">
+                <span class="material-symbols-outlined text-[24px] text-light-on-surface-muted" aria-hidden="true">cloud_upload</span>
+                <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Drop screenshots, HAR logs, or video here, or click to browse</span>
+                <span class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-sm">PNG, MP4, HAR, TXT up to 50 MB</span>
+              </label>
+
+              <!-- Linked Bug IDs & Existing Attachments -->
+              <div class="flex flex-wrap items-center gap-sm pt-xs">
+                <span class="inline-flex items-center gap-xs px-sm py-xs rounded bg-failed-bg text-on-failed-bg font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">bug_report</span>
+                  <span>LIN-842 · Open</span>
+                </span>
+                <span class="inline-flex items-center gap-xs px-sm py-xs rounded bg-light-surface-subtle dark:bg-dark-surface-subtle border border-light-border dark:border-dark-border font-mono text-mono-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="mono-sm">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">attach_file</span>
+                  <span>checkout-502-trace.har</span>
+                </span>
+              </div>
+            </section>
+          </div>
+
+          <!-- Inline History Panel for < 2xl when tab selected -->
+          <div id="stage-history-panel" class="hidden 2xl:hidden flex-col gap-md">
+            <!-- Cloned/rendered via script or shared markup -->
+          </div>
+
+        </div>
+      </main>
+
+      <!-- Right History / Context Pane (visible on 2xl: 1536px+ screens) -->
+      <aside id="history-pane" aria-label="Case History and Context" class="hidden 2xl:flex w-[320px] shrink-0 sticky top-20 flex-col gap-md">
+        <div id="history-content" class="flex flex-col gap-md">
+          <!-- Execution History Card -->
+          <section class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-lg flex flex-col gap-md">
+            <h2 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Previous Runs</h2>
+            <ul class="flex flex-col gap-sm">
+              <li class="flex items-center justify-between gap-sm pb-sm border-b border-light-border dark:border-dark-border">
+                <div class="flex flex-col gap-xs">
+                  <span class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">RUN-00 · Dec 18</span>
+                  <span class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-sm">Elena Vance · 1m 45s</span>
+                </div>
+                <span class="inline-flex items-center px-sm py-xs rounded-full bg-passed-bg text-on-passed-bg font-label text-label-sm" data-design-text-token="label-sm">Passed</span>
+              </li>
+              <li class="flex items-center justify-between gap-sm">
+                <div class="flex flex-col gap-xs">
+                  <span class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">RUN-98 · Dec 12</span>
+                  <span class="font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="body-sm">Marcus Kim · 2m 10s</span>
+                </div>
+                <span class="inline-flex items-center px-sm py-xs rounded-full bg-failed-bg text-on-failed-bg font-label text-label-sm" data-design-text-token="label-sm">Failed</span>
+              </li>
+            </ul>
+          </section>
+
+          <!-- Environment Details Card -->
+          <section class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-lg flex flex-col gap-sm">
+            <h2 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Environment</h2>
+            <dl class="grid grid-cols-2 gap-y-xs gap-x-sm">
+              <dt class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-sm">Browser</dt>
+              <dd class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface text-right" data-design-text-token="mono-sm">Chrome 131</dd>
+              <dt class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-sm">OS</dt>
+              <dd class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface text-right" data-design-text-token="mono-sm">macOS 15.2</dd>
+              <dt class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-sm">Target</dt>
+              <dd class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface text-right" data-design-text-token="mono-sm">Staging-US</dd>
+              <dt class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-sm">Build</dt>
+              <dd class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface text-right" data-design-text-token="mono-sm">v4.2.0-rc3</dd>
+            </dl>
+          </section>
+
+          <!-- Reviewer Comments Card -->
+          <section class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-lg flex flex-col gap-md">
+            <h2 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Reviewer Comments</h2>
+            <div class="flex flex-col gap-sm">
+              <div class="bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border rounded p-md flex flex-col gap-xs">
+                <div class="flex items-center justify-between gap-sm">
+                  <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Marcus Kim</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="mono-sm">2h ago</span>
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="body-sm">Verify the idempotency key header is regenerated if the user retries with a valid code.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 3. Sticky Bottom Execution Action Bar -->
+    <footer class="fixed bottom-0 inset-x-0 z-30 bg-light-surface dark:bg-dark-surface border-t border-light-border dark:border-dark-border px-md sm:px-lg lg:px-2xl py-sm">
+      <div class="max-w-[1680px] mx-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-sm">
+        <!-- Status Action Buttons -->
+        <div class="grid grid-cols-5 sm:flex items-center gap-xs sm:gap-sm">
+          <button type="button" onclick="setCaseStatus(&#39;Passed&#39;)" class="inline-flex items-center justify-center gap-xs min-h-[44px] sm:min-h-[38px] px-xs sm:px-md py-xs rounded bg-passed-bg hover:bg-passed text-on-passed-bg hover:text-on-primary border border-passed/30 font-label text-label-sm transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-passed">
+            <span data-design-text-token="label-sm">Pass</span>
+            <kbd class="hidden md:inline-flex items-center px-xs rounded-sm bg-light-surface/80 text-on-passed-bg font-mono text-mono-sm" data-design-text-token="mono-sm">P</kbd>
+          </button>
+
+          <button type="button" onclick="setCaseStatus(&#39;Failed&#39;)" class="inline-flex items-center justify-center gap-xs min-h-[44px] sm:min-h-[38px] px-xs sm:px-md py-xs rounded bg-failed-bg hover:bg-failed text-on-failed-bg hover:text-on-primary border border-failed/30 font-label text-label-sm transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-failed">
+            <span data-design-text-token="label-sm">Fail</span>
+            <kbd class="hidden md:inline-flex items-center px-xs rounded-sm bg-light-surface/80 text-on-failed-bg font-mono text-mono-sm" data-design-text-token="mono-sm">F</kbd>
+          </button>
+
+          <button type="button" onclick="setCaseStatus(&#39;Blocked&#39;)" class="inline-flex items-center justify-center gap-xs min-h-[44px] sm:min-h-[38px] px-xs sm:px-md py-xs rounded bg-blocked-bg hover:bg-blocked text-on-blocked-bg hover:text-on-primary border border-blocked/30 font-label text-label-sm transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-blocked">
+            <span data-design-text-token="label-sm">Blocked</span>
+            <kbd class="hidden md:inline-flex items-center px-xs rounded-sm bg-light-surface/80 text-on-blocked-bg font-mono text-mono-sm" data-design-text-token="mono-sm">B</kbd>
+          </button>
+
+          <button type="button" onclick="setCaseStatus(&#39;Retest&#39;)" class="inline-flex items-center justify-center gap-xs min-h-[44px] sm:min-h-[38px] px-xs sm:px-md py-xs rounded bg-retest-bg hover:bg-retest text-on-retest-bg hover:text-on-primary border border-retest/30 font-label text-label-sm transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-retest">
+            <span data-design-text-token="label-sm">Retest</span>
+            <kbd class="hidden md:inline-flex items-center px-xs rounded-sm bg-light-surface/80 text-on-retest-bg font-mono text-mono-sm" data-design-text-token="mono-sm">R</kbd>
+          </button>
+
+          <button type="button" onclick="setCaseStatus(&#39;Skipped&#39;)" class="inline-flex items-center justify-center gap-xs min-h-[44px] sm:min-h-[38px] px-xs sm:px-md py-xs rounded bg-untested-bg hover:bg-light-border text-on-untested-bg border border-light-border-strong font-label text-label-sm transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+            <span data-design-text-token="label-sm">Skip</span>
+            <kbd class="hidden md:inline-flex items-center px-xs rounded-sm bg-light-surface/80 text-on-untested-bg font-mono text-mono-sm" data-design-text-token="mono-sm">S</kbd>
+          </button>
+        </div>
+
+        <!-- Save & Next Toggle + Prev / Next Arrows -->
+        <div class="flex items-center justify-between sm:justify-end gap-sm">
+          <label class="inline-flex items-center gap-xs cursor-pointer select-none">
+            <input type="checkbox" id="save-next-cb" checked class="rounded border-light-border-strong text-primary focus:ring-primary">
+            <span class="font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="label-sm">Save &amp; Next</span>
+          </label>
+
+          <div class="flex items-center gap-xs">
+            <button type="button" onclick="stepCase(-1)" aria-label="Previous test case" class="inline-flex items-center justify-center w-11 h-11 sm:w-9 sm:h-9 rounded border border-light-border dark:border-dark-border bg-light-background dark:bg-dark-background hover:bg-light-surface-subtle text-light-on-surface-secondary dark:text-dark-on-surface-secondary focus:outline-none focus:ring-2 focus:ring-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
+            </button>
+            <button type="button" onclick="stepCase(1)" aria-label="Next test case" class="inline-flex items-center justify-center w-11 h-11 sm:w-9 sm:h-9 rounded border border-light-border dark:border-dark-border bg-light-background dark:bg-dark-background hover:bg-light-surface-subtle text-light-on-surface-secondary dark:text-dark-on-surface-secondary focus:outline-none focus:ring-2 focus:ring-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Feedback Toast -->
+  <div id="action-toast" role="status" aria-live="polite" class="hidden fixed bottom-28 sm:bottom-20 right-lg z-50 bg-light-on-surface dark:bg-dark-surface text-light-surface dark:text-dark-on-surface border border-light-border dark:border-dark-border rounded-md px-lg py-md flex items-center gap-sm shadow-sm">
+    <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">check_circle</span>
+    <span id="action-toast-text" class="font-label text-label-sm" data-design-text-token="label-sm">Saved</span>
+  </div>
+
+  <script>
+    const queueData = [
+      {
+        id: 'TC-101',
+        suite: 'Authentication',
+        title: 'Sign in with valid SSO SAML assertion',
+        priority: 'High',
+        req: 'REQ-102',
+        status: 'Passed',
+        precond: 'Okta SAML IdP metadata is configured for CloudShop Core.',
+        steps: [
+          { action: 'Navigate to /login and click "Continue with SSO".', expected: 'Redirects to IdP login challenge.', result: 'Passed', actual: '' },
+          { action: 'Authenticate with valid enterprise credentials.', expected: 'Redirects back to /dashboard with active session.', result: 'Passed', actual: '' }
+        ]
+      },
+      {
+        id: 'TC-102',
+        suite: 'Authentication',
+        title: 'Reject expired JWT refresh token with 401',
+        priority: 'Critical',
+        req: 'REQ-104',
+        status: 'Passed',
+        precond: 'Session refresh token TTL is expired.',
+        steps: [
+          { action: 'Send POST /api/v2/auth/refresh with expired token.', expected: 'Returns HTTP 401 and clears auth cookie.', result: 'Passed', actual: '' }
+        ]
+      },
+      {
+        id: 'TC-104',
+        suite: 'Checkout Flow',
+        title: 'Apply expired promo code at checkout & verify inline error recovery',
+        priority: 'Critical',
+        req: 'REQ-204',
+        status: 'Untested',
+        precond: 'User is signed in with a standard customer account, cart contains 2 physical items totaling $148.00, and promo code SAVE20-EXP is expired in Stripe test mode.',
+        steps: [
+          { action: 'Open /checkout and expand the "Promo or Gift Code" input.', expected: 'Input field and "Apply" button render without layout shift.', result: 'Passed', actual: '' },
+          { action: 'Enter "SAVE20-EXP" and click "Apply".', expected: 'Inline error message "This promo code has expired" appears below input; order total remains $148.00.', result: 'None', actual: '' },
+          { action: 'Replace with valid code "WELCOME10" and click "Apply".', expected: 'Error clears and $14.80 discount is applied immediately.', result: 'None', actual: '' },
+          { action: 'Complete payment using test Visa 4242.', expected: 'Order confirmation page loads with discounted total $133.20.', result: 'None', actual: '' }
+        ]
+      },
+      {
+        id: 'TC-105',
+        suite: 'Checkout Flow',
+        title: 'Handle 3D Secure challenge cancellation gracefully',
+        priority: 'Critical',
+        req: 'REQ-208',
+        status: 'Failed',
+        precond: 'Test card requiring 3DS2 challenge is selected.',
+        steps: [
+          { action: 'Submit checkout and click "Cancel" inside 3DS modal.', expected: 'Modal closes and user can pick another payment method.', result: 'Failed', actual: 'Modal froze with spinner; console showed 502 from /intent/cancel.' }
+        ]
+      },
+      {
+        id: 'TC-106',
+        suite: 'Checkout Flow',
+        title: 'Recalculate tax when switching shipping country to CA',
+        priority: 'Medium',
+        req: 'REQ-210',
+        status: 'Untested',
+        precond: 'Cart has taxable items.',
+        steps: [
+          { action: 'Change shipping country from US to Canada (ON).', expected: 'HST 13% tax line item updates within 500ms.', result: 'None', actual: '' }
+        ]
+      },
+      {
+        id: 'TC-108',
+        suite: 'Billing API',
+        title: 'Verify Stripe webhook idempotency on duplicate invoice.paid',
+        priority: 'Critical',
+        req: 'REQ-301',
+        status: 'Blocked',
+        precond: 'Stripe CLI forwarding active.',
+        steps: [
+          { action: 'Replay invoice.paid event with identical event_id.', expected: 'API returns 200 OK without creating duplicate ledger entry.', result: 'None', actual: '' }
+        ]
+      },
+      {
+        id: 'TC-109',
+        suite: 'Billing API',
+        title: 'Partial refund updates order status to partially_refunded',
+        priority: 'High',
+        req: 'REQ-305',
+        status: 'Retest',
+        precond: 'Captured order of $100.00 exists.',
+        steps: [
+          { action: 'Trigger $25.00 partial refund via admin API.', expected: 'Order status updates and refund receipt email queues.', result: 'None', actual: '' }
+        ]
+      },
+      {
+        id: 'TC-112',
+        suite: 'Billing API',
+        title: 'Generate PDF invoice with VAT ID for EU business accounts',
+        priority: 'Medium',
+        req: 'REQ-312',
+        status: 'Untested',
+        precond: 'Account has valid DE VAT ID.',
+        steps: [
+          { action: 'Click "Download Invoice" on completed order.', expected: 'PDF renders company VAT ID and reverse-charge note.', result: 'None', actual: '' }
+        ]
+      }
+    ];
+
+    let activeCaseId = 'TC-104';
+    let showUntestedOnly = false;
+    let expandedStepIdx = new Set([1]);
+
+    function statusDotClass(status) {
+      if (status === 'Passed') return 'bg-passed';
+      if (status === 'Failed') return 'bg-failed';
+      if (status === 'Blocked') return 'bg-blocked';
+      if (status === 'Retest') return 'bg-retest';
+      return 'bg-untested';
+    }
+
+    function statusBadgeClass(status) {
+      if (status === 'Passed') return 'bg-passed-bg text-on-passed-bg';
+      if (status === 'Failed') return 'bg-failed-bg text-on-failed-bg';
+      if (status === 'Blocked') return 'bg-blocked-bg text-on-blocked-bg';
+      if (status === 'Retest') return 'bg-retest-bg text-on-retest-bg';
+      return 'bg-untested-bg text-on-untested-bg';
+    }
+
+    function renderQueue() {
+      const container = document.getElementById('queue-list');
+      const countPill = document.getElementById('queue-count-pill');
+      if (!container) return;
+
+      const items = showUntestedOnly ? queueData.filter(c => c.status === 'Untested') : queueData;
+      if (countPill) countPill.textContent = items.length;
+
+      const suites = [...new Set(items.map(c => c.suite))];
+      container.innerHTML = suites.map(suite => {
+        const suiteItems = items.filter(c => c.suite === suite);
+        return `
+          <div class="flex flex-col">
+            <div class="px-md py-xs bg-light-background dark:bg-dark-background border-y border-light-border dark:border-dark-border font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-sm">${suite}</div>
+            ${suiteItems.map(tc => {
+              const active = tc.id === activeCaseId;
+              return `
+                <button
+                  type="button"
+                  onclick="selectCase('${tc.id}')"
+                  class="w-full text-left px-md py-sm flex items-start justify-between gap-sm border-l-2 ${active ? 'border-l-primary bg-primary-tint/50 dark:bg-dark-surface-subtle' : 'border-l-transparent hover:bg-light-background dark:hover:bg-dark-background'} transition-colors duration-state-change"
+                >
+                  <div class="flex flex-col gap-xs min-w-0">
+                    <span class="font-mono text-mono-sm ${active ? 'text-primary dark:text-dark-on-surface' : 'text-light-on-surface-secondary dark:text-dark-on-surface-secondary'} tabular-nums" data-design-text-token="mono-sm">${tc.id}</span>
+                    <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface line-clamp-2" data-design-text-token="label-sm">${tc.title}</span>
+                  </div>
+                  <span class="w-2.5 h-2.5 rounded-full ${statusDotClass(tc.status)} shrink-0 mt-1" title="${tc.status}"></span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderActiveCase() {
+      const tc = queueData.find(c => c.id === activeCaseId);
+      if (!tc) return;
+
+      document.getElementById('tc-id').textContent = tc.id;
+      document.getElementById('tc-title').textContent = tc.title;
+      document.getElementById('tc-precond').textContent = tc.precond;
+      document.getElementById('tc-req-link').querySelector('span:last-child').textContent = tc.req;
+
+      const statusBadge = document.getElementById('tc-status-badge');
+      statusBadge.className = `inline-flex items-center gap-xs px-sm py-xs rounded-full ${statusBadgeClass(tc.status)} font-label text-label-sm`;
+      statusBadge.textContent = tc.status;
+
+      const prioBadge = document.getElementById('tc-priority-badge');
+      prioBadge.textContent = tc.priority;
+      prioBadge.className = `inline-flex items-center gap-xs px-sm py-xs rounded font-label text-label-sm ${tc.priority === 'Critical' ? 'bg-failed-bg text-on-failed-bg' : tc.priority === 'High' ? 'bg-blocked-bg text-on-blocked-bg' : 'bg-untested-bg text-on-untested-bg'}`;
+
+      document.getElementById('steps-summary').textContent = `${tc.steps.length} steps`;
+
+      const stepsList = document.getElementById('steps-list');
+      stepsList.innerHTML = tc.steps.map((st, idx) => {
+        const isExpanded = expandedStepIdx.has(idx) || st.actual.length > 0;
+        return `
+          <li class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-md sm:p-lg flex flex-col gap-md">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-md">
+              <div class="flex items-start gap-md min-w-0 flex-1">
+                <span class="w-6 h-6 rounded-full bg-light-surface-subtle dark:bg-dark-surface-subtle border border-light-border dark:border-dark-border flex items-center justify-center font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums shrink-0" data-design-text-token="mono-sm">${idx + 1}</span>
+                <div class="flex flex-col gap-sm min-w-0 flex-1">
+                  <div class="flex flex-col gap-xs">
+                    <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-sm">Action</span>
+                    <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">${st.action}</p>
+                  </div>
+                  <div class="flex flex-col gap-xs pl-md border-l-2 border-light-border dark:border-dark-border">
+                    <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-sm">Expected Result</span>
+                    <p class="font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="body-sm">${st.expected}</p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Inline Per-Step Pass/Fail Toggle -->
+              <div class="flex items-center gap-xs shrink-0 self-end sm:self-start">
+                <button
+                  type="button"
+                  onclick="setStepResult(${idx}, 'Passed')"
+                  class="inline-flex items-center gap-xs min-h-[44px] sm:min-h-[36px] px-sm py-xs rounded border font-label text-label-sm transition-colors duration-state-change ${st.result === 'Passed' ? 'bg-passed-bg text-on-passed-bg border-passed/40' : 'bg-light-background dark:bg-dark-background text-light-on-surface-secondary dark:text-dark-on-surface-secondary border-light-border dark:border-dark-border hover:bg-light-surface-subtle'}"
+                >
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+                  <span data-design-text-token="label-sm">Pass</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="setStepResult(${idx}, 'Failed')"
+                  class="inline-flex items-center gap-xs min-h-[44px] sm:min-h-[36px] px-sm py-xs rounded border font-label text-label-sm transition-colors duration-state-change ${st.result === 'Failed' ? 'bg-failed-bg text-on-failed-bg border-failed/40' : 'bg-light-background dark:bg-dark-background text-light-on-surface-secondary dark:text-dark-on-surface-secondary border-light-border dark:border-dark-border hover:bg-light-surface-subtle'}"
+                >
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+                  <span data-design-text-token="label-sm">Fail</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Expandable Actual Result / Add Screenshot -->
+            <div class="flex flex-col gap-xs pt-xs border-t border-light-border dark:border-dark-border">
+              <button
+                type="button"
+                onclick="toggleStepNotes(${idx})"
+                class="self-start inline-flex items-center gap-xs font-label text-label-sm text-primary dark:text-dark-on-surface hover:underline"
+              >
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">${isExpanded ? 'expand_less' : 'add_comment'}</span>
+                <span data-design-text-token="label-sm">${isExpanded ? 'Hide Actual Result' : 'Actual Result / Add Screenshot'}</span>
+              </button>
+              ${isExpanded ? `
+                <div class="flex flex-col sm:flex-row gap-sm mt-xs">
+                  <textarea
+                    rows="2"
+                    oninput="updateStepActual(${idx}, this.value)"
+                    placeholder="Record observed behavior or error output..."
+                    class="flex-1 rounded bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border px-md py-sm font-body text-body-sm text-light-on-surface dark:text-dark-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
+                  >${st.actual}</textarea>
+                  <label class="inline-flex items-center justify-center gap-xs min-h-[44px] px-md py-xs rounded border border-light-border dark:border-dark-border bg-light-background dark:bg-dark-background hover:bg-light-surface-subtle font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary cursor-pointer shrink-0">
+                    <input type="file" class="sr-only" onchange="showToast('Screenshot added to step ${idx + 1}')" />
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add_photo_alternate</span>
+                    <span data-design-text-token="label-sm">Add Screenshot</span>
+                  </label>
+                </div>
+              ` : ''}
+            </div>
+          </li>
+        `;
+      }).join('');
+    }
+
+    function selectCase(id) {
+      activeCaseId = id;
+      renderQueue();
+      renderActiveCase();
+      toggleQueueDrawer(false);
+    }
+
+    function setStepResult(idx, res) {
+      const tc = queueData.find(c => c.id === activeCaseId);
+      if (!tc) return;
+      tc.steps[idx].result = tc.steps[idx].result === res ? 'None' : res;
+      if (res === 'Failed') expandedStepIdx.add(idx);
+      renderActiveCase();
+    }
+
+    function toggleStepNotes(idx) {
+      if (expandedStepIdx.has(idx)) expandedStepIdx.delete(idx);
+      else expandedStepIdx.add(idx);
+      renderActiveCase();
+    }
+
+    function updateStepActual(idx, val) {
+      const tc = queueData.find(c => c.id === activeCaseId);
+      if (tc) tc.steps[idx].actual = val;
+    }
+
+    function setCaseStatus(status) {
+      const tc = queueData.find(c => c.id === activeCaseId);
+      if (!tc) return;
+      tc.status = status;
+      showToast(`${tc.id} marked ${status}`);
+      renderQueue();
+      renderActiveCase();
+      if (document.getElementById('save-next-cb')?.checked) {
+        stepCase(1);
+      }
+    }
+
+    function stepCase(dir) {
+      const items = showUntestedOnly ? queueData.filter(c => c.status === 'Untested' || c.id === activeCaseId) : queueData;
+      const idx = items.findIndex(c => c.id === activeCaseId);
+      if (idx === -1) return;
+      const nextIdx = (idx + dir + items.length) % items.length;
+      selectCase(items[nextIdx].id);
+    }
+
+    function toggleUntestedOnly() {
+      showUntestedOnly = !showUntestedOnly;
+      const btn = document.getElementById('untested-toggle');
+      if (btn) {
+        btn.setAttribute('aria-pressed', showUntestedOnly ? 'true' : 'false');
+        btn.className = showUntestedOnly
+          ? 'inline-flex items-center gap-xs min-h-[36px] px-sm py-xs rounded border border-primary bg-primary-tint text-primary font-label text-label-sm transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary'
+          : 'inline-flex items-center gap-xs min-h-[36px] px-sm py-xs rounded border border-light-border dark:border-dark-border bg-light-background dark:bg-dark-background text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-surface-subtle font-label text-label-sm transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary';
+      }
+      renderQueue();
+    }
+
+    function setStageTab(tab) {
+      const stepsPanel = document.getElementById('stage-steps-panel');
+      const histPanel = document.getElementById('stage-history-panel');
+      const tabSteps = document.getElementById('stage-tab-steps');
+      const tabHist = document.getElementById('stage-tab-history');
+      if (!stepsPanel || !histPanel) return;
+
+      if (tab === 'history') {
+        histPanel.innerHTML = document.getElementById('history-content').innerHTML;
+        stepsPanel.classList.add('hidden');
+        histPanel.classList.remove('hidden');
+        histPanel.classList.add('flex');
+        tabSteps.className = 'inline-flex items-center gap-xs min-h-[36px] px-md py-xs rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:text-light-on-surface font-label text-label-sm';
+        tabHist.className = 'inline-flex items-center gap-xs min-h-[36px] px-md py-xs rounded bg-primary-tint dark:bg-dark-surface-subtle text-primary dark:text-dark-on-surface font-label text-label-sm';
+      } else {
+        histPanel.classList.add('hidden');
+        histPanel.classList.remove('flex');
+        stepsPanel.classList.remove('hidden');
+        tabSteps.className = 'inline-flex items-center gap-xs min-h-[36px] px-md py-xs rounded bg-primary-tint dark:bg-dark-surface-subtle text-primary dark:text-dark-on-surface font-label text-label-sm';
+        tabHist.className = 'inline-flex items-center gap-xs min-h-[36px] px-md py-xs rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:text-light-on-surface font-label text-label-sm';
+      }
+    }
+
+    function toggleQueueDrawer(open) {
+      const pane = document.getElementById('queue-pane');
+      const backdrop = document.getElementById('queue-backdrop');
+      if (!pane || !backdrop) return;
+      if (open) {
+        pane.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        pane.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const icon = document.getElementById('theme-icon');
+      root.classList.toggle('dark');
+      if (icon) {
+        icon.textContent = root.classList.contains('dark') ? 'light_mode' : 'dark_mode';
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('action-toast');
+      const text = document.getElementById('action-toast-text');
+      if (!toast || !text) return;
+      text.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+      const key = e.key.toLowerCase();
+      if (key === 'p') setCaseStatus('Passed');
+      else if (key === 'f') setCaseStatus('Failed');
+      else if (key === 'b') setCaseStatus('Blocked');
+      else if (key === 'r') setCaseStatus('Retest');
+      else if (key === 's') setCaseStatus('Skipped');
+      else if (e.key === 'ArrowRight') stepCase(1);
+      else if (e.key === 'ArrowLeft') stepCase(-1);
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderQueue();
+      renderActiveCase();
+    });
+  </script>
+
+
+</body></html>

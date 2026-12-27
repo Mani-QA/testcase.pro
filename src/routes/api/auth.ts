@@ -346,7 +346,11 @@ authRoutes.post('/signin', async (c) => {
 authRoutes.post('/signout', async (c) => {
   const secureCookie = requestIsSecure(c.req.url, c.req.header('x-forwarded-proto'));
   c.header('Set-Cookie', createLogoutCookie(secureCookie));
-  return c.json({ success: true });
+  const contentType = c.req.header('Content-Type') || '';
+  if (contentType.includes('application/json')) {
+    return c.json({ success: true });
+  }
+  return c.redirect('/dashboard', 303);
 });
 
 // GET /api/auth/session

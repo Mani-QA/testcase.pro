@@ -83,81 +83,113 @@ export async function testRunListPage(c: Context<{ Bindings: Bindings }>) {
   const runState = "{ open: false, title: '', visibility: 'public', saving: false, members: [], access: {}, async loadMembers() { const response = await fetch('/api/org/members'); if (response.ok) this.members = await response.json(); }, isGranted(id) { return !!this.access[String(id)]; }, toggleMember(id) { const key = String(id); const next = Object.assign({}, this.access); if (next[key]) delete next[key]; else next[key] = 'read'; this.access = next; }, setLevel(id, level) { this.access = Object.assign({}, this.access, { [String(id)]: level }); }, memberGrants() { const access = this.access; if (this.visibility !== 'private') return []; return Object.keys(access).map(function (id) { return { userId: Number(id), permissionLevel: access[id] }; }); }, async saveRun() { this.saving = true; const response = await fetch('/api/execution-runs', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: this.title, visibility: this.visibility, testCaseIds: [], memberAccess: this.memberGrants() }) }); this.saving = false; if (response.ok) { window.showToast('Run created'); window.location.reload(); } else { const error = await response.json(); window.showToast(error.error || 'Could not create run', 'error'); } } }";
   
   return c.html(
-    <Layout user={user} currentPath="/test-run" title="Test Run">
-      <div class="p-4 sm:p-6 lg:p-8">
-        <div class="max-w-4xl mx-auto">
-          {/* Header */}
-          <div class="flex items-start sm:items-center justify-between gap-4 mb-4 sm:mb-6">
+    <Layout user={user} currentPath="/test-run" title="Test Runs">
+      <div class="p-4 sm:p-6 max-w-7xl mx-auto space-y-5">
+        {/* Header */}
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 class="text-[22px] sm:text-[24px] font-semibold tracking-tight text-light-on-surface dark:text-dark-on-surface">
+              Test Runs
+            </h1>
+            <p class="text-[13px] text-light-on-surface-secondary dark:text-dark-on-surface-secondary mt-0.5">
+              Execute, monitor, and track QA test suites and release cycles
+            </p>
+          </div>
+
+          {canEdit && (
+            <a
+              href="/test-run/create"
+              class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-md bg-primary hover:bg-primary-hover text-white text-[13px] font-medium transition-colors flex-shrink-0"
+            >
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+              <span>New Test Suite</span>
+            </a>
+          )}
+        </div>
+
+        {/* Status Filter Chips */}
+        <div class="flex flex-wrap items-center gap-1.5">
+          {['', 'Passed', 'Failed', 'Blocked', 'Not Run'].map((st) => {
+            const active = statusFilter === st;
+            const href = st ? `/test-run?status=${encodeURIComponent(st)}` : '/test-run';
+            return (
+              <a
+                key={st || 'all'}
+                href={href}
+                class={`inline-flex items-center h-8 px-3 rounded-full text-[12px] font-medium border transition-colors ${
+                  active
+                    ? 'bg-primary text-white border-primary'
+                    : 'bg-light-surface dark:bg-dark-surface text-light-on-surface-secondary dark:text-dark-on-surface-secondary border-light-border dark:border-dark-border hover:border-primary/40 hover:text-light-on-surface'
+                }`}
+              >
+                {st || 'All Suites'}
+              </a>
+            );
+          })}
+        </div>
+
+        {/* Tracked Formal Runs */}
+        <div class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-lg overflow-hidden" x-data={runState} x-init={canEdit ? 'loadMembers()' : undefined}>
+          <div class="px-4 sm:px-5 py-3.5 border-b border-light-border dark:border-dark-border flex items-center justify-between gap-3">
             <div>
-              <h1 class="text-xl sm:text-2xl font-bold text-neutral-900">Test Run</h1>
-              <p class="text-xs sm:text-sm text-neutral-500 mt-0.5 sm:mt-1">
-                Execute and track your test suites
+              <h2 class="text-[14px] font-semibold text-light-on-surface dark:text-dark-on-surface">Tracked Runs</h2>
+              <p class="text-[12px] text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                {formalRuns.length} formal run record(s) for reporting and automation
               </p>
             </div>
-            
             {canEdit && (
-              <a 
-                href="/test-run/create"
-                class="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-2 bg-primary-600 text-white text-sm font-medium rounded-lg hover:bg-primary-700 shadow-sm transition-all flex-shrink-0"
-              >
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                </svg>
-                <span class="hidden sm:inline">New Test Suite</span>
-                <span class="sm:hidden">New</span>
-              </a>
+              <button type="button" class="inline-flex items-center gap-1 h-8 px-3 rounded-md border border-light-border dark:border-dark-border text-[12px] font-medium text-primary hover:bg-primary-tint transition-colors" x-on:click="open = !open">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                <span>New run</span>
+              </button>
             )}
           </div>
 
-          {statusFilter && (
-            <div class="mb-4 flex items-center gap-2">
-              <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-primary-50 text-primary-700 border border-primary-200">
-                <span>Filter: {statusFilter}</span>
-                <a href="/test-run" class="text-primary-400 hover:text-primary-600 focus:outline-none transition-colors">
-                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
-                  </svg>
-                </a>
-              </span>
+          {formalRuns.length > 0 && (
+            <div class="divide-y divide-light-border dark:divide-dark-border">
+              {formalRuns.map((run: any) => (
+                <div key={run.id} class="px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[13px] hover:bg-light-background/70 dark:hover:bg-dark-surface-subtle/40 transition-colors">
+                  <div class="flex flex-wrap items-center gap-2 min-w-0">
+                    {run.visibility === 'private' && (
+                      <span class="material-symbols-outlined text-[14px] text-light-on-surface-muted" title="Private" aria-hidden="true">lock</span>
+                    )}
+                    <span class="font-medium text-light-on-surface dark:text-dark-on-surface truncate">{run.title}</span>
+                    {run.environment && (
+                      <span class="inline-flex items-center px-2 py-0.5 rounded bg-light-surface-subtle dark:bg-dark-surface-subtle font-mono text-[11px] text-light-on-surface-secondary dark:text-dark-on-surface-secondary">
+                        {run.environment}
+                      </span>
+                    )}
+                    <StatusBadge status={run.status === 'completed' ? 'Completed' : run.status === 'active' ? 'In Progress' : (run.status || 'In Progress')} />
+                  </div>
+                  {(run.passedCount !== undefined) && (
+                    <div class="flex items-center gap-3 font-mono text-[11px] tabular-nums text-light-on-surface-muted shrink-0">
+                      <span class="text-on-passed-bg dark:text-emerald-300">{run.passedCount} pass</span>
+                      <span class="text-on-failed-bg dark:text-red-300">{run.failedCount} fail</span>
+                      <span class="text-on-blocked-bg dark:text-amber-300">{run.blockedCount} block</span>
+                    </div>
+                  )}
+                </div>
+              ))}
             </div>
           )}
 
-          <div class="mb-6 bg-white border border-neutral-200 rounded-xl p-4" x-data={runState} x-init={canEdit ? 'loadMembers()' : undefined}>
-            <div class="flex items-center justify-between gap-3">
-              <div>
-                <h2 class="text-sm font-semibold text-neutral-900">Tracked runs</h2>
-                <p class="text-xs text-neutral-500">{formalRuns.length} run record(s) for reporting and Gemini Spark</p>
-              </div>
-              {canEdit && <button type="button" class="text-sm font-medium text-primary-700" x-on:click="open = !open">New run</button>}
-            </div>
-            {formalRuns.length > 0 && (
-              <ul class="mt-3 space-y-1">
-                {formalRuns.map((run) => (
-                  <li key={run.id} class="text-sm text-neutral-700 flex items-center gap-2">
-                    {run.visibility === 'private' && <span title="Private">🔒</span>}
-                    <span>{run.title}</span>
-                    <span class="text-xs text-neutral-400">{run.status}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {canEdit && (
-              <div>
+          {canEdit && (
+            <div class="px-4 sm:px-5 pb-4">
               <form class="mt-3 flex flex-col sm:flex-row gap-2" x-show="open" x-cloak {...{"x-on:submit.prevent": "saveRun()"}}>
-                <input class="flex-1 border border-neutral-300 rounded-lg px-3 py-2 text-sm" placeholder="Run title" x-model="title" required />
-                <select class="border border-neutral-300 rounded-lg px-3 py-2 text-sm" x-model="visibility" aria-label="Run visibility">
+                <input class="flex-1 border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface rounded-md px-3 py-2 text-[13px]" placeholder="Run title" x-model="title" required />
+                <select class="border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface rounded-md px-3 py-2 text-[13px]" x-model="visibility" aria-label="Run visibility">
                   <option value="public">Public</option>
                   <option value="private">Private</option>
                 </select>
-                <button type="submit" class="px-3 py-2 bg-primary-600 text-white rounded-lg text-sm" x-bind:disabled="saving">Save</button>
+                <button type="submit" class="px-3.5 py-2 bg-primary hover:bg-primary-hover text-white rounded-md text-[13px] font-medium" x-bind:disabled="saving">Save</button>
               </form>
               <div class="mt-3 space-y-2" x-show="open && visibility === 'private'" x-cloak>
-                <p class="text-xs text-neutral-500">People who can access this private run. Admins and managers always can.</p>
+                <p class="text-xs text-light-on-surface-muted">People who can access this private run. Admins and managers always can.</p>
                 <template x-for="member in members" x-bind:key="member.id">
                   <div class="flex flex-wrap items-center gap-2 text-sm">
                     <input type="checkbox" x-bind:checked="isGranted(member.id)" x-on:change="toggleMember(member.id)" />
                     <span x-text="(member.fullName || member.email) + ' (' + member.role + ')'"></span>
-                    <select class="border border-neutral-300 rounded-lg px-2 py-1" x-show="isGranted(member.id)" x-on:change="setLevel(member.id, $event.target.value)" aria-label="Permission level">
+                    <select class="border border-light-border rounded-md px-2 py-1" x-show="isGranted(member.id)" x-on:change="setLevel(member.id, $event.target.value)" aria-label="Permission level">
                       <option value="read">Read</option>
                       <option value="write">Write</option>
                       <option value="manage">Manage</option>
@@ -165,49 +197,45 @@ export async function testRunListPage(c: Context<{ Bindings: Bindings }>) {
                   </div>
                 </template>
               </div>
+            </div>
+          )}
+        </div>
+
+        {/* Test Suites Grid */}
+        <div id="test-suites-list">
+          {suitesWithStats.length === 0 ? (
+            <div class="bg-light-surface dark:bg-dark-surface rounded-lg border border-light-border dark:border-dark-border p-10 text-center">
+              <div class="w-12 h-12 bg-light-surface-subtle dark:bg-dark-surface-subtle rounded-full flex items-center justify-center mx-auto mb-3">
+                <span class="material-symbols-outlined text-[24px] text-light-on-surface-muted" aria-hidden="true">play_circle</span>
               </div>
-            )}
-          </div>
-          
-          {/* Test Suites List */}
-          <div id="test-suites-list">
-            {suitesWithStats.length === 0 ? (
-              <div class="bg-white rounded-xl border border-neutral-200 p-8 sm:p-12 text-center">
-                <div class="w-12 h-12 sm:w-16 sm:h-16 bg-neutral-100 rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4">
-                  <svg class="w-6 h-6 sm:w-8 sm:h-8 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                  </svg>
-                </div>
-                <h3 class="text-base sm:text-lg font-semibold text-neutral-900 mb-2">
-                  No test suites yet
-                </h3>
-                <p class="text-sm text-neutral-500 mb-4 sm:mb-6 max-w-sm mx-auto">
-                  {canEdit
-                    ? 'Create your first test suite to start executing and tracking test cases'
-                    : 'Sign in to create test suites'
-                  }
-                </p>
-                {canEdit && (
-                  <a 
-                    href="/test-run/create"
-                    class="inline-flex items-center gap-2 px-4 py-2 bg-primary-600 text-white text-sm font-medium rounded-lg hover:bg-primary-700 shadow-sm transition-all"
-                  >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                    </svg>
-                    Create Test Suite
-                  </a>
-                )}
-              </div>
-            ) : (
-              <div class="space-y-3 sm:space-y-4">
-                {suitesWithStats.map((suite) => (
-                  <TestSuiteCard key={suite.id} suite={suite} canEdit={canEdit} />
+              <h3 class="text-[15px] font-semibold text-light-on-surface dark:text-dark-on-surface mb-1">
+                No test suites match your filter
+              </h3>
+              <p class="text-[13px] text-light-on-surface-secondary dark:text-dark-on-surface-secondary mb-4 max-w-sm mx-auto">
+                {statusFilter
+                  ? 'Reset the active status filter to view all test suites.'
+                  : canEdit
+                    ? 'Create your first test suite to start executing and tracking test cases.'
+                    : 'Sign in to create test suites.'}
+              </p>
+              {statusFilter ? (
+                <a href="/test-run" class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-md bg-primary hover:bg-primary-hover text-white text-[13px] font-medium">
+                  Clear Filter
+                </a>
+              ) : canEdit ? (
+                <a href="/test-run/create" class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-md bg-primary hover:bg-primary-hover text-white text-[13px] font-medium">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+                  Create Test Suite
+                </a>
+              ) : null}
+            </div>
+          ) : (
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {suitesWithStats.map((suite) => (
+                <TestSuiteCard key={suite.id} suite={suite} canEdit={canEdit} />
               ))}
             </div>
           )}
-          </div>
         </div>
       </div>
     </Layout>
@@ -256,6 +284,14 @@ export async function testRunExecutePage(c: Context<{ Bindings: Bindings }>) {
   let passed: number;
   let failed: number;
   let blocked: number;
+  let allSuitesWithStats: Array<{
+    id: number;
+    title: string;
+    description: string | null;
+    status: string | null;
+    createdAt: string | null;
+    stats: { total: number; passed: number; failed: number; blocked: number; notRun: number };
+  }> = [];
 
   if (!user && demoDetail) {
     entriesWithSteps = demoDetail.entries;
@@ -263,7 +299,39 @@ export async function testRunExecutePage(c: Context<{ Bindings: Bindings }>) {
     passed = demoDetail.stats.passed;
     failed = demoDetail.stats.failed;
     blocked = demoDetail.stats.blocked;
+    allSuitesWithStats = getDemoSuitesWithStats();
   } else {
+    // Load sibling test suites for the wide-screen master-detail left rail
+    const siblingSuites = await db
+      .select()
+      .from(testSuites)
+      .where(readableWhere(testSuites.id, testSuites.orgId, testSuites.visibility, testSuites.createdBy, user, 'test_suite'))
+      .orderBy(sql`${testSuites.createdAt} DESC`);
+    allSuitesWithStats = await Promise.all(
+      siblingSuites.map(async (s) => {
+        const sStats = await db
+          .select({ status: testRunEntries.status, count: sql<number>`count(*)` })
+          .from(testRunEntries)
+          .where(and(eq(testRunEntries.testSuiteId, s.id), entryScope(user)))
+          .groupBy(testRunEntries.status);
+        const sTotal = sStats.reduce((sum, row) => sum + Number(row.count), 0);
+        return {
+          id: s.id,
+          title: s.title,
+          description: s.description,
+          status: s.status,
+          createdAt: s.createdAt,
+          stats: {
+            total: sTotal,
+            passed: Number(sStats.find((r) => r.status === 'Passed')?.count || 0),
+            failed: Number(sStats.find((r) => r.status === 'Failed')?.count || 0),
+            blocked: Number(sStats.find((r) => r.status === 'Blocked')?.count || 0),
+            notRun: Number(sStats.find((r) => r.status === 'Not Run')?.count || 0),
+          },
+        };
+      }),
+    );
+
     // Get entries with test case details
     const entries = await db
       .select({
@@ -323,73 +391,139 @@ export async function testRunExecutePage(c: Context<{ Bindings: Bindings }>) {
   
   return c.html(
     <Layout user={user} currentPath="/test-run" title={suite.suite.title}>
-      <div class="p-4 sm:p-6 lg:p-8">
-        <div class="max-w-5xl mx-auto">
-        {/* Header */}
-        <div class="mb-4 sm:mb-6">
-          <div class="flex items-center gap-2 text-xs sm:text-sm text-neutral-500 mb-2">
-            <a href="/test-run" class="hover:text-primary-600">Test Runs</a>
-            <span>/</span>
-            <span class="text-primary-600 truncate max-w-[150px] sm:max-w-none">{suite.suite.title}</span>
-          </div>
-          
-          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
-            <div>
-              <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold text-neutral-900 mb-1 sm:mb-2">{suite.suite.title}</h1>
-              <div class="flex flex-wrap items-center gap-2 sm:gap-4">
-                <StatusBadge status={suite.suite.status || 'In Progress'} />
-                <span class="text-sm text-neutral-600">
-                  {passed + failed + blocked} of {total} executed
-                </span>
-              </div>
+      <div class="p-4 sm:p-6 max-w-[1600px] mx-auto">
+        <div class="flex flex-col lg:flex-row gap-5 items-start">
+          {/* Wide-screen Master Rail: Test Runs List */}
+          <aside class="hidden lg:block w-[320px] xl:w-[350px] shrink-0 lg:sticky lg:top-[76px] max-h-[calc(100vh-96px)] overflow-y-auto scrollbar-thin space-y-3 pr-1" aria-label="Test suites list">
+            <div class="flex items-center justify-between px-1 mb-1">
+              <h2 class="text-[12px] font-semibold uppercase tracking-wider text-light-on-surface-muted dark:text-dark-on-surface-muted">
+                Test Suites ({allSuitesWithStats.length})
+              </h2>
+              <a href="/test-run" class="text-[12px] font-medium text-primary hover:underline">
+                View all
+              </a>
             </div>
-          </div>
-        </div>
-        
-        {/* Progress */}
-        <Card className="mb-4 sm:mb-6">
-          <div class="flex items-center justify-between mb-3 sm:mb-4">
-            <h3 class="text-base sm:text-lg font-semibold text-neutral-900">Execution Progress</h3>
-            <span class="text-xs sm:text-sm text-neutral-600">
+            {allSuitesWithStats.map((item) => {
+              const isSelected = item.id === suiteId;
+              const itemExecuted = item.stats.passed + item.stats.failed + item.stats.blocked;
+              const itemPct = item.stats.total > 0 ? Math.round((itemExecuted / item.stats.total) * 100) : 0;
+              return (
+                <a
+                  key={item.id}
+                  href={`/test-run/${item.id}`}
+                  aria-current={isSelected ? 'true' : undefined}
+                  class={`block rounded-lg border p-3.5 transition-colors ${
+                    isSelected
+                      ? 'bg-primary-tint/50 dark:bg-blue-950/30 border-primary ring-1 ring-primary/30'
+                      : 'bg-light-surface dark:bg-dark-surface border-light-border dark:border-dark-border hover:border-primary/40'
+                  }`}
+                >
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class={`text-[13px] font-semibold truncate ${isSelected ? 'text-primary dark:text-blue-300' : 'text-light-on-surface dark:text-dark-on-surface'}`}>
+                      {item.title}
+                    </span>
+                    <StatusBadge status={item.status || 'In Progress'} />
+                  </div>
+                  {item.description && (
+                    <p class="text-[12px] text-light-on-surface-secondary dark:text-dark-on-surface-secondary line-clamp-2 mb-2.5">
+                      {item.description}
+                    </p>
+                  )}
+                  <div class="bg-light-background dark:bg-dark-background border border-light-border/70 dark:border-dark-border rounded-md p-2.5 mb-2">
+                    <div class="flex items-center justify-between mb-1.5">
+                      <span class="text-[10px] font-semibold uppercase tracking-wider text-light-on-surface-muted">Execution Progress</span>
+                      <span class="font-mono text-[11px] font-semibold tabular-nums text-primary">{itemPct}%</span>
+                    </div>
+                    <div class="h-1.5 bg-light-surface-subtle dark:bg-dark-surface-subtle rounded-full overflow-hidden flex mb-2">
+                      {item.stats.passed > 0 && <div class="bg-passed h-full" style={`width: ${(item.stats.passed / item.stats.total) * 100}%`} />}
+                      {item.stats.failed > 0 && <div class="bg-failed h-full" style={`width: ${(item.stats.failed / item.stats.total) * 100}%`} />}
+                      {item.stats.blocked > 0 && <div class="bg-blocked h-full" style={`width: ${(item.stats.blocked / item.stats.total) * 100}%`} />}
+                    </div>
+                    <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 font-mono text-[11px] tabular-nums text-light-on-surface-secondary dark:text-dark-on-surface-secondary">
+                      <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-passed"></span>{item.stats.passed} passed</span>
+                      <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-failed"></span>{item.stats.failed} failed</span>
+                      <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-blocked"></span>{item.stats.blocked} blocked</span>
+                      <span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-untested/50"></span>{item.stats.notRun} untested</span>
+                    </div>
+                  </div>
+                  <span class="text-[11px] text-light-on-surface-muted dark:text-dark-on-surface-muted">{formatDate(item.createdAt)}</span>
+                </a>
+              );
+            })}
+          </aside>
+
+          {/* Right Detail Pane: Active Test Execution */}
+          <div class="flex-1 min-w-0 w-full space-y-5">
+            {/* Header */}
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 text-[12px] text-light-on-surface-muted dark:text-dark-on-surface-muted mb-1">
+                  <a href="/test-run" class="hover:text-primary transition-colors">Test Runs</a>
+                  <span>/</span>
+                  <span class="text-light-on-surface dark:text-dark-on-surface truncate">{suite.suite.title}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <h1 class="text-[22px] sm:text-[24px] font-semibold tracking-tight text-light-on-surface dark:text-dark-on-surface truncate">
+                    {suite.suite.title}
+                  </h1>
+                  <StatusBadge status={suite.suite.status || 'In Progress'} />
+                </div>
+                <p class="text-[12px] font-mono tabular-nums text-light-on-surface-secondary dark:text-dark-on-surface-secondary mt-1">
+                  {passed + failed + blocked} of {total} executed · {total > 0 ? Math.round(((passed + failed + blocked) / total) * 100) : 0}% complete
+                </p>
+              </div>
+              <a
+                href="/test-run"
+                class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-md bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle text-[13px] font-medium text-light-on-surface dark:text-dark-on-surface transition-colors shrink-0 self-start sm:self-auto"
+              >
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+                <span>All Test Runs</span>
+              </a>
+            </div>
+
+        {/* Execution Progress Card */}
+        <Card>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-[14px] font-semibold text-light-on-surface dark:text-dark-on-surface">Execution Progress</h3>
+            <span class="font-mono text-[13px] font-semibold tabular-nums text-primary">
               {total > 0 ? Math.round(((passed + failed + blocked) / total) * 100) : 0}% Complete
             </span>
           </div>
-          <div class="h-2.5 sm:h-3 bg-neutral-200 rounded-full overflow-hidden flex">
+          <div class="h-2.5 bg-light-surface-subtle dark:bg-dark-surface-subtle rounded-full overflow-hidden flex">
             {passed > 0 && (
-              <div class="bg-success-500 h-full" style={`width: ${(passed / total) * 100}%`} />
+              <div class="bg-passed h-full" style={`width: ${(passed / total) * 100}%`} />
             )}
             {failed > 0 && (
-              <div class="bg-danger-500 h-full" style={`width: ${(failed / total) * 100}%`} />
+              <div class="bg-failed h-full" style={`width: ${(failed / total) * 100}%`} />
             )}
             {blocked > 0 && (
-              <div class="bg-warning-500 h-full" style={`width: ${(blocked / total) * 100}%`} />
+              <div class="bg-blocked h-full" style={`width: ${(blocked / total) * 100}%`} />
             )}
           </div>
-          {/* Mobile: 2x2 grid, Desktop: horizontal */}
-          <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2 sm:gap-6 mt-3 sm:mt-4 text-xs sm:text-sm">
-            <span class="flex items-center gap-1.5 sm:gap-2">
-              <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-success-500"></span>
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-3 sm:gap-6 mt-3.5 font-mono text-[12px] tabular-nums text-light-on-surface-secondary dark:text-dark-on-surface-secondary">
+            <span class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-passed"></span>
               Passed: {passed}
             </span>
-            <span class="flex items-center gap-1.5 sm:gap-2">
-              <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-danger-500"></span>
+            <span class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-failed"></span>
               Failed: {failed}
             </span>
-            <span class="flex items-center gap-1.5 sm:gap-2">
-              <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-warning-500"></span>
+            <span class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-blocked"></span>
               Blocked: {blocked}
             </span>
-            <span class="flex items-center gap-1.5 sm:gap-2">
-              <span class="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-neutral-300"></span>
-              Not Run: {total - passed - failed - blocked}
+            <span class="flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-untested/50"></span>
+              Untested: {total - passed - failed - blocked}
             </span>
           </div>
         </Card>
-        
+
         {/* Test Entries */}
-        <div class="space-y-3 sm:space-y-4">
+        <div class="space-y-3">
           {entriesWithSteps.map(({ entry, testCase, steps }) => (
-            <Card key={entry.id} padding={false}>
+            <Card key={entry.id} padding={false} className="overflow-hidden">
               <div 
                 x-data={`{ 
                   expanded: false, 
@@ -576,17 +710,17 @@ export async function testRunExecutePage(c: Context<{ Bindings: Bindings }>) {
                               <div class="flex flex-col sm:flex-row sm:items-stretch">
                                 {/* Step Number - Horizontal bar on mobile, vertical on desktop */}
                                 <div 
-                                  class="flex sm:w-10 sm:flex-shrink-0 items-center justify-between sm:justify-center p-2 sm:p-0 border-b sm:border-b-0 sm:border-r border-neutral-200 transition-all duration-200"
-                                  style="background-color: #f5f5f5;"
+                                  class="flex sm:w-16 sm:px-2 sm:flex-shrink-0 items-center justify-between sm:justify-center p-2 sm:p-0 border-b sm:border-b-0 sm:border-r border-neutral-200 transition-all duration-200"
+                                  style="background-color: #f8fafc;"
                                   x-bind:style={`{
-                                    'background-color': stepResults[${index}]?.status === 'Passed' ? '#dcfce7' : stepResults[${index}]?.status === 'Failed' ? '#fee2e2' : stepResults[${index}]?.status === 'Blocked' ? '#fef3c7' : '#f5f5f5'
+                                    'background-color': stepResults[${index}]?.status === 'Passed' ? '#dcfce7' : stepResults[${index}]?.status === 'Failed' ? '#fee2e2' : stepResults[${index}]?.status === 'Blocked' ? '#fef3c7' : '#f8fafc'
                                   }`}
                                 >
                                   <span 
-                                    class="text-xs sm:text-sm font-bold transition-colors"
-                                    style="color: #525252;"
+                                    class="font-mono text-xs font-semibold whitespace-nowrap transition-colors"
+                                    style="color: #475569;"
                                     x-bind:style={`{
-                                      'color': stepResults[${index}]?.status === 'Passed' ? '#15803d' : stepResults[${index}]?.status === 'Failed' ? '#b91c1c' : stepResults[${index}]?.status === 'Blocked' ? '#b45309' : '#525252'
+                                      'color': stepResults[${index}]?.status === 'Passed' ? '#166534' : stepResults[${index}]?.status === 'Failed' ? '#991b1b' : stepResults[${index}]?.status === 'Blocked' ? '#92400e' : '#475569'
                                     }`}
                                   >
                                     Step {step.stepNumber}
@@ -736,27 +870,37 @@ export async function testRunExecutePage(c: Context<{ Bindings: Bindings }>) {
                       </div>
                     )}
                     
-                    {/* Overall Notes */}
-                    {canEdit && (
-                      <div class="bg-white rounded-lg border border-neutral-200 p-3 sm:p-4">
-                        <label class="block text-xs sm:text-sm font-medium text-neutral-700 mb-1.5 sm:mb-2">
+                    {/* Overall Notes (Editable or Read-only Actual Result) */}
+                    {canEdit ? (
+                      <div class="bg-light-surface dark:bg-dark-surface rounded-lg border border-light-border dark:border-dark-border p-3 sm:p-4">
+                        <label class="block text-xs sm:text-sm font-medium text-light-on-surface dark:text-dark-on-surface mb-1.5 sm:mb-2">
                           Overall Notes
                         </label>
                         <textarea
                           x-model="actualResult"
                           x-on:blur="saveStepResults()"
-                          class="w-full px-3 py-2 border border-neutral-300 rounded-lg text-xs sm:text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                          class="w-full px-3 py-2 border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface rounded-md text-xs sm:text-sm focus:ring-2 focus:ring-primary focus:border-primary"
                           rows={2}
                           placeholder="Enter overall notes or comments..."
                         >{entry.actualResult || ''}</textarea>
                       </div>
-                    )}
+                    ) : entry.actualResult ? (
+                      <div class="bg-light-surface dark:bg-dark-surface rounded-lg border border-light-border dark:border-dark-border p-3 sm:p-4">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-light-on-surface-muted dark:text-dark-on-surface-muted mb-1">
+                          Execution Notes / Actual Result
+                        </p>
+                        <p class="text-[13px] text-light-on-surface dark:text-dark-on-surface font-mono">
+                          {entry.actualResult}
+                        </p>
+                      </div>
+                    ) : null}
                   </div>
                 </div>
               </div>
             </Card>
           ))}
         </div>
+          </div>
         </div>
       </div>
     </Layout>

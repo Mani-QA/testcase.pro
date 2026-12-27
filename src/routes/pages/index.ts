@@ -11,14 +11,15 @@ import { reportsPage } from './reports';
 import { signInPage, signUpPage } from './auth';
 import { requirementsPage, requirementsNewPage, requirementsDetailPage } from './requirements';
 import { adminPage } from './admin';
+import { landingPage } from './landing';
 
 const pageRoutes = new Hono<{ Bindings: Bindings }>();
 
 // Apply auth middleware to all routes
 pageRoutes.use('*', authMiddleware);
 
-// Home redirect
-pageRoutes.get('/', (c) => c.redirect('/dashboard'));
+// Marketing Landing Page
+pageRoutes.get('/', landingPage);
 
 // Dashboard
 pageRoutes.get('/dashboard', dashboardPage);

@@ -22,7 +22,7 @@ export async function signInPage(c: Context<{ Bindings: Bindings }>) {
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Sign In | TestCase Pro</title>
-        <link rel="stylesheet" href="/static/styles.css" />
+        <link rel="stylesheet" href="/static/styles.css?v=20261227b" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body class="bg-gradient-to-br from-primary-50 to-secondary-50 min-h-screen flex items-center justify-center p-4">
@@ -140,7 +140,7 @@ export async function signUpPage(c: Context<{ Bindings: Bindings }>) {
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Sign Up | TestCase Pro</title>
-        <link rel="stylesheet" href="/static/styles.css" />
+        <link rel="stylesheet" href="/static/styles.css?v=20261227b" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
         {turnstileSiteKey && (
           <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>

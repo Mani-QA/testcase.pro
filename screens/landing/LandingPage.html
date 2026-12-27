@@ -1,0 +1,733 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TestCase Pro — Test Management Built for QA Teams &amp; AI Agents</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="30f61ccb89428d9b===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#1D4ED8',
+        'primary-tint': '#EFF6FF',
+        'passed': '#16A34A',
+        'passed-bg': '#DCFCE7',
+        'on-passed-bg': '#166534',
+        'failed': '#DC2626',
+        'failed-bg': '#FEE2E2',
+        'on-failed-bg': '#991B1B',
+        'blocked': '#D97706',
+        'blocked-bg': '#FEF3C7',
+        'on-blocked-bg': '#92400E',
+        'retest': '#7C3AED',
+        'retest-bg': '#EDE9FE',
+        'on-retest-bg': '#5B21B6',
+        'untested': '#64748B',
+        'untested-bg': '#F1F5F9',
+        'on-untested-bg': '#334155',
+        'light-background': '#F8FAFC',
+        'light-surface': '#FFFFFF',
+        'light-surface-subtle': '#F1F5F9',
+        'light-border': '#E2E8F0',
+        'light-border-strong': '#CBD5E1',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-secondary': '#475569',
+        'light-on-surface-muted': '#64748B',
+        'dark-background': '#0B1120',
+        'dark-surface': '#111827',
+        'dark-surface-subtle': '#1E293B',
+        'dark-border': '#1E293B',
+        'dark-border-strong': '#334155',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-secondary': '#94A3B8',
+        'dark-on-surface-muted': '#64748B',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'kpi': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'title-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'kpi-value': ['28px', { lineHeight: '34px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex flex-col bg-light-background dark:bg-dark-background">
+
+    <!-- 1. Sticky Top Navigation Bar (64px height, frosted glass backdrop) -->
+    <header class="sticky top-0 z-40 h-16 bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur border-b border-light-border dark:border-dark-border">
+      <div class="max-w-7xl mx-auto h-full px-lg flex items-center justify-between gap-md">
+        <!-- Left: Logo Mark + Wordmark -->
+        <a href="#top" class="flex items-center gap-sm shrink-0 focus:outline-none focus:ring-2 focus:ring-primary rounded px-xs py-xs">
+          <span class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">grid_view</span>
+          </span>
+          <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">TestCase Pro</span>
+        </a>
+
+        <!-- Center: Nav Links (Desktop) -->
+        <nav class="hidden lg:flex items-center gap-xl" aria-label="Primary landing navigation">
+          <a href="#features" class="font-label text-label-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors" data-design-text-token="label-md">Features</a>
+          <a href="#mcp" class="font-label text-label-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors" data-design-text-token="label-md">AI &amp; MCP</a>
+          <a href="#security" class="font-label text-label-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors" data-design-text-token="label-md">Security</a>
+          <a href="#architecture" class="font-label text-label-md text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors" data-design-text-token="label-md">Architecture</a>
+        </nav>
+
+        <!-- Right: Theme Toggle + Live Demo + Start Free + Mobile Hamburger -->
+        <div class="flex items-center gap-sm shrink-0">
+          <button type="button" onclick="toggleTheme()" aria-label="Toggle color theme" class="inline-flex items-center justify-center w-11 h-11 sm:w-9 sm:h-9 rounded hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle text-light-on-surface-secondary dark:text-dark-on-surface-secondary transition-colors focus:outline-none focus:ring-2 focus:ring-primary">
+            <span id="theme-icon" class="material-symbols-outlined text-[19px]" aria-hidden="true">dark_mode</span>
+          </button>
+
+          <a href="#dashboard" onclick="showToast(&#39;Launching Live Demo (/dashboard)&#39;)" class="hidden sm:inline-flex items-center justify-center min-h-[36px] px-md py-xs rounded border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle font-label text-label-sm text-light-on-surface dark:text-dark-on-surface transition-colors" data-design-text-token="label-sm">Live Demo</a>
+
+          <a href="#signup" onclick="showToast(&#39;Opening workspace signup (/auth/signup)&#39;)" class="hidden sm:inline-flex items-center justify-center min-h-[36px] px-md py-xs rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-sm transition-colors" data-design-text-token="label-sm">Start Free</a>
+
+          <button type="button" onclick="toggleMobileMenu()" aria-label="Toggle navigation menu" aria-expanded="false" id="mobile-menu-btn" class="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle text-light-on-surface-secondary dark:text-dark-on-surface-secondary">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu (< lg) -->
+      <div id="mobile-menu" class="hidden lg:hidden bg-light-surface dark:bg-dark-surface border-b border-light-border dark:border-dark-border px-lg py-md flex flex-col gap-sm">
+        <a href="#features" onclick="toggleMobileMenu()" class="min-h-[44px] flex items-center font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Features</a>
+        <a href="#mcp" onclick="toggleMobileMenu()" class="min-h-[44px] flex items-center font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">AI &amp; MCP</a>
+        <a href="#security" onclick="toggleMobileMenu()" class="min-h-[44px] flex items-center font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Security</a>
+        <a href="#architecture" onclick="toggleMobileMenu()" class="min-h-[44px] flex items-center font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Architecture</a>
+        <div class="pt-sm border-t border-light-border dark:border-dark-border flex items-center gap-sm">
+          <a href="#dashboard" onclick="showToast(&#39;Launching Live Demo (/dashboard)&#39;)" class="flex-1 inline-flex items-center justify-center min-h-[44px] px-md rounded bg-primary text-on-primary font-label text-label-md" data-design-text-token="label-md">Try Demo</a>
+          <a href="#signup" onclick="showToast(&#39;Opening signup (/auth/signup)&#39;)" class="flex-1 inline-flex items-center justify-center min-h-[44px] px-md rounded border border-light-border dark:border-dark-border font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Start Free</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+
+      <!-- 2. HERO SECTION -->
+      <section class="bg-light-background dark:bg-dark-background border-b border-light-border dark:border-dark-border pt-2xl pb-3xl px-lg">
+        <div class="max-w-7xl mx-auto flex flex-col items-center text-center gap-lg">
+          <!-- Eyebrow Pill -->
+          <div class="inline-flex items-center gap-xs px-md py-xs rounded-full bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border font-mono text-mono-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="mono-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+            <span>Open Source MIT · Built on Cloudflare Workers · Native MCP Server</span>
+          </div>
+
+          <!-- Headline -->
+          <h1 class="max-w-[820px] font-headline text-3xl sm:text-5xl font-semibold tracking-tight text-light-on-surface dark:text-dark-on-surface leading-tight">
+            Test management built for QA teams and AI agents.
+          </h1>
+
+          <!-- Subheadline -->
+          <p class="max-w-[700px] font-body text-body-md sm:text-base text-light-on-surface-secondary dark:text-dark-on-surface-secondary leading-relaxed">
+            Turn requirements into structured test cases with streaming AI, run suites in a wide-screen execution workspace, and connect Gemini Spark or IDE agents directly via MCP. Runs globally on a single Cloudflare Worker.
+          </p>
+
+          <!-- Primary CTA Group -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-start justify-center gap-md w-full sm:w-auto pt-xs">
+            <div class="flex flex-col items-center gap-xs">
+              <a href="#dashboard" onclick="showToast(&#39;Launching Live Demo (/dashboard)&#39;)" class="w-full sm:w-auto inline-flex items-center justify-center gap-xs min-h-[44px] px-xl py-sm rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-md transition-colors" data-design-text-token="label-md">
+                <span>Explore Live Demo</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+              <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-sm">No signup required</span>
+            </div>
+
+            <a href="#signup" onclick="showToast(&#39;Opening free workspace creation (/auth/signup)&#39;)" class="w-full sm:w-auto inline-flex items-center justify-center min-h-[44px] px-xl py-sm rounded bg-light-surface dark:bg-dark-surface hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle border border-light-border-strong dark:border-dark-border-strong font-label text-label-md text-light-on-surface dark:text-dark-on-surface transition-colors" data-design-text-token="label-md">Create Free Workspace</a>
+          </div>
+        </div>
+
+        <!-- Hero Visual: Framed Browser Window Preview of /dashboard -->
+        <div class="max-w-[1440px] mx-auto mt-2xl relative">
+          <div class="bg-light-surface dark:bg-dark-surface border border-light-border-strong dark:border-dark-border-strong rounded-lg overflow-hidden">
+            <!-- Browser Chrome -->
+            <div class="h-10 bg-light-surface-subtle dark:bg-dark-background border-b border-light-border dark:border-dark-border px-md flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-xs">
+                <span class="w-2.5 h-2.5 rounded-full bg-light-border-strong dark:bg-dark-border-strong"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-light-border-strong dark:bg-dark-border-strong"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-light-border-strong dark:bg-dark-border-strong"></span>
+              </div>
+              <div class="px-md py-xs rounded bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted truncate" data-design-text-token="mono-sm">
+                https://testcase.pro/dashboard
+              </div>
+              <div class="hidden sm:inline-flex items-center gap-xs px-sm py-xs rounded bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border font-mono text-mono-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="mono-sm">
+                <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">terminal</span>
+                <span>⌘K Quick Jump</span>
+              </div>
+            </div>
+
+            <!-- Simulated Dashboard Workspace -->
+            <div class="p-md sm:p-lg lg:p-xl bg-light-background dark:bg-dark-background flex flex-col gap-lg text-left">
+              <!-- 4 KPI Cards -->
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-md">
+                <div class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-md flex flex-col gap-xs">
+                  <span class="font-label text-label-sm text-light-on-surface-muted" data-design-text-token="label-sm">Test Cases</span>
+                  <div class="flex items-baseline justify-between gap-xs">
+                    <span class="font-kpi text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-md">428</span>
+                    <span class="font-mono text-mono-sm text-on-passed-bg bg-passed-bg px-xs rounded tabular-nums" data-design-text-token="mono-sm">+18</span>
+                  </div>
+                </div>
+                <div class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-md flex flex-col gap-xs">
+                  <span class="font-label text-label-sm text-light-on-surface-muted" data-design-text-token="label-sm">Pass Rate</span>
+                  <div class="flex items-baseline justify-between gap-xs">
+                    <span class="font-kpi text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-md">87.4%</span>
+                    <span class="font-mono text-mono-sm text-on-passed-bg bg-passed-bg px-xs rounded tabular-nums" data-design-text-token="mono-sm">+3.2%</span>
+                  </div>
+                </div>
+                <div class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-md flex flex-col gap-xs">
+                  <span class="font-label text-label-sm text-light-on-surface-muted" data-design-text-token="label-sm">Test Suites</span>
+                  <div class="flex items-baseline justify-between gap-xs">
+                    <span class="font-kpi text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-md">14</span>
+                    <span class="font-mono text-mono-sm text-light-on-surface-muted tabular-nums" data-design-text-token="mono-sm">4 active</span>
+                  </div>
+                </div>
+                <div class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-md flex flex-col gap-xs">
+                  <span class="font-label text-label-sm text-light-on-surface-muted" data-design-text-token="label-sm">Executed Runs</span>
+                  <div class="flex items-baseline justify-between gap-xs">
+                    <span class="font-kpi text-headline-md text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="headline-md">31</span>
+                    <span class="font-mono text-mono-sm text-on-failed-bg bg-failed-bg px-xs rounded tabular-nums" data-design-text-token="mono-sm">2 overdue</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Middle Analytics Preview: Doughnut + 30-Day Trend -->
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-md">
+                <!-- 30-Day Execution Trend -->
+                <div class="lg:col-span-8 bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-md flex flex-col gap-sm">
+                  <div class="flex items-center justify-between">
+                    <span class="font-title text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">30-Day Execution Trend</span>
+                    <span class="font-mono text-mono-sm text-light-on-surface-muted tabular-nums" data-design-text-token="mono-sm">Nov 27 – Dec 27</span>
+                  </div>
+                  <svg viewBox="0 0 600 120" class="w-full h-28" role="img" aria-label="30-day execution trend chart">
+                    <line x1="0" y1="30" x2="600" y2="30" stroke="#E2E8F0" stroke-dasharray="4 4"></line>
+                    <line x1="0" y1="65" x2="600" y2="65" stroke="#E2E8F0" stroke-dasharray="4 4"></line>
+                    <line x1="0" y1="100" x2="600" y2="100" stroke="#E2E8F0"></line>
+                    <polyline fill="none" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="10,92 85,80 160,72 235,64 310,58 385,42 460,36 535,28 590,22"></polyline>
+                    <polyline fill="none" stroke="#16A34A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="10,96 85,88 160,82 235,76 310,68 385,54 460,46 535,38 590,32"></polyline>
+                  </svg>
+                </div>
+
+                <!-- Status Distribution Doughnut -->
+                <div class="lg:col-span-4 bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-md flex items-center justify-between gap-md">
+                  <svg width="96" height="96" viewBox="0 0 100 100" class="shrink-0" role="img" aria-label="Status distribution chart">
+                    <circle cx="50" cy="50" r="38" fill="none" stroke="#F1F5F9" stroke-width="12"></circle>
+                    <circle cx="50" cy="50" r="38" fill="none" stroke="#16A34A" stroke-width="12" stroke-dasharray="190 239" stroke-dashoffset="0" transform="rotate(-90 50 50)"></circle>
+                    <circle cx="50" cy="50" r="38" fill="none" stroke="#DC2626" stroke-width="12" stroke-dasharray="22 239" stroke-dashoffset="-190" transform="rotate(-90 50 50)"></circle>
+                    <circle cx="50" cy="50" r="38" fill="none" stroke="#D97706" stroke-width="12" stroke-dasharray="14 239" stroke-dashoffset="-212" transform="rotate(-90 50 50)"></circle>
+                  </svg>
+                  <div class="flex-1 flex flex-col gap-xs font-mono text-mono-sm tabular-nums">
+                    <div class="flex items-center justify-between"><span class="text-on-passed-bg dark:text-passed">Passed</span><span>87.4%</span></div>
+                    <div class="flex items-center justify-between"><span class="text-on-failed-bg dark:text-failed">Failed</span><span>6.2%</span></div>
+                    <div class="flex items-center justify-between"><span class="text-on-blocked-bg dark:text-blocked">Blocked</span><span>3.4%</span></div>
+                    <div class="flex items-center justify-between"><span class="text-light-on-surface-muted">Not Run</span><span>3.0%</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Recent Suites Table Preview -->
+              <div class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md overflow-hidden">
+                <div class="px-md py-sm border-b border-light-border dark:border-dark-border flex items-center justify-between">
+                  <span class="font-title text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Recent Test Suites</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-muted tabular-nums" data-design-text-token="mono-sm">Release v4.2 - Q4</span>
+                </div>
+                <div class="divide-y divide-light-border dark:divide-dark-border">
+                  <div class="px-md py-sm flex items-center justify-between gap-md">
+                    <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface truncate" data-design-text-token="label-sm">Checkout Flow &amp; Promo Engine</span>
+                    <div class="flex items-center gap-sm shrink-0">
+                      <div class="w-28 h-2 rounded-full bg-light-surface-subtle overflow-hidden flex">
+                        <div class="bg-passed h-full" style="width: 78%"></div>
+                        <div class="bg-failed h-full" style="width: 12%"></div>
+                        <div class="bg-blocked h-full" style="width: 10%"></div>
+                      </div>
+                      <span class="font-mono text-mono-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="mono-sm">78%</span>
+                    </div>
+                  </div>
+                  <div class="px-md py-sm flex items-center justify-between gap-md">
+                    <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface truncate" data-design-text-token="label-sm">Authentication &amp; SAML 2.0 SSO</span>
+                    <div class="flex items-center gap-sm shrink-0">
+                      <div class="w-28 h-2 rounded-full bg-light-surface-subtle overflow-hidden flex">
+                        <div class="bg-passed h-full" style="width: 96%"></div>
+                        <div class="bg-retest h-full" style="width: 4%"></div>
+                      </div>
+                      <span class="font-mono text-mono-sm text-light-on-surface-secondary tabular-nums" data-design-text-token="mono-sm">96%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ZERO-FRICTION GUEST SANDBOX BANNER -->
+      <section class="bg-light-surface dark:bg-dark-surface py-xl px-lg border-b border-light-border dark:border-dark-border">
+        <div class="max-w-7xl mx-auto">
+          <div class="bg-primary-tint dark:bg-dark-surface-subtle border border-primary/30 dark:border-dark-border-strong rounded-md p-lg flex flex-col lg:flex-row lg:items-center justify-between gap-md">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-md">
+              <span class="inline-flex items-center self-start sm:self-center px-sm py-xs rounded-full bg-light-surface dark:bg-dark-surface border border-primary/30 text-primary dark:text-dark-on-surface font-label text-label-sm shrink-0" data-design-text-token="label-sm">Interactive Sandbox</span>
+              <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">
+                Test drive the <strong>CloudShop Core</strong> workspace right now: 8 requirements, 16 test cases, 4 suites, and 31 live execution records with zero account setup.
+              </p>
+            </div>
+            <a href="#dashboard" onclick="showToast(&#39;Launching CloudShop Core Guest Mode&#39;)" class="inline-flex items-center justify-center gap-xs min-h-[44px] sm:min-h-[38px] px-lg py-xs rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-sm shrink-0 transition-colors" data-design-text-token="label-sm">
+              <span>Launch Guest Mode</span>
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. CORE WORKFLOW BENTO GRID -->
+      <section id="features" class="bg-light-background dark:bg-dark-background py-3xl px-lg border-b border-light-border dark:border-dark-border">
+        <div class="max-w-7xl mx-auto flex flex-col gap-2xl">
+          <div class="flex flex-col gap-sm max-w-[680px]">
+            <span class="font-mono text-mono-sm text-primary uppercase tracking-wider" data-design-text-token="mono-sm">Core Workflow</span>
+            <h2 class="font-headline text-2xl sm:text-3xl font-semibold text-light-on-surface dark:text-dark-on-surface">
+              Everything QA teams need, nothing that slows them down
+            </h2>
+          </div>
+
+          <!-- Asymmetric 6-Card Bento Grid (2 wide + 4 standard) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-lg">
+
+            <!-- Card 1 (Wide) -->
+            <article class="lg:col-span-6 bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-lg flex flex-col justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">AI Test Case Generation from Requirements</h3>
+                <p class="font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="body-sm">
+                  Write user stories with acceptance criteria (<span class="font-mono text-mono-sm">REQ-001</span>) and stream structured test cases in real time via Cloudflare Workers AI.
+                </p>
+              </div>
+              <!-- Embedded SSE Progress Mini-UI -->
+              <div class="bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border rounded p-md flex flex-col gap-xs font-mono text-mono-sm">
+                <div class="flex items-center justify-between gap-sm">
+                  <span class="text-light-on-surface dark:text-dark-on-surface">1. Reading REQ-004 acceptance criteria</span>
+                  <span class="px-xs py-0.5 rounded bg-passed-bg text-on-passed-bg">Done</span>
+                </div>
+                <div class="flex items-center justify-between gap-sm">
+                  <span class="text-light-on-surface dark:text-dark-on-surface">2. Synthesizing edge &amp; negative scenarios</span>
+                  <span class="px-xs py-0.5 rounded bg-passed-bg text-on-passed-bg">Done</span>
+                </div>
+                <div class="flex items-center justify-between gap-sm">
+                  <span class="text-primary">3. Creating 6 linked cases (TC-411..416)</span>
+                  <span class="px-xs py-0.5 rounded bg-primary-tint text-primary">Streaming</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 2 (Wide) -->
+            <article class="lg:col-span-6 bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-lg flex flex-col justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <h3 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Wide-Screen Active Execution</h3>
+                <p class="font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="body-sm">
+                  Execute test suites without losing context. Switch suites from a sticky left rail while logging step-level Pass, Fail, Blocked results and actual notes.
+                </p>
+              </div>
+              <!-- Embedded Master-Detail Split Preview -->
+              <div class="bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border rounded p-md grid grid-cols-12 gap-sm">
+                <div class="col-span-5 flex flex-col gap-xs border-r border-light-border dark:border-dark-border pr-sm">
+                  <div class="flex items-center justify-between font-mono text-mono-sm"><span>Auth</span><span>100%</span></div>
+                  <div class="w-full h-1.5 rounded-full bg-passed"></div>
+                  <div class="flex items-center justify-between font-mono text-mono-sm mt-xs"><span>Checkout</span><span>74%</span></div>
+                  <div class="w-full h-1.5 rounded-full bg-light-surface-subtle overflow-hidden flex"><div class="bg-passed w-3/4"></div><div class="bg-failed w-1/6"></div></div>
+                </div>
+                <div class="col-span-7 flex flex-col gap-xs font-mono text-mono-sm">
+                  <div class="flex items-center justify-between"><span>STEP 1 · Open /checkout</span><span class="px-xs rounded bg-passed-bg text-on-passed-bg">PASS</span></div>
+                  <div class="flex items-center justify-between"><span>STEP 2 · Apply SAVE20</span><span class="px-xs rounded bg-failed-bg text-on-failed-bg">FAIL</span></div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Card 3 -->
+            <article class="lg:col-span-3 bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-lg flex flex-col gap-sm">
+              <span class="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">account_tree</span>
+              <h3 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Nested Test Plans &amp; Bulk CSV</h3>
+              <p class="font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="body-sm">
+                Organize suites in recursive folder trees with preconditions, priorities, automation flags, tags, and instant CSV import/export.
+              </p>
+            </article>
+
+            <!-- Card 4 -->
+            <article class="lg:col-span-3 bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-lg flex flex-col gap-sm">
+              <span class="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">monitoring</span>
+              <h3 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Executive Reports &amp; Traceability</h3>
+              <p class="font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="body-sm">
+                Track pass rates, priority distribution, and 30-day trends. Filter test cases by status or automation and export clean CSV reports in one click.
+              </p>
+            </article>
+
+            <!-- Card 5 -->
+            <article class="lg:col-span-3 bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-lg flex flex-col gap-sm">
+              <span class="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">keyboard_command_key</span>
+              <h3 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Keyboard-First Navigation</h3>
+              <p class="font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="body-sm">
+                Jump anywhere with <span class="font-mono text-mono-sm">Cmd+K</span>, toggle Light and Dark themes without flash, and collapse the sidebar to an icon rail for maximum screen space.
+              </p>
+            </article>
+
+            <!-- Card 6 -->
+            <article class="lg:col-span-3 bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-lg flex flex-col gap-sm">
+              <span class="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">lock</span>
+              <h3 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Private &amp; Public Resource Controls</h3>
+              <p class="font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="body-sm">
+                Keep sensitive release suites private to specific owners and granted team members, or share openly across your organization.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. AI AGENT & MCP SERVER SPOTLIGHT (Dark Contrast Section on #0F172A) -->
+      <section id="mcp" class="bg-light-on-surface text-dark-on-surface border-b border-dark-border py-3xl px-lg">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-2xl items-center">
+          <div class="lg:col-span-6 flex flex-col gap-md">
+            <span class="font-mono text-mono-sm text-primary-tint uppercase tracking-wider" data-design-text-token="mono-sm">MODEL CONTEXT PROTOCOL (/mcp)</span>
+            <h2 class="font-headline text-2xl sm:text-3xl font-semibold text-dark-on-surface">
+              Let your AI agents read plans and record test results.
+            </h2>
+            <p class="font-body text-body-md text-dark-on-surface-secondary leading-relaxed" data-design-text-token="body-md">
+              TestCase Pro includes a built-in JSON-RPC 2.0 MCP server with SSE transport. Connect Gemini Spark, Claude Code, or custom QA automation harnesses using scoped <code class="font-mono text-mono-sm text-dark-on-surface">tcm_live_</code> API keys.
+            </p>
+            <ul class="flex flex-col gap-sm pt-xs">
+              <li class="flex items-center gap-sm flex-wrap">
+                <span class="px-sm py-xs rounded bg-dark-surface border border-dark-border-strong font-mono text-mono-sm text-primary-tint" data-design-text-token="mono-sm">suites_* · plans_* · cases_*</span>
+                <span class="font-body text-body-sm text-dark-on-surface-secondary" data-design-text-token="body-sm">Manage suites, plans, and cases</span>
+              </li>
+              <li class="flex items-center gap-sm flex-wrap">
+                <span class="px-sm py-xs rounded bg-dark-surface border border-dark-border-strong font-mono text-mono-sm text-primary-tint" data-design-text-token="mono-sm">runs_* · results_record</span>
+                <span class="font-body text-body-sm text-dark-on-surface-secondary" data-design-text-token="body-sm">Trigger runs and log step outcomes</span>
+              </li>
+              <li class="flex items-center gap-sm flex-wrap">
+                <span class="px-sm py-xs rounded bg-dark-surface border border-dark-border-strong font-mono text-mono-sm text-primary-tint" data-design-text-token="mono-sm">attachments_upload</span>
+                <span class="font-body text-body-sm text-dark-on-surface-secondary" data-design-text-token="body-sm">Upload test evidence directly to R2</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="lg:col-span-6">
+            <div class="bg-dark-surface border border-dark-border-strong rounded-md overflow-hidden">
+              <div class="px-md py-sm bg-dark-background border-b border-dark-border flex items-center justify-between">
+                <span class="font-mono text-mono-sm text-dark-on-surface-secondary" data-design-text-token="mono-sm">mcp-client.json · JSON-RPC 2.0</span>
+                <button type="button" onclick="showToast(&#39;Copied MCP client config snippet&#39;)" class="inline-flex items-center gap-xs px-sm py-xs rounded bg-dark-surface-subtle hover:bg-dark-border font-label text-label-sm text-dark-on-surface">
+                  <span class="material-symbols-outlined text-[14px]" aria-hidden="true">content_copy</span>
+                  <span data-design-text-token="label-sm">Copy</span>
+                </button>
+              </div>
+              <pre class="p-md font-mono text-mono-sm text-dark-on-surface overflow-x-auto leading-relaxed"><code>{
+  &#34;mcpServers&#34;: {
+    &#34;testcase-pro&#34;: {
+      &#34;url&#34;: &#34;https://testcase.pro/mcp&#34;,
+      &#34;headers&#34;: {
+        &#34;Authorization&#34;: &#34;Bearer tcm_live_****&#34;
+      }
+    }
+  }
+}
+
+// Sample JSON-RPC 2.0 call
+{
+  &#34;jsonrpc&#34;: &#34;2.0&#34;,
+  &#34;method&#34;: &#34;tools/call&#34;,
+  &#34;params&#34;: {
+    &#34;name&#34;: &#34;results_record&#34;,
+    &#34;arguments&#34;: { &#34;runId&#34;: &#34;RUN-01&#34;, &#34;caseId&#34;: &#34;TC-104&#34;, &#34;status&#34;: &#34;passed&#34; }
+  }
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. ENTERPRISE MULTI-TENANCY, RBAC AND SECURITY -->
+      <section id="security" class="bg-light-surface dark:bg-dark-surface py-3xl px-lg border-b border-light-border dark:border-dark-border">
+        <div class="max-w-7xl mx-auto flex flex-col gap-2xl">
+          <div class="flex flex-col gap-sm max-w-[680px]">
+            <span class="font-mono text-mono-sm text-primary uppercase tracking-wider" data-design-text-token="mono-sm">Enterprise Security</span>
+            <h2 class="font-headline text-2xl sm:text-3xl font-semibold text-light-on-surface dark:text-dark-on-surface">
+              Multi-tenant isolation and hardened security by default.
+            </h2>
+          </div>
+
+          <!-- Role Matrix Table (Desktop) -->
+          <div class="hidden md:block bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border rounded-md overflow-hidden">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface">
+                  <th class="py-md px-lg font-label text-label-sm text-light-on-surface-muted" data-design-text-token="label-sm">Role</th>
+                  <th class="py-md px-lg font-label text-label-sm text-light-on-surface-muted" data-design-text-token="label-sm">Permissions Summary</th>
+                  <th class="py-md px-lg font-label text-label-sm text-light-on-surface-muted" data-design-text-token="label-sm">Private Suites</th>
+                  <th class="py-md px-lg font-label text-label-sm text-light-on-surface-muted" data-design-text-token="label-sm">API / MCP Keys</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-border dark:divide-dark-border font-body text-body-sm">
+                <tr>
+                  <td class="py-md px-lg font-mono text-mono-sm text-primary">admin</td>
+                  <td class="py-md px-lg text-light-on-surface dark:text-dark-on-surface">Manage users, API keys, MCP setup, and all organization resources.</td>
+                  <td class="py-md px-lg text-on-passed-bg dark:text-passed font-mono text-mono-sm">Full Access</td>
+                  <td class="py-md px-lg text-on-passed-bg dark:text-passed font-mono text-mono-sm">Create &amp; Revoke</td>
+                </tr>
+                <tr>
+                  <td class="py-md px-lg font-mono text-mono-sm text-primary">manager</td>
+                  <td class="py-md px-lg text-light-on-surface dark:text-dark-on-surface">Create, edit, and delete suites, plans, cases, and runs.</td>
+                  <td class="py-md px-lg text-light-on-surface-secondary font-mono text-mono-sm">Owner / Grant</td>
+                  <td class="py-md px-lg text-light-on-surface-secondary font-mono text-mono-sm">Read Scoped</td>
+                </tr>
+                <tr>
+                  <td class="py-md px-lg font-mono text-mono-sm text-primary">tester</td>
+                  <td class="py-md px-lg text-light-on-surface dark:text-dark-on-surface">Create and update test resources and execute runs. Private access by grant.</td>
+                  <td class="py-md px-lg text-light-on-surface-secondary font-mono text-mono-sm">By Grant</td>
+                  <td class="py-md px-lg text-light-on-surface-muted font-mono text-mono-sm">—</td>
+                </tr>
+                <tr>
+                  <td class="py-md px-lg font-mono text-mono-sm text-primary">viewer</td>
+                  <td class="py-md px-lg text-light-on-surface dark:text-dark-on-surface">Read-only access to permitted dashboards, cases, and reports.</td>
+                  <td class="py-md px-lg text-light-on-surface-muted font-mono text-mono-sm">By Grant</td>
+                  <td class="py-md px-lg text-light-on-surface-muted font-mono text-mono-sm">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Role Matrix Cards (Mobile) -->
+          <div class="md:hidden grid grid-cols-1 gap-sm">
+            <div class="bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border rounded-md p-md flex flex-col gap-xs">
+              <span class="font-mono text-mono-sm text-primary">admin</span>
+              <p class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Manage users, API keys, MCP setup, and all organization resources.</p>
+            </div>
+            <div class="bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border rounded-md p-md flex flex-col gap-xs">
+              <span class="font-mono text-mono-sm text-primary">manager</span>
+              <p class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Create, edit, and delete suites, plans, cases, and runs.</p>
+            </div>
+            <div class="bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border rounded-md p-md flex flex-col gap-xs">
+              <span class="font-mono text-mono-sm text-primary">tester</span>
+              <p class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Create and update test resources and execute runs. Private access by grant.</p>
+            </div>
+            <div class="bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border rounded-md p-md flex flex-col gap-xs">
+              <span class="font-mono text-mono-sm text-primary">viewer</span>
+              <p class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface">Read-only access to permitted dashboards, cases, and reports.</p>
+            </div>
+          </div>
+
+          <!-- 4 Security Highlight Tiles -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md">
+            <div class="bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border rounded-md p-lg flex flex-col gap-sm">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">key</span>
+              <h3 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Scoped API Keys</h3>
+              <p class="font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="body-sm">Constant-time SHA-256 hashed <span class="font-mono text-mono-sm">tcm_live_</span> keys with read, write, or admin scopes.</p>
+            </div>
+            <div class="bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border rounded-md p-lg flex flex-col gap-sm">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">verified_user</span>
+              <h3 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Hardened Auth</h3>
+              <p class="font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="body-sm">HttpOnly SameSite=Strict JWT cookies and PBKDF2 password hashing.</p>
+            </div>
+            <div class="bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border rounded-md p-lg flex flex-col gap-sm">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">shield</span>
+              <h3 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Anti-Spam Signup Guard</h3>
+              <p class="font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="body-sm">Layered KV rate limits, HMAC form timing tokens, honeypot fields, and optional Cloudflare Turnstile.</p>
+            </div>
+            <div class="bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border rounded-md p-lg flex flex-col gap-sm">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">cloud_done</span>
+              <h3 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Validated Attachments</h3>
+              <p class="font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="body-sm">Magic-byte MIME verification up to 10 MB stored privately in Cloudflare R2 via signed upload tokens.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. EDGE ARCHITECTURE STRIP -->
+      <section id="architecture" class="bg-light-background dark:bg-dark-background py-3xl px-lg border-b border-light-border dark:border-dark-border">
+        <div class="max-w-7xl mx-auto flex flex-col items-center text-center gap-lg">
+          <div class="flex flex-col gap-xs">
+            <span class="font-mono text-mono-sm text-primary uppercase tracking-wider" data-design-text-token="mono-sm">Edge Architecture</span>
+            <h2 class="font-headline text-2xl sm:text-3xl font-semibold text-light-on-surface dark:text-dark-on-surface">
+              One Worker. Zero Cold-Start Bloat.
+            </h2>
+          </div>
+
+          <div class="w-full flex flex-wrap items-center justify-center gap-sm">
+            <span class="px-md py-sm rounded bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="mono-sm">Hono SSR + REST API</span>
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-muted" aria-hidden="true">arrow_forward</span>
+            <span class="px-md py-sm rounded bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="mono-sm">Cloudflare D1 (SQLite)</span>
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-muted" aria-hidden="true">arrow_forward</span>
+            <span class="px-md py-sm rounded bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="mono-sm">Cloudflare R2 (Attachments)</span>
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-muted" aria-hidden="true">arrow_forward</span>
+            <span class="px-md py-sm rounded bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="mono-sm">Cloudflare KV (Rate Limits &amp; Tokens)</span>
+            <span class="material-symbols-outlined text-[18px] text-light-on-surface-muted" aria-hidden="true">arrow_forward</span>
+            <span class="px-md py-sm rounded bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="mono-sm">Workers AI (Llama 3)</span>
+          </div>
+
+          <p class="max-w-[660px] font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="body-sm">
+            Fast server-rendered pages, zero external database hops, and MIT open-source self-hosting in minutes via <code class="font-mono text-mono-sm">wrangler deploy</code>.
+          </p>
+        </div>
+      </section>
+
+      <!-- 8. FINAL CALL-TO-ACTION BANNER -->
+      <section class="bg-light-surface dark:bg-dark-surface py-3xl px-lg">
+        <div class="max-w-5xl mx-auto bg-light-on-surface border border-dark-border border-t-4 border-t-primary rounded-lg p-2xl sm:p-3xl flex flex-col items-center text-center gap-lg">
+          <h2 class="font-headline text-2xl sm:text-3xl font-semibold text-dark-on-surface">
+            Stop managing test cases in slow spreadsheets.
+          </h2>
+          <p class="max-w-[560px] font-body text-body-md text-dark-on-surface-secondary" data-design-text-token="body-md">
+            Try the live CloudShop Core demo in 5 seconds or spin up your own team workspace for free.
+          </p>
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-md w-full sm:w-auto">
+            <a href="#dashboard" onclick="showToast(&#39;Launching Live Demo (/dashboard)&#39;)" class="inline-flex items-center justify-center gap-xs min-h-[44px] px-xl py-sm rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-md transition-colors" data-design-text-token="label-md">Launch Live Demo</a>
+            <a href="#signup" onclick="showToast(&#39;Opening organization signup (/auth/signup)&#39;)" class="inline-flex items-center justify-center min-h-[44px] px-xl py-sm rounded border border-dark-border-strong text-dark-on-surface hover:bg-dark-surface-subtle font-label text-label-md transition-colors" data-design-text-token="label-md">Create Organization</a>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 9. MINIMAL 4-COLUMN FOOTER -->
+    <footer class="bg-light-background dark:bg-dark-background border-t border-light-border dark:border-dark-border py-2xl px-lg">
+      <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-xl">
+        <!-- Brand Column -->
+        <div class="flex flex-col gap-sm">
+          <div class="flex items-center gap-sm">
+            <span class="w-7 h-7 rounded bg-primary text-on-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">grid_view</span>
+            </span>
+            <span class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">TestCase Pro</span>
+          </div>
+          <p class="font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="body-sm">
+            Edge-native test case management for QA teams and AI agents.
+          </p>
+          <span class="self-start px-sm py-xs rounded bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border font-mono text-mono-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="mono-sm">MIT License</span>
+        </div>
+
+        <!-- Product Column -->
+        <div class="flex flex-col gap-sm">
+          <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Product</span>
+          <a href="#dashboard" class="font-body text-body-sm text-light-on-surface-secondary hover:text-primary" data-design-text-token="body-sm">Dashboard</a>
+          <a href="#requirements" class="font-body text-body-sm text-light-on-surface-secondary hover:text-primary" data-design-text-token="body-sm">Requirements</a>
+          <a href="#test-plan" class="font-body text-body-sm text-light-on-surface-secondary hover:text-primary" data-design-text-token="body-sm">Test Plans</a>
+          <a href="#test-run" class="font-body text-body-sm text-light-on-surface-secondary hover:text-primary" data-design-text-token="body-sm">Test Runs</a>
+          <a href="#reports" class="font-body text-body-sm text-light-on-surface-secondary hover:text-primary" data-design-text-token="body-sm">Reports</a>
+        </div>
+
+        <!-- Developers Column -->
+        <div class="flex flex-col gap-sm">
+          <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Developers</span>
+          <a href="#mcp" class="font-body text-body-sm text-light-on-surface-secondary hover:text-primary" data-design-text-token="body-sm">MCP Server (/mcp)</a>
+          <a href="#architecture" class="font-body text-body-sm text-light-on-surface-secondary hover:text-primary" data-design-text-token="body-sm">Architecture</a>
+          <a href="#self-host" class="font-body text-body-sm text-light-on-surface-secondary hover:text-primary" data-design-text-token="body-sm">Self-Host Guide</a>
+          <a href="https://github.com/Mani-QA/testcase.pro" class="font-body text-body-sm text-light-on-surface-secondary hover:text-primary" data-design-text-token="body-sm">GitHub</a>
+        </div>
+
+        <!-- Account Column -->
+        <div class="flex flex-col gap-sm">
+          <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Account</span>
+          <a href="#dashboard" class="font-body text-body-sm text-light-on-surface-secondary hover:text-primary" data-design-text-token="body-sm">Guest Demo</a>
+          <a href="#signin" class="font-body text-body-sm text-light-on-surface-secondary hover:text-primary" data-design-text-token="body-sm">Sign In</a>
+          <a href="#signup" class="font-body text-body-sm text-light-on-surface-secondary hover:text-primary" data-design-text-token="body-sm">Sign Up</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Feedback Toast -->
+  <div id="action-toast" role="status" aria-live="polite" class="hidden fixed bottom-lg right-lg z-50 bg-light-on-surface dark:bg-dark-surface text-light-surface dark:text-dark-on-surface border border-light-border dark:border-dark-border rounded-md px-lg py-md flex items-center gap-sm shadow-sm">
+    <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">info</span>
+    <span id="action-toast-text" class="font-label text-label-sm" data-design-text-token="label-sm">Action triggered</span>
+  </div>
+
+  <script>
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      const btn = document.getElementById('mobile-menu-btn');
+      if (!menu || !btn) return;
+      const isHidden = menu.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', isHidden ? 'false' : 'true');
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const icon = document.getElementById('theme-icon');
+      root.classList.toggle('dark');
+      if (icon) icon.textContent = root.classList.contains('dark') ? 'light_mode' : 'dark_mode';
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('action-toast');
+      const text = document.getElementById('action-toast-text');
+      if (!toast || !text) return;
+      text.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+    }
+  </script>
+
+
+</body></html>

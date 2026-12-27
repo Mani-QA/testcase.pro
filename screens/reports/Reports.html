@@ -1,0 +1,700 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports — TestCase Pro</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="30f61ccb89428d9b===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#1D4ED8',
+        'primary-tint': '#EFF6FF',
+        'passed': '#16A34A',
+        'passed-bg': '#DCFCE7',
+        'on-passed-bg': '#166534',
+        'failed': '#DC2626',
+        'failed-bg': '#FEE2E2',
+        'on-failed-bg': '#991B1B',
+        'blocked': '#D97706',
+        'blocked-bg': '#FEF3C7',
+        'on-blocked-bg': '#92400E',
+        'retest': '#7C3AED',
+        'retest-bg': '#EDE9FE',
+        'on-retest-bg': '#5B21B6',
+        'untested': '#64748B',
+        'untested-bg': '#F1F5F9',
+        'on-untested-bg': '#334155',
+        'light-background': '#F8FAFC',
+        'light-surface': '#FFFFFF',
+        'light-surface-subtle': '#F1F5F9',
+        'light-border': '#E2E8F0',
+        'light-border-strong': '#CBD5E1',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-secondary': '#475569',
+        'light-on-surface-muted': '#64748B',
+        'dark-background': '#0B1120',
+        'dark-surface': '#111827',
+        'dark-surface-subtle': '#1E293B',
+        'dark-border': '#1E293B',
+        'dark-border-strong': '#334155',
+        'dark-on-surface': '#F8FAFC',
+        'dark-on-surface-secondary': '#94A3B8',
+        'dark-on-surface-muted': '#64748B',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+        '4xl': '48px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'kpi': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '26px', letterSpacing: '-0.015em', fontWeight: '600' }],
+        'title-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'kpi-value': ['28px', { lineHeight: '34px', letterSpacing: '-0.02em', fontWeight: '700' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex bg-light-background dark:bg-dark-background">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="mobile-backdrop" class="fixed inset-0 z-40 bg-dark-background/50 hidden sm:hidden" onclick="toggleMobileDrawer(false)" aria-hidden="true"></div>
+
+    <!-- Left Navigation Sidebar (Exact Shell Parity) -->
+    <aside id="app-sidebar" aria-label="Primary Navigation" class="fixed sm:sticky top-0 left-0 z-50 sm:z-30 min-h-screen h-screen w-[240px] sm:w-[64px] lg:w-[240px] -translate-x-full sm:translate-x-0 bg-light-surface dark:bg-dark-surface border-r border-light-border dark:border-dark-border flex flex-col justify-between transition-transform duration-surface-enter shrink-0">
+      <div class="flex flex-col gap-md p-md">
+        <!-- Brand & Project Switcher -->
+        <div class="flex items-center justify-between gap-sm px-xs py-xs">
+          <button type="button" class="flex items-center gap-sm min-w-0 flex-1 rounded px-xs py-xs hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary text-left" aria-label="Switch project: CloudShop Core">
+            <span class="w-7 h-7 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+            </span>
+            <span class="sidebar-label sm:hidden lg:flex flex-col min-w-0 flex-1">
+              <span class="font-title text-label-md text-light-on-surface dark:text-dark-on-surface truncate" data-design-text-token="label-md">CloudShop Core</span>
+              <span class="font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted truncate" data-design-text-token="label-sm">TestCase Pro</span>
+            </span>
+            <span class="sidebar-label sm:hidden lg:inline-block material-symbols-outlined text-[16px] text-light-on-surface-muted" aria-hidden="true">unfold_more</span>
+          </button>
+
+          <button type="button" onclick="toggleMobileDrawer(false)" class="sm:hidden inline-flex items-center justify-center w-11 h-11 rounded text-light-on-surface-secondary hover:bg-light-surface-subtle" aria-label="Close navigation menu">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Global Search Trigger (Cmd+K) -->
+        <button type="button" class="flex items-center justify-between gap-sm w-full min-h-[40px] px-sm py-xs rounded bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border hover:border-light-border-strong dark:hover:border-dark-border-strong text-light-on-surface-muted dark:text-dark-on-surface-muted transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary" aria-label="Open global search">
+          <span class="flex items-center gap-sm min-w-0">
+            <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">search</span>
+            <span class="sidebar-label sm:hidden lg:inline font-body text-body-sm truncate" data-design-text-token="body-sm">Search cases...</span>
+          </span>
+          <kbd class="sidebar-label sm:hidden lg:inline-flex items-center px-xs py-xs rounded-sm bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border font-mono text-mono-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="mono-sm">⌘K</kbd>
+        </button>
+
+        <!-- Main Navigation Links -->
+        <nav class="flex flex-col gap-xs mt-xs" aria-label="Main menu">
+          <a href="#dashboard" class="flex items-center gap-md min-h-[44px] sm:min-h-[38px] px-sm py-sm rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">dashboard</span>
+            <span class="sidebar-label sm:hidden lg:inline truncate" data-design-text-token="label-md">Dashboard</span>
+          </a>
+
+          <a href="#requirements" class="flex items-center gap-md min-h-[44px] sm:min-h-[38px] px-sm py-sm rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">fact_check</span>
+            <span class="sidebar-label sm:hidden lg:inline truncate" data-design-text-token="label-md">Requirements</span>
+          </a>
+
+          <a href="#test-plans" class="flex items-center gap-md min-h-[44px] sm:min-h-[38px] px-sm py-sm rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">folder_open</span>
+            <span class="sidebar-label sm:hidden lg:inline truncate" data-design-text-token="label-md">Test Plans</span>
+          </a>
+
+          <a href="#test-runs" class="flex items-center gap-md min-h-[44px] sm:min-h-[38px] px-sm py-sm rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">play_circle</span>
+            <span class="sidebar-label sm:hidden lg:inline truncate" data-design-text-token="label-md">Test Runs</span>
+          </a>
+
+          <a href="#reports" aria-current="page" class="flex items-center gap-md min-h-[44px] sm:min-h-[38px] px-sm py-sm rounded bg-primary-tint dark:bg-dark-surface-subtle text-primary dark:text-dark-on-surface font-label text-label-md transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">bar_chart</span>
+            <span class="sidebar-label sm:hidden lg:inline truncate" data-design-text-token="label-md">Reports</span>
+          </a>
+
+          <a href="#defects" class="flex items-center justify-between gap-sm min-h-[44px] sm:min-h-[38px] px-sm py-sm rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+            <span class="flex items-center gap-md min-w-0">
+              <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">bug_report</span>
+              <span class="sidebar-label sm:hidden lg:inline truncate" data-design-text-token="label-md">Defects</span>
+            </span>
+            <span class="sidebar-label sm:hidden lg:inline-flex items-center px-sm py-xs rounded-full bg-failed-bg text-on-failed-bg font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">19</span>
+          </a>
+
+          <a href="#settings" class="flex items-center gap-md min-h-[44px] sm:min-h-[38px] px-sm py-sm rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+            <span class="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">settings</span>
+            <span class="sidebar-label sm:hidden lg:inline truncate" data-design-text-token="label-md">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Collapse Toggle -->
+      <div class="p-md border-t border-light-border dark:border-dark-border hidden sm:flex items-center justify-between">
+        <button id="sidebar-collapse-btn" type="button" onclick="toggleSidebarCollapse()" class="flex items-center gap-sm w-full min-h-[36px] px-sm py-xs rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle hover:text-light-on-surface dark:hover:text-dark-on-surface font-label text-label-sm transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary" aria-label="Toggle sidebar width">
+          <span id="collapse-icon" class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">left_panel_close</span>
+          <span class="sidebar-label sm:hidden lg:inline truncate" data-design-text-token="label-sm">Collapse</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 min-w-0 flex flex-col">
+
+      <!-- Top Header Bar (Exact Shell Parity) -->
+      <header class="sticky top-0 z-20 h-14 bg-light-surface dark:bg-dark-surface border-b border-light-border dark:border-dark-border px-lg lg:px-2xl flex items-center justify-between gap-md">
+        <div class="flex items-center gap-md min-w-0">
+          <button type="button" onclick="toggleMobileDrawer(true)" class="sm:hidden inline-flex items-center justify-center w-11 h-11 -ml-sm rounded text-light-on-surface-secondary hover:bg-light-surface-subtle focus:outline-none focus:ring-2 focus:ring-primary" aria-label="Open navigation menu">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+          </button>
+
+          <nav aria-label="Breadcrumb" class="flex items-center gap-xs min-w-0">
+            <span class="hidden md:inline font-body text-body-sm text-light-on-surface-muted dark:text-dark-on-surface-muted truncate" data-design-text-token="body-sm">CloudShop Core</span>
+            <span class="hidden md:inline text-light-on-surface-muted dark:text-dark-on-surface-muted" aria-hidden="true">/</span>
+            <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface truncate" data-design-text-token="label-md">Reports</span>
+          </nav>
+
+          <span class="hidden sm:inline-flex items-center gap-xs px-sm py-xs rounded-full bg-light-surface-subtle dark:bg-dark-surface-subtle border border-light-border dark:border-dark-border font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="label-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm">Release v4.2 - Q4</span>
+          </span>
+        </div>
+
+        <div class="flex items-center gap-sm shrink-0">
+          <button type="button" class="hidden sm:inline-flex items-center gap-xs min-h-[36px] px-md py-xs rounded bg-light-surface dark:bg-dark-surface hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle border border-light-border dark:border-dark-border font-label text-label-sm text-light-on-surface dark:text-dark-on-surface transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-sm">Create</span>
+          </button>
+
+          <button type="button" onclick="toggleTheme()" class="inline-flex items-center justify-center w-11 h-11 sm:w-9 sm:h-9 rounded hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle text-light-on-surface-secondary dark:text-dark-on-surface-secondary transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary" aria-label="Toggle color theme">
+            <span id="theme-icon" class="material-symbols-outlined text-[19px]" aria-hidden="true">dark_mode</span>
+          </button>
+
+          <button type="button" class="relative inline-flex items-center justify-center w-11 h-11 sm:w-9 sm:h-9 rounded hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle text-light-on-surface-secondary dark:text-dark-on-surface-secondary transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary" aria-label="Notifications: 2 unread alerts">
+            <span class="material-symbols-outlined text-[19px]" aria-hidden="true">notifications</span>
+            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-failed" aria-hidden="true"></span>
+          </button>
+
+          <button type="button" class="flex items-center gap-sm pl-xs pr-sm py-xs rounded hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary" aria-label="User menu: Elena Vance">
+            <span class="w-7 h-7 rounded-full bg-primary-tint dark:bg-dark-surface-subtle text-primary dark:text-dark-on-surface border border-light-border dark:border-dark-border flex items-center justify-center font-label text-label-sm" data-design-text-token="label-sm">EV</span>
+            <span class="hidden md:inline font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Elena Vance</span>
+            <span class="hidden md:inline-block material-symbols-outlined text-[16px] text-light-on-surface-muted" aria-hidden="true">expand_more</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Page Content Container -->
+      <main class="flex-1 w-full max-w-[1680px] mx-auto px-lg lg:px-2xl py-lg lg:py-xl flex flex-col gap-lg">
+
+        <!-- 1. Header and Global Filters -->
+        <section class="flex flex-col gap-md">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-md">
+            <div class="flex flex-col gap-xs">
+              <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">Reports</h1>
+              <p class="font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="body-sm">Audit-ready QA metrics, traceability matrices, and defect trends for stakeholders.</p>
+            </div>
+
+            <!-- Export & Share Actions -->
+            <div class="flex flex-wrap items-center gap-sm shrink-0">
+              <button type="button" onclick="showToast(&#39;Preparing PDF snapshot for Release v4.2 - Q4&#39;)" class="inline-flex items-center gap-xs min-h-[44px] sm:min-h-[36px] px-md py-xs rounded bg-light-surface dark:bg-dark-surface hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle border border-light-border dark:border-dark-border font-label text-label-sm text-light-on-surface dark:text-dark-on-surface transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">picture_as_pdf</span>
+                <span data-design-text-token="label-sm">Export PDF</span>
+              </button>
+
+              <button type="button" onclick="showToast(&#39;Preparing CSV traceability export&#39;)" class="inline-flex items-center gap-xs min-h-[44px] sm:min-h-[36px] px-md py-xs rounded bg-light-surface dark:bg-dark-surface hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle border border-light-border dark:border-dark-border font-label text-label-sm text-light-on-surface dark:text-dark-on-surface transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">table_view</span>
+                <span data-design-text-token="label-sm">Export CSV</span>
+              </button>
+
+              <button type="button" onclick="showToast(&#39;Live stakeholder report link copied to clipboard&#39;)" class="inline-flex items-center gap-xs min-h-[44px] sm:min-h-[36px] px-lg py-xs rounded bg-primary hover:bg-primary-hover text-on-primary font-label text-label-sm transition-colors duration-state-change focus:outline-none focus:ring-2 focus:ring-primary">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">share</span>
+                <span data-design-text-token="label-sm">Share Live Link</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Template Selector Tabs + Global Filters -->
+          <div class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-md flex flex-col xl:flex-row xl:items-center justify-between gap-md">
+            <!-- Report Template Tabs -->
+            <div class="flex items-center gap-xs overflow-x-auto pb-xs xl:pb-0" role="tablist" aria-label="Report template views">
+              <button type="button" role="tab" aria-selected="true" onclick="selectTemplate(this, &#39;Release Readiness&#39;)" class="template-tab inline-flex items-center min-h-[36px] px-md py-xs rounded bg-primary-tint dark:bg-dark-surface-subtle text-primary dark:text-dark-on-surface font-label text-label-sm whitespace-nowrap transition-colors duration-state-change">
+                <span data-design-text-token="label-sm">Release Readiness</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" onclick="selectTemplate(this, &#39;Traceability Matrix&#39;)" class="template-tab inline-flex items-center min-h-[36px] px-md py-xs rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-surface-subtle font-label text-label-sm whitespace-nowrap transition-colors duration-state-change">
+                <span data-design-text-token="label-sm">Traceability Matrix</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" onclick="selectTemplate(this, &#39;Defect Summary&#39;)" class="template-tab inline-flex items-center min-h-[36px] px-md py-xs rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-surface-subtle font-label text-label-sm whitespace-nowrap transition-colors duration-state-change">
+                <span data-design-text-token="label-sm">Defect Summary</span>
+              </button>
+              <button type="button" role="tab" aria-selected="false" onclick="selectTemplate(this, &#39;Team Velocity&#39;)" class="template-tab inline-flex items-center min-h-[36px] px-md py-xs rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-surface-subtle font-label text-label-sm whitespace-nowrap transition-colors duration-state-change">
+                <span data-design-text-token="label-sm">Team Velocity</span>
+              </button>
+            </div>
+
+            <!-- Global Filters -->
+            <div class="flex flex-wrap items-center gap-sm">
+              <select aria-label="Filter by date range" class="min-h-[36px] px-sm py-xs rounded bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary focus:outline-none focus:ring-2 focus:ring-primary">
+                <option>Last 14 days</option>
+                <option>Last 30 days</option>
+                <option>Q4 Cycle (Oct–Dec)</option>
+              </select>
+
+              <select aria-label="Filter by project or release" class="min-h-[36px] px-sm py-xs rounded bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary focus:outline-none focus:ring-2 focus:ring-primary">
+                <option>CloudShop · v4.2 - Q4</option>
+                <option>CloudShop · v4.2-Hotfix</option>
+                <option>CloudShop · v4.3-RC1</option>
+              </select>
+
+              <select aria-label="Filter by environment" class="min-h-[36px] px-sm py-xs rounded bg-light-background dark:bg-dark-background border border-light-border dark:border-dark-border font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary focus:outline-none focus:ring-2 focus:ring-primary">
+                <option>Env: All</option>
+                <option>Env: Web (Chrome/Safari)</option>
+                <option>Env: iOS 18</option>
+                <option>Env: Billing API</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Responsive Bento Analytics Grid -->
+        <section aria-label="QA Analytics Bento Grid" class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-lg">
+
+          <!-- Card 1: Release Readiness Score -->
+          <article class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-lg flex flex-col justify-between gap-md">
+            <div class="flex items-center justify-between gap-sm">
+              <h2 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Release Readiness Score</h2>
+              <span class="inline-flex items-center gap-xs px-sm py-xs rounded-full bg-blocked-bg text-on-blocked-bg font-label text-label-sm" data-design-text-token="label-sm">
+                <span class="w-1.5 h-1.5 rounded-full bg-blocked" aria-hidden="true"></span>
+                <span>Conditional Go</span>
+              </span>
+            </div>
+
+            <div class="flex items-baseline justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <span class="font-kpi text-kpi-value text-light-on-surface dark:text-dark-on-surface tabular-nums" data-design-text-token="kpi-value">87.4%</span>
+                <span class="font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="body-sm">Overall Pass Rate (target 90%)</span>
+              </div>
+              <div class="flex flex-col items-end gap-xs">
+                <span class="inline-flex items-center px-sm py-xs rounded bg-failed-bg text-on-failed-bg font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">2 Blockers</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="mono-sm">92% req covered</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-xs pt-sm border-t border-light-border dark:border-dark-border">
+              <div class="w-full h-2 rounded-full bg-light-surface-subtle dark:bg-dark-surface-subtle overflow-hidden flex">
+                <div class="h-full bg-passed" style="width: 87.4%"></div>
+                <div class="h-full bg-failed" style="width: 6.2%"></div>
+                <div class="h-full bg-blocked" style="width: 3.1%"></div>
+              </div>
+              <div class="flex items-center justify-between font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums">
+                <span data-design-text-token="mono-sm">561 / 642 passed</span>
+                <span data-design-text-token="mono-sm">Go threshold: ≥90%</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 2: Test Execution Trend (Planned vs Actual) -->
+          <article class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-lg flex flex-col justify-between gap-md">
+            <div class="flex items-center justify-between gap-sm">
+              <h2 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Test Execution Trend</h2>
+              <div class="flex items-center gap-sm font-label text-label-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary">
+                <span class="inline-flex items-center gap-xs">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-light-border-strong dark:bg-dark-border-strong" aria-hidden="true"></span>
+                  <span data-design-text-token="label-sm">Planned</span>
+                </span>
+                <span class="inline-flex items-center gap-xs">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-primary" aria-hidden="true"></span>
+                  <span data-design-text-token="label-sm">Actual</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Crisp SVG Bar Comparison Chart -->
+            <div class="w-full h-[140px] flex items-end gap-sm pt-sm" role="img" aria-label="Planned vs actual test execution over 7 intervals">
+              <div class="flex-1 flex flex-col items-center gap-xs h-full justify-end">
+                <div class="w-full flex items-end justify-center gap-1 h-[108px]">
+                  <div class="w-2.5 bg-light-border-strong dark:bg-dark-border-strong rounded-t-sm" style="height: 40%" title="Dec 14 Planned: 60"></div>
+                  <div class="w-2.5 bg-primary rounded-t-sm" style="height: 36%" title="Dec 14 Actual: 54"></div>
+                </div>
+                <span class="font-mono text-mono-sm text-light-on-surface-muted tabular-nums" data-design-text-token="mono-sm">D14</span>
+              </div>
+              <div class="flex-1 flex flex-col items-center gap-xs h-full justify-end">
+                <div class="w-full flex items-end justify-center gap-1 h-[108px]">
+                  <div class="w-2.5 bg-light-border-strong dark:bg-dark-border-strong rounded-t-sm" style="height: 55%" title="Dec 16 Planned: 85"></div>
+                  <div class="w-2.5 bg-primary rounded-t-sm" style="height: 52%" title="Dec 16 Actual: 80"></div>
+                </div>
+                <span class="font-mono text-mono-sm text-light-on-surface-muted tabular-nums" data-design-text-token="mono-sm">D16</span>
+              </div>
+              <div class="flex-1 flex flex-col items-center gap-xs h-full justify-end">
+                <div class="w-full flex items-end justify-center gap-1 h-[108px]">
+                  <div class="w-2.5 bg-light-border-strong dark:bg-dark-border-strong rounded-t-sm" style="height: 70%" title="Dec 18 Planned: 110"></div>
+                  <div class="w-2.5 bg-primary rounded-t-sm" style="height: 74%" title="Dec 18 Actual: 116"></div>
+                </div>
+                <span class="font-mono text-mono-sm text-light-on-surface-muted tabular-nums" data-design-text-token="mono-sm">D18</span>
+              </div>
+              <div class="flex-1 flex flex-col items-center gap-xs h-full justify-end">
+                <div class="w-full flex items-end justify-center gap-1 h-[108px]">
+                  <div class="w-2.5 bg-light-border-strong dark:bg-dark-border-strong rounded-t-sm" style="height: 82%" title="Dec 20 Planned: 130"></div>
+                  <div class="w-2.5 bg-primary rounded-t-sm" style="height: 78%" title="Dec 20 Actual: 124"></div>
+                </div>
+                <span class="font-mono text-mono-sm text-light-on-surface-muted tabular-nums" data-design-text-token="mono-sm">D20</span>
+              </div>
+              <div class="flex-1 flex flex-col items-center gap-xs h-full justify-end">
+                <div class="w-full flex items-end justify-center gap-1 h-[108px]">
+                  <div class="w-2.5 bg-light-border-strong dark:bg-dark-border-strong rounded-t-sm" style="height: 92%" title="Dec 22 Planned: 145"></div>
+                  <div class="w-2.5 bg-primary rounded-t-sm" style="height: 88%" title="Dec 22 Actual: 138"></div>
+                </div>
+                <span class="font-mono text-mono-sm text-light-on-surface-muted tabular-nums" data-design-text-token="mono-sm">D22</span>
+              </div>
+              <div class="flex-1 flex flex-col items-center gap-xs h-full justify-end">
+                <div class="w-full flex items-end justify-center gap-1 h-[108px]">
+                  <div class="w-2.5 bg-light-border-strong dark:bg-dark-border-strong rounded-t-sm" style="height: 100%" title="Dec 24 Planned: 160"></div>
+                  <div class="w-2.5 bg-primary rounded-t-sm" style="height: 96%" title="Dec 24 Actual: 154"></div>
+                </div>
+                <span class="font-mono text-mono-sm text-light-on-surface-muted tabular-nums" data-design-text-token="mono-sm">D24</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 3: Top Flaky and Most Failed Test Cases -->
+          <article class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-lg flex flex-col gap-md">
+            <div class="flex items-center justify-between gap-sm">
+              <h2 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Top Flaky &amp; Failed Cases</h2>
+              <span class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="mono-sm">Fail %</span>
+            </div>
+
+            <div class="flex flex-col divide-y divide-light-border dark:divide-dark-border">
+              <div class="py-sm flex items-center justify-between gap-sm">
+                <div class="flex items-center gap-sm min-w-0">
+                  <span class="font-mono text-mono-sm text-primary dark:text-dark-on-surface tabular-nums shrink-0" data-design-text-token="mono-sm">TC-105</span>
+                  <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface truncate" data-design-text-token="label-sm">3DS challenge cancel</span>
+                </div>
+                <span class="px-sm py-xs rounded bg-failed-bg text-on-failed-bg font-mono text-mono-sm tabular-nums shrink-0" data-design-text-token="mono-sm">34.2%</span>
+              </div>
+
+              <div class="py-sm flex items-center justify-between gap-sm">
+                <div class="flex items-center gap-sm min-w-0">
+                  <span class="font-mono text-mono-sm text-primary dark:text-dark-on-surface tabular-nums shrink-0" data-design-text-token="mono-sm">TC-408</span>
+                  <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface truncate" data-design-text-token="label-sm">Stripe webhook retry</span>
+                </div>
+                <span class="px-sm py-xs rounded bg-failed-bg text-on-failed-bg font-mono text-mono-sm tabular-nums shrink-0" data-design-text-token="mono-sm">28.0%</span>
+              </div>
+
+              <div class="py-sm flex items-center justify-between gap-sm">
+                <div class="flex items-center gap-sm min-w-0">
+                  <span class="font-mono text-mono-sm text-primary dark:text-dark-on-surface tabular-nums shrink-0" data-design-text-token="mono-sm">TC-219</span>
+                  <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface truncate" data-design-text-token="label-sm">iOS offline cart sync</span>
+                </div>
+                <span class="px-sm py-xs rounded bg-blocked-bg text-on-blocked-bg font-mono text-mono-sm tabular-nums shrink-0" data-design-text-token="mono-sm">19.5%</span>
+              </div>
+
+              <div class="py-sm flex items-center justify-between gap-sm">
+                <div class="flex items-center gap-sm min-w-0">
+                  <span class="font-mono text-mono-sm text-primary dark:text-dark-on-surface tabular-nums shrink-0" data-design-text-token="mono-sm">TC-312</span>
+                  <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface truncate" data-design-text-token="label-sm">Faceted search timeout</span>
+                </div>
+                <span class="px-sm py-xs rounded bg-blocked-bg text-on-blocked-bg font-mono text-mono-sm tabular-nums shrink-0" data-design-text-token="mono-sm">14.1%</span>
+              </div>
+            </div>
+          </article>
+
+          <!-- Card 4: Defect Density by Module -->
+          <article class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md p-lg flex flex-col justify-between gap-md">
+            <div class="flex items-center justify-between gap-sm">
+              <h2 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Defect Density by Module</h2>
+              <span class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="mono-sm">19 open</span>
+            </div>
+
+            <div class="flex flex-col gap-sm">
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Payments</span>
+                  <span class="font-mono text-mono-sm text-on-failed-bg dark:text-failed tabular-nums" data-design-text-token="mono-sm">8</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-subtle dark:bg-dark-surface-subtle overflow-hidden">
+                  <div class="h-full bg-failed rounded-full" style="width: 80%"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Auth &amp; SSO</span>
+                  <span class="font-mono text-mono-sm text-on-blocked-bg dark:text-blocked tabular-nums" data-design-text-token="mono-sm">5</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-subtle dark:bg-dark-surface-subtle overflow-hidden">
+                  <div class="h-full bg-blocked rounded-full" style="width: 50%"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Search</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums" data-design-text-token="mono-sm">4</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-subtle dark:bg-dark-surface-subtle overflow-hidden">
+                  <div class="h-full bg-primary rounded-full" style="width: 40%"></div>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-sm">Mobile Sync</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums" data-design-text-token="mono-sm">2</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-light-surface-subtle dark:bg-dark-surface-subtle overflow-hidden">
+                  <div class="h-full bg-primary rounded-full" style="width: 20%"></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+        </section>
+
+        <!-- 3. Full-Width Bottom Table: Requirement Traceability Matrix -->
+        <section aria-label="Requirement Traceability Matrix" class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-md flex flex-col">
+          <div class="px-lg py-md border-b border-light-border dark:border-dark-border flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
+            <div class="flex flex-col gap-xs">
+              <h2 class="font-title text-title-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-sm">Requirement Traceability Matrix</h2>
+              <p class="font-body text-body-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary" data-design-text-token="body-sm">End-to-end coverage mapping from product requirements to latest run results and open defects.</p>
+            </div>
+            <span class="font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted tabular-nums" data-design-text-token="mono-sm">6 requirements shown</span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[760px]">
+              <thead>
+                <tr class="border-b border-light-border dark:border-dark-border bg-light-background dark:bg-dark-background">
+                  <th class="sticky left-0 z-10 bg-light-background dark:bg-dark-background py-md pl-lg pr-md border-r border-light-border dark:border-dark-border font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted whitespace-nowrap" data-design-text-token="label-sm">Req ID</th>
+                  <th class="py-md px-md font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted" data-design-text-token="label-sm">Requirement Title</th>
+                  <th class="py-md px-md font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted whitespace-nowrap" data-design-text-token="label-sm">Linked Test Cases</th>
+                  <th class="py-md px-md font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted whitespace-nowrap" data-design-text-token="label-sm">Latest Run Status</th>
+                  <th class="py-md pl-md pr-lg font-label text-label-sm text-light-on-surface-muted dark:text-dark-on-surface-muted whitespace-nowrap" data-design-text-token="label-sm">Linked Defect IDs</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-light-border dark:divide-dark-border">
+                <tr class="hover:bg-light-background dark:hover:bg-dark-background">
+                  <td class="sticky left-0 z-10 bg-light-surface dark:bg-dark-surface py-md pl-lg pr-md border-r border-light-border dark:border-dark-border whitespace-nowrap">
+                    <span class="font-mono text-mono-sm text-primary dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">REQ-102</span>
+                  </td>
+                  <td class="py-md px-md font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Enterprise SAML 2.0 SSO login &amp; JIT provisioning</td>
+                  <td class="py-md px-md font-mono text-mono-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums whitespace-nowrap" data-design-text-token="mono-sm">TC-101, TC-102 (6)</td>
+                  <td class="py-md px-md whitespace-nowrap">
+                    <span class="inline-flex items-center px-sm py-xs rounded-full bg-passed-bg text-on-passed-bg font-label text-label-sm" data-design-text-token="label-sm">Passed</span>
+                  </td>
+                  <td class="py-md pl-md pr-lg font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted whitespace-nowrap" data-design-text-token="mono-sm">—</td>
+                </tr>
+
+                <tr class="hover:bg-light-background dark:hover:bg-dark-background">
+                  <td class="sticky left-0 z-10 bg-light-surface dark:bg-dark-surface py-md pl-lg pr-md border-r border-light-border dark:border-dark-border whitespace-nowrap">
+                    <span class="font-mono text-mono-sm text-primary dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">REQ-204</span>
+                  </td>
+                  <td class="py-md px-md font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Checkout promo code validation &amp; inline recovery</td>
+                  <td class="py-md px-md font-mono text-mono-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums whitespace-nowrap" data-design-text-token="mono-sm">TC-104, TC-118 (5)</td>
+                  <td class="py-md px-md whitespace-nowrap">
+                    <span class="inline-flex items-center px-sm py-xs rounded-full bg-passed-bg text-on-passed-bg font-label text-label-sm" data-design-text-token="label-sm">Passed</span>
+                  </td>
+                  <td class="py-md pl-md pr-lg font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted whitespace-nowrap" data-design-text-token="mono-sm">—</td>
+                </tr>
+
+                <tr class="hover:bg-light-background dark:hover:bg-dark-background">
+                  <td class="sticky left-0 z-10 bg-light-surface dark:bg-dark-surface py-md pl-lg pr-md border-r border-light-border dark:border-dark-border whitespace-nowrap">
+                    <span class="font-mono text-mono-sm text-primary dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">REQ-208</span>
+                  </td>
+                  <td class="py-md px-md font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">3D Secure 2.0 challenge cancellation &amp; fallback</td>
+                  <td class="py-md px-md font-mono text-mono-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums whitespace-nowrap" data-design-text-token="mono-sm">TC-105, TC-107 (4)</td>
+                  <td class="py-md px-md whitespace-nowrap">
+                    <span class="inline-flex items-center px-sm py-xs rounded-full bg-failed-bg text-on-failed-bg font-label text-label-sm" data-design-text-token="label-sm">Failed</span>
+                  </td>
+                  <td class="py-md pl-md pr-lg whitespace-nowrap">
+                    <span class="inline-flex items-center px-sm py-xs rounded bg-failed-bg text-on-failed-bg font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">LIN-842</span>
+                  </td>
+                </tr>
+
+                <tr class="hover:bg-light-background dark:hover:bg-dark-background">
+                  <td class="sticky left-0 z-10 bg-light-surface dark:bg-dark-surface py-md pl-lg pr-md border-r border-light-border dark:border-dark-border whitespace-nowrap">
+                    <span class="font-mono text-mono-sm text-primary dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">REQ-301</span>
+                  </td>
+                  <td class="py-md px-md font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Stripe webhook idempotency &amp; retry backoff</td>
+                  <td class="py-md px-md font-mono text-mono-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums whitespace-nowrap" data-design-text-token="mono-sm">TC-108, TC-408 (8)</td>
+                  <td class="py-md px-md whitespace-nowrap">
+                    <span class="inline-flex items-center px-sm py-xs rounded-full bg-blocked-bg text-on-blocked-bg font-label text-label-sm" data-design-text-token="label-sm">Blocked</span>
+                  </td>
+                  <td class="py-md pl-md pr-lg whitespace-nowrap">
+                    <span class="inline-flex items-center px-sm py-xs rounded bg-blocked-bg text-on-blocked-bg font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">JIRA-419</span>
+                  </td>
+                </tr>
+
+                <tr class="hover:bg-light-background dark:hover:bg-dark-background">
+                  <td class="sticky left-0 z-10 bg-light-surface dark:bg-dark-surface py-md pl-lg pr-md border-r border-light-border dark:border-dark-border whitespace-nowrap">
+                    <span class="font-mono text-mono-sm text-primary dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">REQ-305</span>
+                  </td>
+                  <td class="py-md px-md font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Partial refund ledger reconciliation &amp; email receipt</td>
+                  <td class="py-md px-md font-mono text-mono-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums whitespace-nowrap" data-design-text-token="mono-sm">TC-109, TC-111 (5)</td>
+                  <td class="py-md px-md whitespace-nowrap">
+                    <span class="inline-flex items-center px-sm py-xs rounded-full bg-retest-bg text-on-retest-bg font-label text-label-sm" data-design-text-token="label-sm">Retest</span>
+                  </td>
+                  <td class="py-md pl-md pr-lg whitespace-nowrap">
+                    <span class="inline-flex items-center px-sm py-xs rounded bg-light-surface-subtle dark:bg-dark-surface-subtle font-mono text-mono-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums" data-design-text-token="mono-sm">LIN-819</span>
+                  </td>
+                </tr>
+
+                <tr class="hover:bg-light-background dark:hover:bg-dark-background">
+                  <td class="sticky left-0 z-10 bg-light-surface dark:bg-dark-surface py-md pl-lg pr-md border-r border-light-border dark:border-dark-border whitespace-nowrap">
+                    <span class="font-mono text-mono-sm text-primary dark:text-dark-on-surface tabular-nums" data-design-text-token="mono-sm">REQ-410</span>
+                  </td>
+                  <td class="py-md px-md font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">iOS 18 biometric checkout &amp; offline cart sync</td>
+                  <td class="py-md px-md font-mono text-mono-sm text-light-on-surface-secondary dark:text-dark-on-surface-secondary tabular-nums whitespace-nowrap" data-design-text-token="mono-sm">TC-219, TC-220 (7)</td>
+                  <td class="py-md px-md whitespace-nowrap">
+                    <span class="inline-flex items-center px-sm py-xs rounded-full bg-passed-bg text-on-passed-bg font-label text-label-sm" data-design-text-token="label-sm">Passed</span>
+                  </td>
+                  <td class="py-md pl-md pr-lg font-mono text-mono-sm text-light-on-surface-muted dark:text-dark-on-surface-muted whitespace-nowrap" data-design-text-token="mono-sm">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Feedback Toast -->
+  <div id="action-toast" role="status" aria-live="polite" class="hidden fixed bottom-lg right-lg z-50 bg-light-on-surface dark:bg-dark-surface text-light-surface dark:text-dark-on-surface border border-light-border dark:border-dark-border rounded-md px-lg py-md flex items-center gap-sm shadow-sm">
+    <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">info</span>
+    <span id="action-toast-text" class="font-label text-label-sm" data-design-text-token="label-sm">Action triggered</span>
+  </div>
+
+  <script>
+    function selectTemplate(btn, name) {
+      document.querySelectorAll('.template-tab').forEach(el => {
+        el.setAttribute('aria-selected', 'false');
+        el.className = 'template-tab inline-flex items-center min-h-[36px] px-md py-xs rounded text-light-on-surface-secondary dark:text-dark-on-surface-secondary hover:bg-light-surface-subtle font-label text-label-sm whitespace-nowrap transition-colors duration-state-change';
+      });
+      btn.setAttribute('aria-selected', 'true');
+      btn.className = 'template-tab inline-flex items-center min-h-[36px] px-md py-xs rounded bg-primary-tint dark:bg-dark-surface-subtle text-primary dark:text-dark-on-surface font-label text-label-sm whitespace-nowrap transition-colors duration-state-change';
+      showToast(`Switched report view: ${name}`);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('action-toast');
+      const text = document.getElementById('action-toast-text');
+      if (!toast || !text) return;
+      text.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    function toggleMobileDrawer(open) {
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('mobile-backdrop');
+      if (!sidebar || !backdrop) return;
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    let sidebarCollapsed = false;
+    function toggleSidebarCollapse() {
+      const sidebar = document.getElementById('app-sidebar');
+      const icon = document.getElementById('collapse-icon');
+      const labels = document.querySelectorAll('.sidebar-label');
+      if (!sidebar || !icon) return;
+      sidebarCollapsed = !sidebarCollapsed;
+      if (sidebarCollapsed) {
+        sidebar.classList.remove('lg:w-[240px]');
+        sidebar.classList.add('lg:w-[64px]');
+        labels.forEach(el => el.classList.add('lg:hidden'));
+        icon.textContent = 'left_panel_open';
+      } else {
+        sidebar.classList.remove('lg:w-[64px]');
+        sidebar.classList.add('lg:w-[240px]');
+        labels.forEach(el => el.classList.remove('lg:hidden'));
+        icon.textContent = 'left_panel_close';
+      }
+    }
+
+    function toggleTheme() {
+      const root = document.documentElement;
+      const icon = document.getElementById('theme-icon');
+      root.classList.toggle('dark');
+      if (icon) {
+        icon.textContent = root.classList.contains('dark') ? 'light_mode' : 'dark_mode';
+      }
+    }
+  </script>
+
+
+</body></html>
