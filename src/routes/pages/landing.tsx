@@ -4,9 +4,9 @@ import type { Bindings } from '../../types';
 const faviconDataUri =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563EB'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11.5' stroke='%23ffffff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E";
 
-const pageTitle = 'TestCase Pro | Test Management for QA Teams and Engineering Leaders';
+const pageTitle = 'TestCase Pro | Test Management for Agile Teams and AI Agents';
 const pageDescription =
-  'Open-source test management. Turn requirements into linked test cases, track every result, and see release readiness in one dashboard. Try the live demo, no signup.';
+  'Open-source test management where agile teams and AI agents work together, from requirement analysis and traceability to AI test generation and reporting. Try the live demo, no signup.';
 
 const structuredData = JSON.stringify({
   '@context': 'https://schema.org',
@@ -117,8 +117,8 @@ export async function landingPage(c: Context<{ Bindings: Bindings }>) {
 
         <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
-        <link rel="preload" href="/static/styles.css?v=20261227g" as="style" />
-        <link rel="stylesheet" href="/static/styles.css?v=20261227g" />
+        <link rel="preload" href="/static/styles.css?v=20261227h" as="style" />
+        <link rel="stylesheet" href="/static/styles.css?v=20261227h" />
         <link
           href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap"
           rel="stylesheet"
@@ -225,24 +225,24 @@ export async function landingPage(c: Context<{ Bindings: Bindings }>) {
             {/* Hero: outcome-led headline for QA managers and engineering leaders */}
             <section class="max-w-7xl mx-auto px-5 sm:px-8 pt-12 pb-16 lg:pt-16 lg:pb-24">
               <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-                <div class="lg:col-span-5 space-y-6">
-                  <h1 class="text-[34px] sm:text-[42px] lg:text-[46px] font-semibold tracking-[-0.035em] leading-[1.1] text-neutral-900 dark:text-white">
-                    Know where quality stands before every release.
+                <div class="lg:col-span-6 space-y-6">
+                  <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-[-0.035em] leading-[1.06] text-neutral-900 dark:text-white">
+                    Test Management for Agile Teams and AI Agents.
                   </h1>
-                  <p class="text-[16px] leading-[1.6] text-neutral-600 dark:text-neutral-400 max-w-[44ch]">
-                    Turn requirements into test cases, track every result, and give your team one clear view of release readiness.
+                  <p class="text-[17px] leading-[1.6] text-neutral-600 dark:text-neutral-400 max-w-[48ch]">
+                    Modern teams now run more AI agents than people. TestCase Pro is where agile teams and agents work together at every step, from requirement analysis and traceability to AI test generation and reporting.
                   </p>
-                  <div class="flex flex-wrap items-center gap-3 pt-1">
+                  <div class="flex flex-wrap items-center gap-3 pt-2">
                     <a
                       href={user ? '/dashboard' : '/auth/signup'}
-                      class="inline-flex items-center justify-center h-10 px-5 rounded-md bg-primary hover:bg-primary-hover text-white text-[14px] font-medium whitespace-nowrap transition-colors active:scale-[0.98]"
+                      class="inline-flex items-center justify-center h-11 px-6 rounded-md bg-primary hover:bg-primary-hover text-white text-[15px] font-medium whitespace-nowrap transition-colors active:scale-[0.98]"
                     >
                       {user ? 'Open dashboard' : 'Create workspace'}
                     </a>
                     {!user && (
                       <a
                         href="/dashboard"
-                        class="inline-flex items-center justify-center h-10 px-5 rounded-md border border-neutral-300 dark:border-dark-border hover:bg-neutral-50 dark:hover:bg-dark-surface text-[14px] font-medium text-neutral-900 dark:text-white whitespace-nowrap transition-colors active:scale-[0.98]"
+                        class="inline-flex items-center justify-center h-11 px-6 rounded-md border border-neutral-300 dark:border-dark-border hover:bg-neutral-50 dark:hover:bg-dark-surface text-[15px] font-medium text-neutral-900 dark:text-white whitespace-nowrap transition-colors active:scale-[0.98]"
                       >
                         Explore demo
                       </a>
@@ -250,7 +250,7 @@ export async function landingPage(c: Context<{ Bindings: Bindings }>) {
                   </div>
                 </div>
 
-                <div class="lg:col-span-7">
+                <div class="lg:col-span-6">
                   <figure class="rounded-lg border border-neutral-200 dark:border-dark-border overflow-hidden bg-neutral-50 dark:bg-dark-surface shadow-[0_12px_40px_rgba(15,23,42,0.08)]">
                     <img
                       src="/static/images/dashboard.png"
@@ -288,7 +288,6 @@ export async function landingPage(c: Context<{ Bindings: Bindings }>) {
                       alt="TestCase Pro requirements list showing the number of linked test cases for each requirement"
                       width="1440"
                       height="900"
-                      loading="lazy"
                       class="w-full h-auto block"
                     />
                   </figure>
@@ -314,7 +313,6 @@ export async function landingPage(c: Context<{ Bindings: Bindings }>) {
                     alt="TestCase Pro reports page with pass rate, execution status chart, priority chart, and trend"
                     width="1440"
                     height="900"
-                    loading="lazy"
                     class="w-full h-auto block"
                   />
                 </figure>

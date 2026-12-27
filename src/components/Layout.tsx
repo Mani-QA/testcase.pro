@@ -73,8 +73,8 @@ export const Layout: FC<LayoutProps> = ({ children, user, currentPath, title }) 
         <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="anonymous" />
 
         {/* Styles & Fonts (Stitch Master Design System: Inter + JetBrains Mono + Material Symbols) */}
-        <link rel="preload" href="/static/styles.css?v=20261227g" as="style" />
-        <link rel="stylesheet" href="/static/styles.css?v=20261227g" />
+        <link rel="preload" href="/static/styles.css?v=20261227h" as="style" />
+        <link rel="stylesheet" href="/static/styles.css?v=20261227h" />
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
         <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
